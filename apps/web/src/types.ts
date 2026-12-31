@@ -103,6 +103,7 @@ export interface AtlasCatalog {
   surgical_approaches: SurgicalApproach[];
 }
 
+export type RegionKey = 'upper_limb' | 'lower_limb';
 export type ThemeMode = 'light' | 'dark';
 export type AspectMode = 'free' | '9:16' | '16:9';
 export type ClipAxis = 'none' | 'axial' | 'coronal' | 'sagittal';

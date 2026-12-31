@@ -28,13 +28,29 @@ Cobertura contínua da **cintura escapular e ombro até as falanges distais da m
 | `L8a` | `L8a_fascia.glb` | Fáscias (peitoral, clavipeitoral, deltoidea, braquial, antebraquial, dorsal da mão), aponeurose palmar, fáscias tenar/hipotenar e retináculos flexor/extensor |
 | `L8b` | `L8b_skin.glb` | Envelope cutâneo contínuo (hemitórax direito + membro superior completo) e unhas |
 
-### 6 Acessos Cirúrgicos (Sequenciador 5 Passos: Pele → Fáscia → Superficial → Profundo/Risco → Osso)
+### 6 Acessos Cirúrgicos — Membro Superior (Sequenciador 5 Passos: Pele → Fáscia → Superficial → Profundo/Risco → Osso)
 1. **Via Deltopeitoral** (Ombro anterior / úmero proximal / artroplastia / Latarjet)
 2. **Via Transdeltoidea Lateral / MacKenzie** (Manguito rotador / tubérculo maior)
 3. **Via Posterior de Judet** (Escápula / glenoide posterior)
 4. **Via Lateral de Kocher** (Cotovelo / cabeça do rádio / LUCL)
 5. **Via Volar de Henry** (Rádio distal / placa bloqueada volar)
 6. **Liberação do Túnel do Carpo** (Retináculo flexor / descompressão do nervo mediano)
+
+---
+
+## Módulo v2: Membro Inferior Completo (`02_membro_inferior`)
+
+Acesso direto no Web App via seletor **`Superior | Inferior`** ou link `https://charlesx010.github.io/open-ortho-atlas/?region=lower_limb`.
+
+Cobertura contínua da **hemipelve e quadril até os pododáctilos** (366 malhas, 201 landmarks, 11 GLBs Meshopt = **3,67 MB total**), incluindo reconstrução do ligamento patelar e tendão quadricipital separados, meniscos medial/lateral, lábio acetabular, cartilagem da cabeça femoral, retináculos fibulares/extensores corrigidos, trajetos corrigidos do nervo isquiático, safena parva, nervo sural e artéria genicular descendente, além dos lumbricais completos do pé.
+
+### 6 Acessos Cirúrgicos — Membro Inferior (5 Passos: Pele → Fáscia → Superficial → Profundo/Risco → Osso)
+1. **Via Anterior Direta / Hueter** (Quadril anterior / ATQ / cabeça e colo femoral)
+2. **Via Posterior de Kocher-Langenbeck** (Acetábulo posterior / nervo isquiático & MCFA)
+3. **Via Lateral Direta de Hardinge** (Quadril lateral / proteção do n. glúteo superior)
+4. **Via Parapatelar Medial** (Joelho anterior / ATJ / LCA, LCP e meniscos)
+5. **Via Lateral / Posterolateral do Joelho** (Canto posterolateral / n. fibular comum)
+6. **Via Lateral do Tornozelo** (Fíbula distal / sindesmose / LTFA, LCF & n. sural)
 
 ---
 

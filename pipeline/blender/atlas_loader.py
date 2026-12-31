@@ -90,6 +90,15 @@ def _expand_layers(layers: Sequence[str]) -> List[str]:
 
 
 def _find_layer_collection(layer: str) -> Optional[bpy.types.Collection]:
+    if layer == "L1_contexto":
+        for cand in ("L1_contexto_toracico", "L1_contexto_pelvico"):
+            col = bpy.data.collections.get(cand)
+            if col:
+                return col
+        for col in bpy.data.collections:
+            if col.name.startswith("L1_contexto"):
+                return col
+        return None
     cname = LAYER_COLLECTIONS.get(layer, layer)
     return bpy.data.collections.get(cname)
 
@@ -230,8 +239,14 @@ def load_region(
         wanted_layers.append("L1_contexto")
 
     wanted_col_names = list(dict.fromkeys(LAYER_COLLECTIONS[l] for l in wanted_layers if l in LAYER_COLLECTIONS))
+    want_ctx = "L1_contexto" in wanted_layers
     with bpy.data.libraries.load(blend_path, link=False) as (src, dst):
-        dst.collections = [c for c in wanted_col_names if c in src.collections]
+        cols_to_load = [c for c in wanted_col_names if c in src.collections]
+        if want_ctx:
+            for c in src.collections:
+                if c.startswith("L1_contexto") and c not in cols_to_load:
+                    cols_to_load.append(c)
+        dst.collections = cols_to_load
 
     for col in dst.collections:
         if col:
@@ -274,7 +289,7 @@ def load_region(
     scene.cycles.transparent_max_bounces = 12
     set_style(style)
 
-    loaded_codes = [c for c in wanted_layers if bpy.data.collections.get(LAYER_COLLECTIONS.get(c, ""))]
+    loaded_codes = [c for c in wanted_layers if _find_layer_collection(c)]
     _STATE.update({
         "atlas_root": root,
         "region_id": region_id,
@@ -441,17 +456,32 @@ def cut_skin_window(
 
     # Estimate outward surface normal from skin mesh near center
     side = _STATE.get("side", "R")
-    skin_obj = bpy.data.objects.get(f"skin.upper_limb_thorax.{side}")
+    skin_obj = (
+        bpy.data.objects.get(f"skin.upper_limb_thorax.{side}")
+        or bpy.data.objects.get(f"skin.lower_limb_pelvis.{side}")
+    )
     if skin_obj is None:
-        raise RuntimeError(f"Skin object skin.upper_limb_thorax.{side} not loaded!")
+        l8b = _find_layer_collection("L8b")
+        if l8b:
+            skin_obj = next(
+                (o for o in l8b.all_objects if o.type == "MESH" and str(o.get("atlas_id", o.name)).startswith("skin.")),
+                None,
+            )
+    if skin_obj is None:
+        raise RuntimeError(f"Skin object not loaded for side {side!r}!")
 
     out_dir = Vector((0.0, -1.0, 0.0))
     hit, loc, norm, _idx = skin_obj.closest_point_on_mesh(center)
     if hit:
         out_dir = norm.normalized()
         center = loc
-        # Ensure out_dir points away from the humeral/bone axis (anterior for deltopectoral/henry/carpal, posterior for judet)
-        if approach_id == "posterior_judet" and out_dir.y < 0:
+        cam_focus = ap.get("camera_focus") or {}
+        vd = cam_focus.get("view_dir_bl")
+        if vd and len(vd) == 3:
+            cam_dir = Vector((-vd[0], vd[1], vd[2]) if side == "L" else (vd[0], vd[1], vd[2]))
+            if cam_dir.length > 1e-6 and out_dir.dot(cam_dir.normalized()) < 0.0:
+                out_dir = -out_dir
+        elif approach_id == "posterior_judet" and out_dir.y < 0:
             out_dir = -out_dir
         elif approach_id in ("deltopectoral", "henry_volar", "carpal_tunnel") and out_dir.y > 0:
             out_dir = -out_dir
@@ -668,6 +698,11 @@ def frame_camera(
         "posterolateral": Vector((0.68 * lat_sign, 0.72, 0.12)).normalized(),
         "deltopectoral": Vector((0.38 * lat_sign, -0.92, 0.12)).normalized(),
         "palmar": Vector((0.05 * lat_sign, -0.99, 0.06)).normalized(),
+        "posterolateral_hip": Vector((0.62 * lat_sign, 0.77, 0.10)).normalized(),
+        "anterolateral_hip": Vector((0.55 * lat_sign, -0.82, 0.08)).normalized(),
+        "knee_anterior": Vector((0.08 * lat_sign, -0.99, 0.08)).normalized(),
+        "ankle_lateral": Vector((0.96 * lat_sign, -0.26, 0.08)).normalized(),
+        "plantar": Vector((0.0, 0.08, -0.99)).normalized(),
     }
     cam_dir = view_dirs.get(view, view_dirs["anterior"])
 
@@ -745,6 +780,27 @@ def export_scene_metrics(out_path: str) -> dict:
         )
     if hk in bones and rk in bones:
         axis_checks["superior_Z_hum_above_rad"] = bones[hk]["center_mm"][2] > bones[rk]["center_mm"][2]
+
+    hip_k = f"bone.hip_bone.{side}"
+    fem_k = f"bone.femur.{side}"
+    pat_k = f"bone.patella.{side}"
+    tib_k = f"bone.tibia.{side}"
+    fib_k = f"bone.fibula.{side}"
+    tal_k = f"bone.talus.{side}"
+    if fem_k in bones and tib_k in bones:
+        if hip_k in bones:
+            axis_checks["superior_Z_hip_above_femur"] = bones[hip_k]["center_mm"][2] > bones[fem_k]["center_mm"][2]
+        axis_checks["superior_Z_femur_above_tibia"] = bones[fem_k]["center_mm"][2] > bones[tib_k]["center_mm"][2]
+        if tal_k in bones:
+            axis_checks["superior_Z_tibia_above_talus"] = bones[tib_k]["center_mm"][2] > bones[tal_k]["center_mm"][2]
+        if pat_k in bones:
+            axis_checks["anterior_Y_patella_in_front_of_femur"] = bones[pat_k]["center_mm"][1] < bones[fem_k]["center_mm"][1]
+        if fib_k in bones:
+            axis_checks["lateral_expected_X_fibula_tibia"] = (
+                bones[fib_k]["center_mm"][0] < bones[tib_k]["center_mm"][0]
+                if side == "R"
+                else bones[fib_k]["center_mm"][0] > bones[tib_k]["center_mm"][0]
+            )
 
     metrics = {
         "region_id": _STATE.get("region_id"),

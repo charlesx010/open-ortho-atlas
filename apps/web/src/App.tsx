@@ -32,10 +32,77 @@ import type {
   AtlasCatalog,
   ClipAxis,
   LayerId,
+  RegionKey,
   ThemeMode,
 } from './types';
 
 type TabId = 'layers' | 'approaches' | 'clip' | 'studio';
+
+interface RegionConfig {
+  key: RegionKey;
+  regionId: string;
+  shortLabel: string;
+  label: string;
+  catalogUrl: string;
+  modelsBase: string;
+  fileSlug: string;
+  blenderApproach: string;
+  blenderBone: string;
+  views: [string, string][];
+}
+
+const REGION_CONFIGS: Record<RegionKey, RegionConfig> = {
+  upper_limb: {
+    key: 'upper_limb',
+    regionId: '01_membro_superior',
+    shortLabel: 'Superior',
+    label: 'Membro Superior',
+    catalogUrl: './data/upper_limb_catalog.json',
+    modelsBase: './models/upper_limb',
+    fileSlug: 'upper-limb',
+    blenderApproach: 'henry_volar',
+    blenderBone: 'bone.radius.R',
+    views: [
+      ['anterior', 'Anterior'],
+      ['posterior', 'Posterior'],
+      ['lateral', 'Lateral'],
+      ['medial', 'Medial'],
+      ['shoulder', 'Ombro'],
+      ['elbow', 'Cotovelo'],
+      ['wrist', 'Punho/Mão'],
+    ],
+  },
+  lower_limb: {
+    key: 'lower_limb',
+    regionId: '02_membro_inferior',
+    shortLabel: 'Inferior',
+    label: 'Membro Inferior',
+    catalogUrl: './data/lower_limb_catalog.json',
+    modelsBase: './models/lower_limb',
+    fileSlug: 'lower-limb',
+    blenderApproach: 'direct_anterior_hip',
+    blenderBone: 'bone.femur.R',
+    views: [
+      ['anterior', 'Anterior'],
+      ['posterior', 'Posterior'],
+      ['lateral', 'Lateral'],
+      ['medial', 'Medial'],
+      ['hip', 'Quadril'],
+      ['knee', 'Joelho'],
+      ['ankle', 'Tornozelo/Pé'],
+    ],
+  },
+};
+
+function getInitialRegion(): RegionKey {
+  try {
+    const param = new URLSearchParams(window.location.search).get('region');
+    if (param === 'lower_limb' || param === 'upper_limb') return param;
+  } catch {
+    // ignore URL parsing errors
+  }
+  return 'upper_limb';
+}
 
 export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -43,7 +110,9 @@ export default function App() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const playTimerRef = useRef<number | null>(null);
+  const reqTokenRef = useRef<number>(0);
 
+  const [regionKey, setRegionKey] = useState<RegionKey>(getInitialRegion);
   const [catalog, setCatalog] = useState<AtlasCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadingLayers, setLoadingLayers] = useState<LayerId[]>([]);
@@ -78,24 +147,37 @@ export default function App() {
   const [isRecording, setIsRecording] = useState(false);
   const [cleanRecordUi, setCleanRecordUi] = useState(false);
 
-  // Initialize Three.js engine & fetch catalog + default L1/L2 bones immediately
-  useEffect(() => {
-    if (!mountRef.current) return;
-    const engine = new AtlasEngine(mountRef.current, {
-      onSelect: (id) => setSelectedId(id),
-      onLoadingChange: (list) => setLoadingLayers(list),
-      onLoadError: (msg) => setLoadError(msg),
-    });
-    engineRef.current = engine;
+  const activeRegionCfg = REGION_CONFIGS[regionKey];
 
-    fetch('./data/upper_limb_catalog.json')
+  const loadRegion = (targetKey: RegionKey) => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const cfg = REGION_CONFIGS[targetKey];
+    const token = ++reqTokenRef.current;
+
+    stopApproachPlayback();
+    setLoadError(null);
+    setSelectedId(null);
+    setHiddenMap({});
+    setGhostMap({});
+    setActiveApproachId(null);
+    setApproachStep(1);
+    setActiveCombo('bones');
+    setSearchQuery('');
+    setSearchOpen(false);
+    setClipAxis('none');
+    setClipPos(0.52);
+    setClipFlip(false);
+
+    fetch(cfg.catalogUrl)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<AtlasCatalog>;
       })
       .then(async (cat) => {
+        if (token !== reqTokenRef.current || !engineRef.current) return;
         setCatalog(cat);
-        engine.setCatalog(cat);
+        engineRef.current.loadRegionCatalog(cat, cfg.modelsBase);
         const vis: Record<string, boolean> = {};
         const op: Record<string, number> = {};
         for (const lm of cat.layer_manifest) {
@@ -106,20 +188,51 @@ export default function App() {
         setLayerOp(op);
 
         const initLayers = cat.layer_manifest.filter((l) => l.default_visible).map((l) => l.id);
-        await engine.applyCombo(initLayers);
-        engine.setViewPreset('anterior');
+        await engineRef.current.applyCombo(initLayers);
+        if (token !== reqTokenRef.current || !engineRef.current) return;
+        engineRef.current.setClip('none', 0.52, false);
+        engineRef.current.setShowLandmarks(showPins);
+        engineRef.current.setViewPreset('anterior');
       })
       .catch((err) => {
+        if (token !== reqTokenRef.current) return;
         console.error(err);
-        setLoadError('Falha ao carregar o catálogo anatômico.');
+        setLoadError(`Falha ao carregar o catálogo (${cfg.label}).`);
       });
+  };
+
+  // Initialize Three.js engine once
+  useEffect(() => {
+    if (!mountRef.current) return;
+    const engine = new AtlasEngine(mountRef.current, {
+      onSelect: (id) => setSelectedId(id),
+      onLoadingChange: (list) => setLoadingLayers(list),
+      onLoadError: (msg) => setLoadError(msg),
+    });
+    engineRef.current = engine;
+    loadRegion(regionKey);
 
     return () => {
+      reqTokenRef.current += 1;
       if (playTimerRef.current) window.clearInterval(playTimerRef.current);
       engine.dispose();
       engineRef.current = null;
     };
   }, []);
+
+  const handleSwitchRegion = (next: RegionKey) => {
+    if (next === regionKey) return;
+    if (isRecording) stopRecording();
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('region', next);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore history errors
+    }
+    setRegionKey(next);
+    loadRegion(next);
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -262,7 +375,7 @@ export default function App() {
     if (!dataUrl) return;
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `open-ortho-atlas-${activeApproachId || 'upper-limb'}.png`;
+    a.download = `open-ortho-atlas-${activeApproachId || activeRegionCfg.fileSlug}.png`;
     a.click();
   };
 
@@ -363,8 +476,20 @@ export default function App() {
           <span className="brand-dot" />
           <div>
             <div className="brand-title">Open Ortho Atlas</div>
-            <div className="brand-sub">Membro Superior · 10 Camadas Editáveis</div>
+            <div className="brand-sub">{activeRegionCfg.label} · 10 Camadas Editáveis</div>
           </div>
+        </div>
+
+        <div className="region-switcher" role="group" aria-label="Selecionar região anatômica">
+          {(['upper_limb', 'lower_limb'] as RegionKey[]).map((rk) => (
+            <button
+              key={rk}
+              className={`region-btn ${regionKey === rk ? 'active' : ''}`}
+              onClick={() => handleSwitchRegion(rk)}
+            >
+              {REGION_CONFIGS[rk].shortLabel}
+            </button>
+          ))}
         </div>
 
         <div className="search-wrap">
@@ -646,15 +771,7 @@ export default function App() {
               <div>
                 <div className="section-label">Vistas Anatômicas</div>
                 <div className="combo-grid">
-                  {[
-                    ['anterior', 'Anterior'],
-                    ['posterior', 'Posterior'],
-                    ['lateral', 'Lateral'],
-                    ['medial', 'Medial'],
-                    ['shoulder', 'Ombro'],
-                    ['elbow', 'Cotovelo'],
-                    ['wrist', 'Punho/Mão'],
-                  ].map(([k, lbl]) => (
+                  {activeRegionCfg.views.map(([k, lbl]) => (
                     <button key={k} className="pill-btn" onClick={() => engineRef.current?.setViewPreset(k)}>
                       {lbl}
                     </button>
@@ -888,10 +1005,10 @@ export default function App() {
               <strong>Uso no Blender 4.2 LTS:</strong>
             </p>
             <pre>{`import atlas_loader as atlas
-atlas.load_region("01_membro_superior", side="R")
-atlas.set_surgical_approach("henry_volar", step=4)
-atlas.cut_skin_window("henry_volar", width_mm=42)
-atlas.fracture_bone("bone.radius.R", ...)`}</pre>
+atlas.load_region("${activeRegionCfg.regionId}", side="R")
+atlas.set_surgical_approach("${activeRegionCfg.blenderApproach}", step=4)
+atlas.cut_skin_window("${activeRegionCfg.blenderApproach}", width_mm=48)
+atlas.fracture_bone("${activeRegionCfg.blenderBone}", ...)`}</pre>
             <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
               <strong>Créditos obrigatórios:</strong> Z-Anatomy (CC BY-SA 4.0), Live Anatomy Atlas (CC BY-SA 4.0),
               BodyParts3D / DBCLS (CC BY 4.0), terminologia PT-BR inspirada em Anatomy Studio (MIT). Código sob licença

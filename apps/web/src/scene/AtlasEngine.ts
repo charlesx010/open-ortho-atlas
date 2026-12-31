@@ -43,6 +43,8 @@ export class AtlasEngine {
   private loadPromises = new Map<LayerId, Promise<void>>();
   private layerVisible = new Map<LayerId, boolean>();
   private layerOpacity = new Map<LayerId, number>();
+  private modelsBasePath = './models/upper_limb';
+  private loadGeneration = 0;
 
   private recordsByAtlasId = new Map<string, MeshRecord[]>();
   private allRecords: MeshRecord[] = [];
@@ -168,6 +170,44 @@ export class AtlasEngine {
     this.setupLights(theme);
   }
 
+  public loadRegionCatalog(catalog: AtlasCatalog, modelsBasePath: string) {
+    this.loadGeneration += 1;
+    this.clearIncision();
+    this.landmarkGroup.clear();
+
+    // Dispose all loaded meshes/geometries/materials cleanly
+    for (const grp of this.layerGroups.values()) {
+      grp.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose();
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material?.dispose();
+        }
+      });
+      this.scene.remove(grp);
+    }
+
+    this.layerGroups.clear();
+    this.loadingSet.clear();
+    this.loadPromises.clear();
+    this.layerVisible.clear();
+    this.layerOpacity.clear();
+    this.recordsByAtlasId.clear();
+    this.allRecords = [];
+    this.selectedId = null;
+    this.isolatedId = null;
+    this.dangerIds.clear();
+    this.lastApproachId = null;
+    this.modelsBasePath = modelsBasePath.replace(/\/+$/, '');
+    this.globalBounds.set(
+      new THREE.Vector3(-0.35, -0.95, -0.25),
+      new THREE.Vector3(0.28, 0.22, 0.25),
+    );
+    this.callbacks.onLoadingChange([]);
+    this.callbacks.onSelect(null);
+    this.setCatalog(catalog);
+  }
+
   public setCatalog(catalog: AtlasCatalog) {
     this.catalog = catalog;
     for (const lm of catalog.layer_manifest) {
@@ -211,15 +251,27 @@ export class AtlasEngine {
     const entry = this.catalog.layer_manifest.find((l) => l.id === layerId);
     if (!entry) return;
 
+    const gen = this.loadGeneration;
     this.loadingSet.add(layerId);
     this.callbacks.onLoadingChange(Array.from(this.loadingSet));
 
-    const url = `./models/upper_limb/${entry.file}`;
+    const url = `${this.modelsBasePath}/${entry.file}`;
     const p = new Promise<void>((resolve) => {
       const attemptLoad = (attempt: number) => {
         this.loader.load(
           url,
           (gltf) => {
+            if (gen !== this.loadGeneration || this.disposed) {
+              gltf.scene.traverse((obj) => {
+                if (obj instanceof THREE.Mesh) {
+                  obj.geometry?.dispose();
+                  if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+                  else obj.material?.dispose();
+                }
+              });
+              resolve();
+              return;
+            }
             const root = gltf.scene;
             root.name = `layer_${layerId}`;
             root.traverse((obj) => {
@@ -290,6 +342,10 @@ export class AtlasEngine {
           },
           undefined,
           (err) => {
+            if (gen !== this.loadGeneration || this.disposed) {
+              resolve();
+              return;
+            }
             if (attempt < 1) {
               console.warn(`Retrying ${url} after transient error...`, err);
               window.setTimeout(() => attemptLoad(attempt + 1), 350);
@@ -576,20 +632,25 @@ export class AtlasEngine {
     const gh = blenderToThree([(piv.shoulder_gh?.[0] ?? 0) / 1000, (piv.shoulder_gh?.[1] ?? 0) / 1000, (piv.shoulder_gh?.[2] ?? 0) / 1000]);
     const el = blenderToThree([(piv.elbow_trochlea?.[0] ?? -65) / 1000, (piv.elbow_trochlea?.[1] ?? -10) / 1000, (piv.elbow_trochlea?.[2] ?? -295) / 1000]);
     const wr = blenderToThree([(piv.wrist_radiocarpal?.[0] ?? -105) / 1000, (piv.wrist_radiocarpal?.[1] ?? -20) / 1000, (piv.wrist_radiocarpal?.[2] ?? -535) / 1000]);
+    const hip = blenderToThree([(piv.hip_center?.[0] ?? 0) / 1000, (piv.hip_center?.[1] ?? 0) / 1000, (piv.hip_center?.[2] ?? 0) / 1000]);
+    const knee = blenderToThree([(piv.knee_bicondylar?.[0] ?? 0) / 1000, (piv.knee_bicondylar?.[1] ?? 20) / 1000, (piv.knee_bicondylar?.[2] ?? -425) / 1000]);
+    const ankle = blenderToThree([(piv.ankle_talar_dome?.[0] ?? 0) / 1000, (piv.ankle_talar_dome?.[1] ?? 25) / 1000, (piv.ankle_talar_dome?.[2] ?? -780) / 1000]);
     const fullCenter = this.globalBounds.getCenter(new THREE.Vector3());
+    const fullSize = this.globalBounds.getSize(new THREE.Vector3());
+    const fullDist = Math.max(1.30, fullSize.length() * 1.48);
 
     switch (preset) {
       case 'anterior':
-        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, 1.32)), fullCenter);
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, fullDist)), fullCenter);
         break;
       case 'posterior':
-        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.04, -1.32)), fullCenter);
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.04, -fullDist)), fullCenter);
         break;
       case 'lateral':
-        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(-1.32, 0.02, 0.08)), fullCenter);
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(-fullDist, 0.02, 0.08)), fullCenter);
         break;
       case 'medial':
-        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(1.32, 0.02, 0.08)), fullCenter);
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(fullDist, 0.02, 0.08)), fullCenter);
         break;
       case 'shoulder':
         this.tweenCamera(gh.clone().add(new THREE.Vector3(-0.08, 0.04, 0.42)), gh);
@@ -600,8 +661,17 @@ export class AtlasEngine {
       case 'wrist':
         this.tweenCamera(wr.clone().add(new THREE.Vector3(0.0, -0.04, 0.30)), wr.clone().add(new THREE.Vector3(0, -0.04, 0)));
         break;
+      case 'hip':
+        this.tweenCamera(hip.clone().add(new THREE.Vector3(-0.14, 0.04, 0.48)), hip);
+        break;
+      case 'knee':
+        this.tweenCamera(knee.clone().add(new THREE.Vector3(-0.06, 0.03, 0.38)), knee);
+        break;
+      case 'ankle':
+        this.tweenCamera(ankle.clone().add(new THREE.Vector3(-0.26, 0.02, 0.24)), ankle.clone().add(new THREE.Vector3(0, -0.02, 0.02)));
+        break;
       default:
-        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, 1.32)), fullCenter);
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, fullDist)), fullCenter);
     }
   }
 

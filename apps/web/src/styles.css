@@ -152,10 +152,46 @@ body,
   white-space: nowrap;
 }
 
+.region-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+.region-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.region-btn:hover {
+  background: var(--chip-hover);
+  color: var(--text);
+}
+
+.region-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
 .search-wrap {
   position: relative;
   flex: 1;
-  max-width: 320px;
+  max-width: 300px;
 }
 
 .search-input-box {
@@ -703,7 +739,8 @@ body,
 .recording-clean .dock,
 .recording-clean .inspector,
 .recording-clean .search-wrap,
-.recording-clean .brand-card {
+.recording-clean .brand-card,
+.recording-clean .region-switcher {
   opacity: 0;
   pointer-events: none;
 }
@@ -738,6 +775,14 @@ body,
 @media (max-width: 768px) {
   .brand-sub {
     display: none;
+  }
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .region-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
   }
   .dock {
     top: auto;

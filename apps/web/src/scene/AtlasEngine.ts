@@ -1,0 +1,724 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import type { AtlasCatalog, ClipAxis, LayerId, ThemeMode } from '../types';
+
+export function blenderToThree(xyz: [number, number, number]): THREE.Vector3 {
+  // Blender Z-up (+Z sup, -Y ant, -X lat R) -> glTF/Three.js Y-up (+Y sup, +Z ant, -X lat R)
+  return new THREE.Vector3(xyz[0], xyz[2], -xyz[1]);
+}
+
+interface MeshRecord {
+  mesh: THREE.Mesh;
+  atlasId: string;
+  layer: LayerId;
+  baseMat: THREE.MeshStandardMaterial;
+  baseOpacity: number;
+  baseColor: THREE.Color;
+  baseDepthWrite: boolean;
+  userHidden: boolean;
+  userGhost: number | null; // null = follow layer, else 0..1 opacity
+  alertMode: 'none' | 'selected' | 'danger';
+}
+
+export interface EngineCallbacks {
+  onSelect: (atlasId: string | null) => void;
+  onLoadingChange: (loadingLayers: LayerId[]) => void;
+  onLoadError: (msg: string) => void;
+}
+
+export class AtlasEngine {
+  private container: HTMLElement;
+  private renderer: THREE.WebGLRenderer;
+  private scene: THREE.Scene;
+  private camera: THREE.PerspectiveCamera;
+  private controls: OrbitControls;
+  private loader: GLTFLoader;
+  private catalog: AtlasCatalog | null = null;
+  private callbacks: EngineCallbacks;
+
+  private layerGroups = new Map<LayerId, THREE.Group>();
+  private loadingSet = new Set<LayerId>();
+  private loadPromises = new Map<LayerId, Promise<void>>();
+  private layerVisible = new Map<LayerId, boolean>();
+  private layerOpacity = new Map<LayerId, number>();
+
+  private recordsByAtlasId = new Map<string, MeshRecord[]>();
+  private allRecords: MeshRecord[] = [];
+  private selectedId: string | null = null;
+  private isolatedId: string | null = null;
+  private dangerIds = new Set<string>();
+  private lastApproachId: string | null = null;
+
+  private incisionGroup = new THREE.Group();
+  private landmarkGroup = new THREE.Group();
+  private showLandmarks = false;
+
+  private clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10);
+  private clipAxis: ClipAxis = 'none';
+  private clipPos = 0.5;
+  private clipFlip = false;
+  private globalBounds = new THREE.Box3(
+    new THREE.Vector3(-0.35, -0.82, -0.22),
+    new THREE.Vector3(0.28, 0.16, 0.22),
+  );
+
+  private animId = 0;
+  private resizeObserver: ResizeObserver;
+  private raycaster = new THREE.Raycaster();
+  private pointer = new THREE.Vector2();
+  private pointerDownPos = { x: 0, y: 0 };
+
+  private camTween: {
+    startPos: THREE.Vector3;
+    endPos: THREE.Vector3;
+    startTarget: THREE.Vector3;
+    endTarget: THREE.Vector3;
+    t: number;
+    duration: number;
+  } | null = null;
+
+  private turntable = false;
+  private clock = new THREE.Clock();
+  private disposed = false;
+
+  constructor(container: HTMLElement, callbacks: EngineCallbacks) {
+    this.container = container;
+    this.callbacks = callbacks;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color('#f3ede2');
+
+    const w = Math.max(1, container.clientWidth);
+    const h = Math.max(1, container.clientHeight);
+    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.01, 20);
+    this.camera.position.set(-0.18, -0.25, 1.38);
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(w, h);
+    this.renderer.localClippingEnabled = true;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(this.renderer.domElement);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.minDistance = 0.14;
+    this.controls.maxDistance = 3.2;
+    this.controls.target.set(-0.08, -0.29, 0);
+    this.controls.update();
+
+    this.setupLights('light');
+
+    this.scene.add(this.incisionGroup);
+    this.scene.add(this.landmarkGroup);
+    this.landmarkGroup.visible = false;
+
+    this.loader = new GLTFLoader();
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
+
+    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
+    this.renderer.domElement.addEventListener('pointerup', this.handlePointerUp);
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+
+    this.animate();
+  }
+
+  private setupLights(theme: ThemeMode) {
+    const oldLights = this.scene.children.filter((c) => c.userData.__isAtlasLight);
+    oldLights.forEach((l) => this.scene.remove(l));
+
+    const isDark = theme === 'dark';
+    const hemi = new THREE.HemisphereLight(
+      isDark ? 0xcbd5e1 : 0xfff9f0,
+      isDark ? 0x1e293b : 0xb8a993,
+      isDark ? 1.15 : 1.35,
+    );
+    hemi.userData.__isAtlasLight = true;
+    this.scene.add(hemi);
+
+    const key = new THREE.DirectionalLight(0xfff6ea, isDark ? 2.15 : 1.95);
+    key.position.set(-1.4, 1.5, 1.8);
+    key.userData.__isAtlasLight = true;
+    this.scene.add(key);
+
+    const fill = new THREE.DirectionalLight(isDark ? 0x93c5fd : 0xdbeafe, isDark ? 0.85 : 0.72);
+    fill.position.set(1.8, 0.4, 1.0);
+    fill.userData.__isAtlasLight = true;
+    this.scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(isDark ? 0xa5f3fc : 0xfff7ed, isDark ? 1.45 : 1.05);
+    rim.position.set(-0.6, 1.0, -2.0);
+    rim.userData.__isAtlasLight = true;
+    this.scene.add(rim);
+  }
+
+  public setTheme(theme: ThemeMode) {
+    this.scene.background = new THREE.Color(theme === 'dark' ? '#0f141d' : '#f3ede2');
+    this.setupLights(theme);
+  }
+
+  public setCatalog(catalog: AtlasCatalog) {
+    this.catalog = catalog;
+    for (const lm of catalog.layer_manifest) {
+      this.layerVisible.set(lm.id, lm.default_visible);
+      this.layerOpacity.set(lm.id, lm.default_opacity);
+    }
+    this.buildLandmarkPins(catalog);
+  }
+
+  private buildLandmarkPins(catalog: AtlasCatalog) {
+    this.landmarkGroup.clear();
+    const sphereGeo = new THREE.SphereGeometry(0.0045, 10, 10);
+    for (const lm of catalog.landmarks) {
+      if (lm.category === 'bone_landmark') continue; // keep pins clean: danger zones, spaces, pivots, portals
+      const color =
+        lm.category === 'danger_zone'
+          ? 0xff3b30
+          : lm.category === 'arthroscopic_portal'
+          ? 0x0ea5e9
+          : lm.category === 'joint_pivot'
+          ? 0x10b981
+          : 0xf59e0b;
+      const mat = new THREE.MeshBasicMaterial({ color });
+      const pin = new THREE.Mesh(sphereGeo, mat);
+      const p = blenderToThree([lm.pos_mm[0] / 1000, lm.pos_mm[1] / 1000, lm.pos_mm[2] / 1000]);
+      pin.position.copy(p);
+      pin.userData.landmarkId = lm.atlas_id;
+      this.landmarkGroup.add(pin);
+    }
+  }
+
+  public setShowLandmarks(show: boolean) {
+    this.showLandmarks = show;
+    this.landmarkGroup.visible = show;
+  }
+
+  public async ensureLayerLoaded(layerId: LayerId): Promise<void> {
+    if (this.layerGroups.has(layerId)) return;
+    if (this.loadPromises.has(layerId)) return this.loadPromises.get(layerId)!;
+    if (!this.catalog) return;
+    const entry = this.catalog.layer_manifest.find((l) => l.id === layerId);
+    if (!entry) return;
+
+    this.loadingSet.add(layerId);
+    this.callbacks.onLoadingChange(Array.from(this.loadingSet));
+
+    const url = `./models/upper_limb/${entry.file}`;
+    const p = new Promise<void>((resolve) => {
+      const attemptLoad = (attempt: number) => {
+        this.loader.load(
+          url,
+          (gltf) => {
+            const root = gltf.scene;
+            root.name = `layer_${layerId}`;
+            root.traverse((obj) => {
+              if (!(obj instanceof THREE.Mesh)) return;
+              // Blender glTF export may put atlas_id on mesh or parent node name; multi-material meshes split into `_1`, `_2`
+              const rawAid =
+                (obj.userData?.atlas_id as string | undefined) ||
+                (obj.parent?.userData?.atlas_id as string | undefined) ||
+                obj.name ||
+                obj.parent?.name ||
+                'unknown';
+              let cleanAid = rawAid.replace(/_primitive\d+$/i, '').replace(/\.\d{3}$/, '');
+              if (this.catalog && !this.catalog.structures.some((s) => s.atlas_id === cleanAid)) {
+                const stripped = cleanAid.replace(/_\d+$/, '');
+                if (this.catalog.structures.some((s) => s.atlas_id === stripped)) {
+                  cleanAid = stripped;
+                }
+              }
+
+              const origMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+              const std =
+                origMat instanceof THREE.MeshStandardMaterial
+                  ? origMat.clone()
+                  : new THREE.MeshStandardMaterial({ color: 0xdcc79e, roughness: 0.5 });
+
+              // Activate baked self-occlusion Vertex AO (`COLOR_0`) if present
+              if (obj.geometry.attributes.color) {
+                std.vertexColors = true;
+              }
+              // Double-sided rendering helps thin fasciae, capsules, and open skin edges
+              std.side = THREE.DoubleSide;
+              std.clippingPlanes = this.clipAxis === 'none' ? [] : [this.clipPlane];
+              std.clipShadows = false;
+              std.needsUpdate = true;
+
+              obj.material = std;
+              obj.userData.atlasId = cleanAid;
+              obj.userData.layerId = layerId;
+
+              const rec: MeshRecord = {
+                mesh: obj,
+                atlasId: cleanAid,
+                layer: layerId,
+                baseMat: std,
+                baseOpacity: std.opacity,
+                baseColor: std.color.clone(),
+                baseDepthWrite: std.opacity >= 0.96,
+                userHidden: false,
+                userGhost: null,
+                alertMode: this.dangerIds.has(cleanAid) ? 'danger' : cleanAid === this.selectedId ? 'selected' : 'none',
+              };
+              this.allRecords.push(rec);
+              const arr = this.recordsByAtlasId.get(cleanAid) || [];
+              arr.push(rec);
+              this.recordsByAtlasId.set(cleanAid, arr);
+            });
+
+            this.layerGroups.set(layerId, root);
+            this.scene.add(root);
+            if (layerId === 'L1') {
+              this.globalBounds.setFromObject(root);
+              this.updateClipPlane();
+            }
+            this.applyAllVisualStates();
+            this.loadingSet.delete(layerId);
+            this.callbacks.onLoadingChange(Array.from(this.loadingSet));
+            resolve();
+          },
+          undefined,
+          (err) => {
+            if (attempt < 1) {
+              console.warn(`Retrying ${url} after transient error...`, err);
+              window.setTimeout(() => attemptLoad(attempt + 1), 350);
+              return;
+            }
+            console.error(`Failed to load ${url}:`, err);
+            this.loadPromises.delete(layerId);
+            this.loadingSet.delete(layerId);
+            this.callbacks.onLoadingChange(Array.from(this.loadingSet));
+            this.callbacks.onLoadError(`Erro ao carregar camada ${entry.short_pt}`);
+            resolve();
+          },
+        );
+      };
+      attemptLoad(0);
+    });
+    this.loadPromises.set(layerId, p);
+    return p;
+  }
+
+  public async setLayerState(layerId: LayerId, visible: boolean, opacity?: number) {
+    this.layerVisible.set(layerId, visible);
+    if (opacity !== undefined) this.layerOpacity.set(layerId, opacity);
+    if (visible && !this.layerGroups.has(layerId)) {
+      await this.ensureLayerLoaded(layerId);
+    }
+    this.applyAllVisualStates();
+  }
+
+  public async applyCombo(visibleLayers: LayerId[], opacities?: Partial<Record<LayerId, number>>) {
+    if (!this.catalog) return;
+    this.isolatedId = null;
+    this.dangerIds.clear();
+    this.lastApproachId = null;
+    this.clearIncision();
+
+    for (const r of this.allRecords) {
+      r.userHidden = false;
+      r.userGhost = null;
+      r.alertMode = r.atlasId === this.selectedId ? 'selected' : 'none';
+    }
+
+    const visSet = new Set(visibleLayers);
+    const toLoad: LayerId[] = [];
+    for (const lm of this.catalog.layer_manifest) {
+      const vis = visSet.has(lm.id);
+      this.layerVisible.set(lm.id, vis);
+      this.layerOpacity.set(lm.id, opacities?.[lm.id] ?? lm.default_opacity);
+      if (vis && !this.layerGroups.has(lm.id)) {
+        toLoad.push(lm.id);
+      }
+    }
+    for (const lid of toLoad) {
+      await this.ensureLayerLoaded(lid);
+    }
+    this.applyAllVisualStates();
+  }
+
+  public async applyApproachStep(
+    approachId: string,
+    stepNum: number,
+  ) {
+    if (!this.catalog) return;
+    const ap = this.catalog.surgical_approaches.find((a) => a.id === approachId);
+    if (!ap) return;
+    const st = ap.steps[Math.max(0, Math.min(ap.steps.length - 1, stepNum - 1))];
+    this.isolatedId = null;
+    this.dangerIds = new Set(st.highlight_ids || []);
+
+    const visSet = new Set(st.visible_layers);
+    const toLoad: LayerId[] = [];
+    for (const lm of this.catalog.layer_manifest) {
+      const vis = visSet.has(lm.id);
+      this.layerVisible.set(lm.id, vis);
+      this.layerOpacity.set(lm.id, st.layer_opacities?.[lm.id] ?? (vis ? lm.default_opacity : lm.default_opacity));
+      if (vis && !this.layerGroups.has(lm.id)) {
+        toLoad.push(lm.id);
+      }
+    }
+    for (const lid of toLoad) {
+      await this.ensureLayerLoaded(lid);
+    }
+
+    const hideSet = new Set(st.hide_ids || []);
+    const ghostSet = new Set(st.ghost_ids || []);
+    for (const r of this.allRecords) {
+      r.userHidden = hideSet.has(r.atlasId);
+      r.userGhost = ghostSet.has(r.atlasId) ? 0.20 : null;
+      r.alertMode = this.dangerIds.has(r.atlasId) ? 'danger' : r.atlasId === this.selectedId ? 'selected' : 'none';
+    }
+
+    if (st.show_incision && ap.incision_curve_m.length >= 2) {
+      this.showIncision(ap.incision_curve_m);
+    } else {
+      this.clearIncision();
+    }
+
+    this.applyAllVisualStates();
+
+    if (this.lastApproachId !== approachId || stepNum === 1) {
+      this.lastApproachId = approachId;
+      const target = blenderToThree(ap.camera_focus.target_bl_m);
+      const dir = blenderToThree(ap.camera_focus.view_dir_bl).normalize();
+      this.tweenCamera(target.clone().addScaledVector(dir, ap.camera_focus.distance_m), target, 0.75);
+    }
+  }
+
+  public showIncision(pointsBl: [number, number, number][]) {
+    this.clearIncision();
+    const pts = pointsBl.map(blenderToThree);
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const sampled = curve.getPoints(48);
+    const geo = new THREE.BufferGeometry().setFromPoints(sampled);
+    const mat = new THREE.LineDashedMaterial({
+      color: 0xff3b30,
+      dashSize: 0.008,
+      gapSize: 0.005,
+      linewidth: 2,
+      depthTest: false,
+    });
+    const line = new THREE.Line(geo, mat);
+    line.computeLineDistances();
+    line.renderOrder = 999;
+    this.incisionGroup.add(line);
+
+    // Subtle tube halo for mobile legibility
+    const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.0018, 6, false);
+    const tubeMat = new THREE.MeshBasicMaterial({
+      color: 0xff453a,
+      transparent: true,
+      opacity: 0.65,
+      depthTest: false,
+    });
+    const tube = new THREE.Mesh(tubeGeo, tubeMat);
+    tube.renderOrder = 998;
+    this.incisionGroup.add(tube);
+  }
+
+  public clearIncision() {
+    while (this.incisionGroup.children.length > 0) {
+      const c = this.incisionGroup.children[0] as THREE.Mesh | THREE.Line;
+      c.geometry?.dispose();
+      (c.material as THREE.Material)?.dispose();
+      this.incisionGroup.remove(c);
+    }
+  }
+
+  public setSelected(atlasId: string | null) {
+    this.selectedId = atlasId;
+    for (const r of this.allRecords) {
+      if (this.dangerIds.has(r.atlasId)) r.alertMode = 'danger';
+      else if (r.atlasId === atlasId) r.alertMode = 'selected';
+      else r.alertMode = 'none';
+    }
+    this.applyAllVisualStates();
+  }
+
+  public toggleIsolate(atlasId: string) {
+    this.isolatedId = this.isolatedId === atlasId ? null : atlasId;
+    this.applyAllVisualStates();
+  }
+
+  public setMeshGhost(atlasId: string, ghost: boolean) {
+    const arr = this.recordsByAtlasId.get(atlasId) || [];
+    for (const r of arr) r.userGhost = ghost ? 0.22 : null;
+    this.applyAllVisualStates();
+  }
+
+  public setMeshHidden(atlasId: string, hidden: boolean) {
+    const arr = this.recordsByAtlasId.get(atlasId) || [];
+    for (const r of arr) r.userHidden = hidden;
+    this.applyAllVisualStates();
+  }
+
+  public resetAllOverrides() {
+    this.isolatedId = null;
+    this.dangerIds.clear();
+    this.clearIncision();
+    for (const r of this.allRecords) {
+      r.userHidden = false;
+      r.userGhost = null;
+      r.alertMode = 'none';
+    }
+    this.selectedId = null;
+    this.callbacks.onSelect(null);
+    this.applyAllVisualStates();
+  }
+
+  public async focusStructure(atlasId: string) {
+    const entry = this.catalog?.structures.find((s) => s.atlas_id === atlasId);
+    if (!entry) return;
+    if (!this.layerGroups.has(entry.layer)) {
+      await this.setLayerState(entry.layer, true);
+    } else if (!this.layerVisible.get(entry.layer)) {
+      await this.setLayerState(entry.layer, true);
+    }
+    const recs = this.recordsByAtlasId.get(atlasId) || [];
+    if (recs.length === 0) return;
+    const box = new THREE.Box3();
+    for (const r of recs) {
+      r.userHidden = false;
+      box.expandByObject(r.mesh);
+    }
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const radius = Math.max(0.04, size.length() * 0.5);
+    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const dist = Math.max(0.18, Math.min(1.4, radius * 3.1));
+    this.setSelected(atlasId);
+    this.callbacks.onSelect(atlasId);
+    this.tweenCamera(center.clone().addScaledVector(dir, dist), center, 0.65);
+  }
+
+  private applyAllVisualStates() {
+    for (const [lid, grp] of this.layerGroups.entries()) {
+      grp.visible = this.isolatedId ? true : Boolean(this.layerVisible.get(lid));
+    }
+
+    for (const r of this.allRecords) {
+      const lVis = this.layerVisible.get(r.layer) ?? false;
+      const lOp = this.layerOpacity.get(r.layer) ?? 1.0;
+
+      if (this.isolatedId) {
+        const isTarget = r.atlasId === this.isolatedId;
+        r.mesh.visible = isTarget || (lVis && r.layer === 'L1');
+        const targetOp = isTarget ? 1.0 : 0.14;
+        r.baseMat.opacity = targetOp;
+        r.baseMat.transparent = targetOp < 0.99;
+        r.baseMat.depthWrite = targetOp >= 0.95;
+        continue;
+      }
+
+      if (!lVis || r.userHidden) {
+        r.mesh.visible = false;
+        continue;
+      }
+      r.mesh.visible = true;
+      const effOp = r.userGhost !== null ? r.userGhost : lOp * r.baseOpacity;
+      r.baseMat.opacity = effOp;
+      r.baseMat.transparent = effOp < 0.985;
+      r.baseMat.depthWrite = effOp >= 0.94 && r.baseDepthWrite;
+      if (r.alertMode === 'none') {
+        r.baseMat.emissive.setHex(0x000000);
+        r.baseMat.emissiveIntensity = 0;
+        r.baseMat.color.copy(r.baseColor);
+      } else if (r.alertMode === 'selected') {
+        r.baseMat.emissive.setHex(0x0ea5e9);
+        r.baseMat.emissiveIntensity = 0.45;
+      }
+    }
+  }
+
+  public setClip(axis: ClipAxis, normPos: number, flip: boolean) {
+    this.clipAxis = axis;
+    this.clipPos = normPos;
+    this.clipFlip = flip;
+    this.updateClipPlane();
+  }
+
+  private updateClipPlane() {
+    const planes = this.clipAxis === 'none' ? [] : [this.clipPlane];
+    if (this.clipAxis !== 'none') {
+      const b = this.globalBounds;
+      const sign = this.clipFlip ? 1 : -1;
+      if (this.clipAxis === 'axial') {
+        const y = THREE.MathUtils.lerp(b.min.y - 0.04, b.max.y + 0.04, this.clipPos);
+        this.clipPlane.set(new THREE.Vector3(0, sign, 0), -sign * y);
+      } else if (this.clipAxis === 'coronal') {
+        const z = THREE.MathUtils.lerp(b.min.z - 0.08, b.max.z + 0.08, this.clipPos);
+        this.clipPlane.set(new THREE.Vector3(0, 0, sign), -sign * z);
+      } else {
+        const x = THREE.MathUtils.lerp(b.min.x - 0.08, b.max.x + 0.08, this.clipPos);
+        this.clipPlane.set(new THREE.Vector3(sign, 0, 0), -sign * x);
+      }
+    }
+    for (const r of this.allRecords) {
+      r.baseMat.clippingPlanes = planes;
+      r.baseMat.needsUpdate = true;
+    }
+  }
+
+  public setViewPreset(preset: string) {
+    const piv = this.catalog?.joint_pivots_mm || {};
+    const gh = blenderToThree([(piv.shoulder_gh?.[0] ?? 0) / 1000, (piv.shoulder_gh?.[1] ?? 0) / 1000, (piv.shoulder_gh?.[2] ?? 0) / 1000]);
+    const el = blenderToThree([(piv.elbow_trochlea?.[0] ?? -65) / 1000, (piv.elbow_trochlea?.[1] ?? -10) / 1000, (piv.elbow_trochlea?.[2] ?? -295) / 1000]);
+    const wr = blenderToThree([(piv.wrist_radiocarpal?.[0] ?? -105) / 1000, (piv.wrist_radiocarpal?.[1] ?? -20) / 1000, (piv.wrist_radiocarpal?.[2] ?? -535) / 1000]);
+    const fullCenter = this.globalBounds.getCenter(new THREE.Vector3());
+
+    switch (preset) {
+      case 'anterior':
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, 1.32)), fullCenter);
+        break;
+      case 'posterior':
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.04, -1.32)), fullCenter);
+        break;
+      case 'lateral':
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(-1.32, 0.02, 0.08)), fullCenter);
+        break;
+      case 'medial':
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(1.32, 0.02, 0.08)), fullCenter);
+        break;
+      case 'shoulder':
+        this.tweenCamera(gh.clone().add(new THREE.Vector3(-0.08, 0.04, 0.42)), gh);
+        break;
+      case 'elbow':
+        this.tweenCamera(el.clone().add(new THREE.Vector3(-0.04, 0.02, 0.34)), el);
+        break;
+      case 'wrist':
+        this.tweenCamera(wr.clone().add(new THREE.Vector3(0.0, -0.04, 0.30)), wr.clone().add(new THREE.Vector3(0, -0.04, 0)));
+        break;
+      default:
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, 1.32)), fullCenter);
+    }
+  }
+
+  public setTurntable(enabled: boolean) {
+    this.turntable = enabled;
+  }
+
+  public tweenCamera(endPos: THREE.Vector3, endTarget: THREE.Vector3, duration = 0.65) {
+    this.camTween = {
+      startPos: this.camera.position.clone(),
+      endPos: endPos.clone(),
+      startTarget: this.controls.target.clone(),
+      endTarget: endTarget.clone(),
+      t: 0,
+      duration,
+    };
+  }
+
+  public captureSnapshotPng(): string {
+    this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL('image/png');
+  }
+
+  public getCanvas(): HTMLCanvasElement {
+    return this.renderer.domElement;
+  }
+
+  public resize() {
+    if (this.disposed) return;
+    const w = Math.max(1, this.container.clientWidth);
+    const h = Math.max(1, this.container.clientHeight);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h);
+  }
+
+  private handlePointerDown = (e: PointerEvent) => {
+    this.pointerDownPos = { x: e.clientX, y: e.clientY };
+  };
+
+  private handlePointerUp = (e: PointerEvent) => {
+    const dx = e.clientX - this.pointerDownPos.x;
+    const dy = e.clientY - this.pointerDownPos.y;
+    if (Math.hypot(dx, dy) > 6) return; // drag orbit, not click
+
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    const pickables: THREE.Mesh[] = [];
+    for (const r of this.allRecords) {
+      if (!r.mesh.visible) continue;
+      // Allow click-through when skin or fascia is ghosted below 0.35
+      if ((r.layer === 'L8b' || r.layer === 'L8a') && r.baseMat.opacity < 0.38) continue;
+      pickables.push(r.mesh);
+    }
+
+    const hits = this.raycaster.intersectObjects(pickables, false);
+    if (hits.length > 0) {
+      const aid = hits[0].object.userData.atlasId as string;
+      this.setSelected(aid);
+      this.callbacks.onSelect(aid);
+    } else {
+      this.setSelected(null);
+      this.callbacks.onSelect(null);
+    }
+  };
+
+  private animate = () => {
+    if (this.disposed) return;
+    this.animId = requestAnimationFrame(this.animate);
+    const dt = Math.min(0.05, this.clock.getDelta());
+    const elapsed = this.clock.elapsedTime;
+
+    if (this.camTween) {
+      this.camTween.t += dt / this.camTween.duration;
+      const k = Math.min(1, this.camTween.t);
+      const ease = 1 - Math.pow(1 - k, 3);
+      this.camera.position.lerpVectors(this.camTween.startPos, this.camTween.endPos, ease);
+      this.controls.target.lerpVectors(this.camTween.startTarget, this.camTween.endTarget, ease);
+      if (k >= 1) this.camTween = null;
+    } else if (this.turntable) {
+      const offset = this.camera.position.clone().sub(this.controls.target);
+      offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.9);
+      this.camera.position.copy(this.controls.target).add(offset);
+    }
+
+    // Pulsing emissive highlight on danger structures during surgical approach steps
+    if (this.dangerIds.size > 0) {
+      const pulse = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(elapsed * 5.0));
+      for (const id of this.dangerIds) {
+        const recs = this.recordsByAtlasId.get(id);
+        if (!recs) continue;
+        for (const r of recs) {
+          if (r.mesh.visible) {
+            r.baseMat.emissive.setHex(0xff3b30);
+            r.baseMat.emissiveIntensity = pulse;
+          }
+        }
+      }
+    }
+
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  public dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.animId);
+    this.resizeObserver.disconnect();
+    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
+    this.renderer.domElement.removeEventListener('pointerup', this.handlePointerUp);
+    this.controls.dispose();
+    this.renderer.dispose();
+    if (this.renderer.domElement.parentElement === this.container) {
+      this.container.removeChild(this.renderer.domElement);
+    }
+  }
+}

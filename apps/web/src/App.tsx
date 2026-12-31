@@ -1,0 +1,905 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  Download,
+  Eye,
+  EyeOff,
+  Film,
+  Focus,
+  Ghost,
+  Github,
+  Info,
+  Layers,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Play,
+  RotateCcw,
+  Scissors,
+  Search,
+  Square,
+  Stethoscope,
+  Sun,
+  X,
+} from 'lucide-react';
+import { AtlasEngine } from './scene/AtlasEngine';
+import type {
+  AspectMode,
+  AtlasCatalog,
+  ClipAxis,
+  LayerId,
+  ThemeMode,
+} from './types';
+
+type TabId = 'layers' | 'approaches' | 'clip' | 'studio';
+
+export default function App() {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<AtlasEngine | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const playTimerRef = useRef<number | null>(null);
+
+  const [catalog, setCatalog] = useState<AtlasCatalog | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadingLayers, setLoadingLayers] = useState<LayerId[]>([]);
+
+  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [aspect, setAspect] = useState<AspectMode>('free');
+  const [dockOpen, setDockOpen] = useState<boolean>(() => window.innerWidth > 768);
+  const [activeTab, setActiveTab] = useState<TabId>('layers');
+  const [showInfoModal, setShowInfoModal] = useState(false);
+
+  const [layerVis, setLayerVis] = useState<Record<string, boolean>>({});
+  const [layerOp, setLayerOp] = useState<Record<string, number>>({});
+  const [activeCombo, setActiveCombo] = useState<string>('bones');
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hiddenMap, setHiddenMap] = useState<Record<string, boolean>>({});
+  const [ghostMap, setGhostMap] = useState<Record<string, boolean>>({});
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const [activeApproachId, setActiveApproachId] = useState<string | null>(null);
+  const [approachStep, setApproachStep] = useState<number>(1);
+  const [isPlayingApproach, setIsPlayingApproach] = useState(false);
+
+  const [clipAxis, setClipAxis] = useState<ClipAxis>('none');
+  const [clipPos, setClipPos] = useState<number>(0.52);
+  const [clipFlip, setClipFlip] = useState<boolean>(false);
+  const [showPins, setShowPins] = useState<boolean>(false);
+
+  const [turntable, setTurntable] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [cleanRecordUi, setCleanRecordUi] = useState(false);
+
+  // Initialize Three.js engine & fetch catalog + default L1/L2 bones immediately
+  useEffect(() => {
+    if (!mountRef.current) return;
+    const engine = new AtlasEngine(mountRef.current, {
+      onSelect: (id) => setSelectedId(id),
+      onLoadingChange: (list) => setLoadingLayers(list),
+      onLoadError: (msg) => setLoadError(msg),
+    });
+    engineRef.current = engine;
+
+    fetch('./data/upper_limb_catalog.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<AtlasCatalog>;
+      })
+      .then(async (cat) => {
+        setCatalog(cat);
+        engine.setCatalog(cat);
+        const vis: Record<string, boolean> = {};
+        const op: Record<string, number> = {};
+        for (const lm of cat.layer_manifest) {
+          vis[lm.id] = lm.default_visible;
+          op[lm.id] = lm.default_opacity;
+        }
+        setLayerVis(vis);
+        setLayerOp(op);
+
+        const initLayers = cat.layer_manifest.filter((l) => l.default_visible).map((l) => l.id);
+        await engine.applyCombo(initLayers);
+        engine.setViewPreset('anterior');
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoadError('Falha ao carregar o catálogo anatômico.');
+      });
+
+    return () => {
+      if (playTimerRef.current) window.clearInterval(playTimerRef.current);
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    engineRef.current?.setTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    engineRef.current?.setClip(clipAxis, clipPos, clipFlip);
+  }, [clipAxis, clipPos, clipFlip]);
+
+  useEffect(() => {
+    engineRef.current?.setShowLandmarks(showPins);
+  }, [showPins]);
+
+  useEffect(() => {
+    engineRef.current?.setTurntable(turntable);
+  }, [turntable]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => engineRef.current?.resize(), 60);
+    return () => window.clearTimeout(id);
+  }, [aspect]);
+
+  const structureById = useMemo(() => {
+    const map = new Map<string, AtlasCatalog['structures'][number]>();
+    if (catalog) {
+      for (const s of catalog.structures) map.set(s.atlas_id, s);
+    }
+    return map;
+  }, [catalog]);
+
+  const selectedEntry = selectedId ? structureById.get(selectedId) || null : null;
+
+  const activeApproach = useMemo(
+    () => catalog?.surgical_approaches.find((a) => a.id === activeApproachId) || null,
+    [catalog, activeApproachId],
+  );
+  const activeStepObj = activeApproach ? activeApproach.steps[Math.max(0, Math.min(4, approachStep - 1))] : null;
+
+  const searchResults = useMemo(() => {
+    if (!catalog) return [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return catalog.structures
+      .filter(
+        (s) =>
+          s.name_pt.toLowerCase().includes(q) ||
+          s.name_en.toLowerCase().includes(q) ||
+          s.name_la.toLowerCase().includes(q) ||
+          s.atlas_id.toLowerCase().includes(q),
+      )
+      .slice(0, 18);
+  }, [catalog, searchQuery]);
+
+  const syncLayerStateFromStep = (visibleLayers: LayerId[], opacities?: Partial<Record<LayerId, number>>) => {
+    if (!catalog) return;
+    const visSet = new Set(visibleLayers);
+    const nv: Record<string, boolean> = {};
+    const no: Record<string, number> = {};
+    for (const lm of catalog.layer_manifest) {
+      nv[lm.id] = visSet.has(lm.id);
+      no[lm.id] = opacities?.[lm.id] ?? lm.default_opacity;
+    }
+    setLayerVis(nv);
+    setLayerOp(no);
+  };
+
+  const handleComboClick = async (comboId: string) => {
+    if (!catalog) return;
+    const combo = catalog.quick_combos.find((c) => c.id === comboId);
+    if (!combo) return;
+    stopApproachPlayback();
+    setActiveApproachId(null);
+    setActiveCombo(comboId);
+    setHiddenMap({});
+    setGhostMap({});
+    syncLayerStateFromStep(combo.layers, combo.opacities);
+    await engineRef.current?.applyCombo(combo.layers, combo.opacities);
+  };
+
+  const handleToggleLayer = async (layerId: LayerId) => {
+    const next = !layerVis[layerId];
+    setActiveCombo('');
+    setLayerVis((p) => ({ ...p, [layerId]: next }));
+    await engineRef.current?.setLayerState(layerId, next, layerOp[layerId]);
+  };
+
+  const handleOpacityChange = async (layerId: LayerId, value: number) => {
+    setLayerOp((p) => ({ ...p, [layerId]: value }));
+    if (!layerVis[layerId] && value > 0) {
+      setLayerVis((p) => ({ ...p, [layerId]: true }));
+      await engineRef.current?.setLayerState(layerId, true, value);
+    } else {
+      await engineRef.current?.setLayerState(layerId, layerVis[layerId], value);
+    }
+  };
+
+  const handleSelectApproach = async (approachId: string, step = 1) => {
+    if (!catalog) return;
+    const ap = catalog.surgical_approaches.find((a) => a.id === approachId);
+    if (!ap) return;
+    setActiveApproachId(approachId);
+    setApproachStep(step);
+    setActiveCombo('');
+    const st = ap.steps[Math.max(0, Math.min(ap.steps.length - 1, step - 1))];
+    syncLayerStateFromStep(st.visible_layers, st.layer_opacities);
+    await engineRef.current?.applyApproachStep(approachId, step);
+  };
+
+  const stopApproachPlayback = () => {
+    if (playTimerRef.current) {
+      window.clearInterval(playTimerRef.current);
+      playTimerRef.current = null;
+    }
+    setIsPlayingApproach(false);
+  };
+
+  const togglePlayApproach = async () => {
+    if (isPlayingApproach) {
+      stopApproachPlayback();
+      return;
+    }
+    if (!activeApproach) return;
+    setIsPlayingApproach(true);
+    let current = 1;
+    await handleSelectApproach(activeApproach.id, current);
+    playTimerRef.current = window.setInterval(async () => {
+      current += 1;
+      if (current > activeApproach.steps.length) {
+        stopApproachPlayback();
+        if (isRecording) stopRecording();
+        return;
+      }
+      await handleSelectApproach(activeApproach.id, current);
+    }, 2600);
+  };
+
+  const handleSnapshot = () => {
+    const dataUrl = engineRef.current?.captureSnapshotPng();
+    if (!dataUrl) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `open-ortho-atlas-${activeApproachId || 'upper-limb'}.png`;
+    a.click();
+  };
+
+  const startRecording = (autoPlayApproach: boolean) => {
+    const canvas = engineRef.current?.getCanvas();
+    if (!canvas || typeof MediaRecorder === 'undefined') {
+      setLoadError('Gravação WebM não suportada neste navegador.');
+      return;
+    }
+    const stream = canvas.captureStream(30);
+    const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    chunksRef.current = [];
+    rec.ondataavailable = (ev) => {
+      if (ev.data.size > 0) chunksRef.current.push(ev.data);
+    };
+    rec.onstop = () => {
+      const blob = new Blob(chunksRef.current, { type: mimeType || 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `open-ortho-atlas-${activeApproachId || 'turntable'}.webm`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setIsRecording(false);
+      setCleanRecordUi(false);
+    };
+    recorderRef.current = rec;
+    setIsRecording(true);
+    setCleanRecordUi(true);
+    rec.start();
+
+    if (autoPlayApproach && activeApproach) {
+      let current = 1;
+      void handleSelectApproach(activeApproach.id, current);
+      playTimerRef.current = window.setInterval(async () => {
+        current += 1;
+        if (current > activeApproach.steps.length) {
+          stopApproachPlayback();
+          stopRecording();
+          return;
+        }
+        await handleSelectApproach(activeApproach.id, current);
+      }, 2400);
+    }
+  };
+
+  const stopRecording = () => {
+    stopApproachPlayback();
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderRef.current.stop();
+    } else {
+      setIsRecording(false);
+      setCleanRecordUi(false);
+    }
+  };
+
+  const handleSearchPick = async (atlasId: string) => {
+    setSearchOpen(false);
+    setSearchQuery('');
+    const entry = structureById.get(atlasId);
+    if (entry) {
+      setLayerVis((p) => ({ ...p, [entry.layer]: true }));
+    }
+    await engineRef.current?.focusStructure(atlasId);
+  };
+
+  const stageClass =
+    aspect === '9:16'
+      ? 'viewport-stage aspect-9-16'
+      : aspect === '16:9'
+      ? 'viewport-stage aspect-16-9'
+      : 'viewport-stage';
+
+  return (
+    <div className={`app-shell ${cleanRecordUi ? 'recording-clean' : ''}`}>
+      {/* 3D Viewport */}
+      <div className="viewport-wrap">
+        <div className={stageClass} ref={mountRef}>
+          {aspect !== 'free' && <div className="aspect-badge">{aspect === '9:16' ? '9:16 REELS / TIKTOK' : '16:9 YOUTUBE'}</div>}
+        </div>
+      </div>
+
+      {/* Surgical step overlay caption (stays visible even during recording!) */}
+      {activeApproach && activeStepObj && (
+        <div className="step-overlay-caption">
+          <h4>
+            {activeApproach.title_pt} — Passo {activeStepObj.step}/5 ({activeStepObj.layer_badge})
+          </h4>
+          <p>{activeStepObj.title_pt}: {activeStepObj.description_pt}</p>
+        </div>
+      )}
+
+      {/* Top Bar */}
+      <header className="top-bar">
+        <div className="brand-card">
+          <span className="brand-dot" />
+          <div>
+            <div className="brand-title">Open Ortho Atlas</div>
+            <div className="brand-sub">Membro Superior · 10 Camadas Editáveis</div>
+          </div>
+        </div>
+
+        <div className="search-wrap">
+          <div className="search-input-box">
+            <Search size={14} opacity={0.65} />
+            <input
+              type="text"
+              placeholder="Buscar osso, músculo, nervo, vaso..."
+              value={searchQuery}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchOpen(true);
+              }}
+            />
+            {searchQuery && (
+              <button
+                aria-label="Limpar busca"
+                onClick={() => setSearchQuery('')}
+                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+          {searchOpen && searchResults.length > 0 && (
+            <div className="search-results">
+              {searchResults.map((s) => (
+                <button key={s.atlas_id} className="search-item" onClick={() => handleSearchPick(s.atlas_id)}>
+                  <span className="search-item-title">{s.name_pt}</span>
+                  <span className="search-item-meta">
+                    {s.name_la || s.name_en} · Camada {s.layer}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="top-actions">
+          {isRecording && (
+            <button className="icon-btn active" onClick={stopRecording} title="Parar gravação">
+              <Square size={13} fill="currentColor" /> Parar
+            </button>
+          )}
+          <button
+            className="icon-btn"
+            onClick={() => setDockOpen((v) => !v)}
+            title={dockOpen ? 'Recolher painel' : 'Abrir painel'}
+          >
+            {dockOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+          </button>
+          <button
+            className="icon-btn"
+            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            title="Alternar tema claro/escuro"
+          >
+            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
+          <button className="icon-btn" onClick={() => setShowInfoModal(true)} title="Sobre e licenças">
+            <Info size={16} />
+          </button>
+        </div>
+      </header>
+
+      {/* Left Control Dock / Mobile Drawer */}
+      <aside className={`dock ${dockOpen ? '' : 'collapsed'}`}>
+        <div className="dock-tabs">
+          <button className={`dock-tab ${activeTab === 'layers' ? 'active' : ''}`} onClick={() => setActiveTab('layers')}>
+            <Layers size={15} />
+            Camadas
+          </button>
+          <button
+            className={`dock-tab ${activeTab === 'approaches' ? 'active' : ''}`}
+            onClick={() => setActiveTab('approaches')}
+          >
+            <Stethoscope size={15} />
+            Acessos
+          </button>
+          <button className={`dock-tab ${activeTab === 'clip' ? 'active' : ''}`} onClick={() => setActiveTab('clip')}>
+            <Scissors size={15} />
+            Corte
+          </button>
+          <button className={`dock-tab ${activeTab === 'studio' ? 'active' : ''}`} onClick={() => setActiveTab('studio')}>
+            <Film size={15} />
+            Estúdio
+          </button>
+        </div>
+
+        <div className="dock-body">
+          {/* TAB 1: LAYERS */}
+          {activeTab === 'layers' && catalog && (
+            <>
+              <div>
+                <div className="section-label">Combinações Rápidas</div>
+                <div className="combo-grid">
+                  {catalog.quick_combos.map((c) => (
+                    <button
+                      key={c.id}
+                      className={`pill-btn ${activeCombo === c.id ? 'active' : ''}`}
+                      onClick={() => handleComboClick(c.id)}
+                    >
+                      {c.label_pt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="section-label">
+                  Camadas Independentes ({catalog.layer_manifest.length}) · {catalog.total_meshopt_mb.toFixed(1)} MB
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {catalog.layer_manifest.map((lm) => {
+                    const checked = Boolean(layerVis[lm.id]);
+                    const op = layerOp[lm.id] ?? lm.default_opacity;
+                    return (
+                      <div key={lm.id} className="layer-row">
+                        <div className="layer-row-top">
+                          <button className="layer-check" onClick={() => handleToggleLayer(lm.id)}>
+                            <input type="checkbox" checked={checked} readOnly />
+                            <span className="layer-swatch" style={{ background: lm.color_hex }} />
+                            <span>{lm.label_pt}</span>
+                          </button>
+                          <span className="layer-meta">
+                            {lm.mesh_count} · {Math.round(lm.meshopt_kb)} KB
+                          </span>
+                        </div>
+                        {checked && (
+                          <div className="range-row">
+                            <span>Opac.</span>
+                            <input
+                              type="range"
+                              min={0.05}
+                              max={1}
+                              step={0.05}
+                              value={op}
+                              onChange={(e) => handleOpacityChange(lm.id, parseFloat(e.target.value))}
+                            />
+                            <span>{Math.round(op * 100)}%</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                className="action-btn"
+                onClick={() => {
+                  setHiddenMap({});
+                  setGhostMap({});
+                  engineRef.current?.resetAllOverrides();
+                  handleComboClick('bones');
+                }}
+              >
+                <RotateCcw size={13} /> Resetar cena
+              </button>
+            </>
+          )}
+
+          {/* TAB 2: SURGICAL APPROACHES */}
+          {activeTab === 'approaches' && catalog && (
+            <>
+              <div>
+                <div className="section-label">6 Acessos Cirúrgicos (Pele → Osso)</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  {catalog.surgical_approaches.map((ap) => (
+                    <button
+                      key={ap.id}
+                      className={`approach-card ${activeApproachId === ap.id ? 'active' : ''}`}
+                      onClick={() => handleSelectApproach(ap.id, 1)}
+                    >
+                      <span className="approach-title">{ap.title_pt}</span>
+                      <span className="approach-sub">
+                        {ap.region_pt} · {ap.indications_pt}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {activeApproach && activeStepObj && (
+                <div className="step-box">
+                  <div className="step-dots">
+                    {activeApproach.steps.map((s) => (
+                      <button
+                        key={s.step}
+                        className={`step-dot ${approachStep === s.step ? 'active' : ''}`}
+                        onClick={() => {
+                          stopApproachPlayback();
+                          void handleSelectApproach(activeApproach.id, s.step);
+                        }}
+                      >
+                        P{s.step}
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700 }}>
+                    {activeStepObj.title_pt} <span style={{ color: 'var(--text-muted)' }}>({activeStepObj.layer_badge})</span>
+                  </div>
+                  <div style={{ fontSize: 11.5, lineHeight: 1.45, color: 'var(--text-muted)' }}>
+                    {activeStepObj.description_pt}
+                  </div>
+                  <div style={{ fontSize: 11 }}>
+                    <strong>Plano internervoso:</strong> {activeApproach.internervous_plane_pt}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                    {activeApproach.danger_structures.map((did) => (
+                      <span key={did} className="danger-tag">
+                        <AlertTriangle size={11} />
+                        {structureById.get(did)?.name_pt || did}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="btn-row">
+                    <button
+                      className="action-btn"
+                      disabled={approachStep <= 1}
+                      onClick={() => handleSelectApproach(activeApproach.id, Math.max(1, approachStep - 1))}
+                    >
+                      <ChevronLeft size={14} /> Ant.
+                    </button>
+                    <button className="action-btn primary" onClick={togglePlayApproach}>
+                      {isPlayingApproach ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
+                      {isPlayingApproach ? 'Pausar' : 'Animar 1→5'}
+                    </button>
+                    <button
+                      className="action-btn"
+                      disabled={approachStep >= 5}
+                      onClick={() => handleSelectApproach(activeApproach.id, Math.min(5, approachStep + 1))}
+                    >
+                      Próx. <ChevronRight size={14} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* TAB 3: CLIPPING & CAMERA */}
+          {activeTab === 'clip' && (
+            <>
+              <div>
+                <div className="section-label">Plano de Corte em Tempo Real</div>
+                <div className="combo-grid" style={{ marginBottom: 8 }}>
+                  {(['none', 'axial', 'coronal', 'sagittal'] as ClipAxis[]).map((ax) => (
+                    <button
+                      key={ax}
+                      className={`pill-btn ${clipAxis === ax ? 'active' : ''}`}
+                      onClick={() => setClipAxis(ax)}
+                    >
+                      {ax === 'none' ? 'Desligado' : ax === 'axial' ? 'Axial' : ax === 'coronal' ? 'Coronal' : 'Sagital'}
+                    </button>
+                  ))}
+                </div>
+                {clipAxis !== 'none' && (
+                  <>
+                    <div className="range-row">
+                      <span>Posição</span>
+                      <input
+                        type="range"
+                        min={0.02}
+                        max={0.98}
+                        step={0.01}
+                        value={clipPos}
+                        onChange={(e) => setClipPos(parseFloat(e.target.value))}
+                      />
+                      <span>{Math.round(clipPos * 100)}%</span>
+                    </div>
+                    <button className="action-btn" style={{ marginTop: 8 }} onClick={() => setClipFlip((f) => !f)}>
+                      Inverter lado do corte
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <div>
+                <div className="section-label">Vistas Anatômicas</div>
+                <div className="combo-grid">
+                  {[
+                    ['anterior', 'Anterior'],
+                    ['posterior', 'Posterior'],
+                    ['lateral', 'Lateral'],
+                    ['medial', 'Medial'],
+                    ['shoulder', 'Ombro'],
+                    ['elbow', 'Cotovelo'],
+                    ['wrist', 'Punho/Mão'],
+                  ].map(([k, lbl]) => (
+                    <button key={k} className="pill-btn" onClick={() => engineRef.current?.setViewPreset(k)}>
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="section-label">Pinos Cirúrgicos (L0)</div>
+                <button className={`action-btn ${showPins ? 'primary' : ''}`} onClick={() => setShowPins((p) => !p)}>
+                  {showPins ? 'Ocultar zonas de perigo & pivôs' : 'Mostrar zonas de perigo & pivôs'}
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* TAB 4: VIDEO STUDIO */}
+          {activeTab === 'studio' && (
+            <>
+              <div>
+                <div className="section-label">Formato de Enquadramento</div>
+                <div className="combo-grid">
+                  {(['free', '9:16', '16:9'] as AspectMode[]).map((m) => (
+                    <button key={m} className={`pill-btn ${aspect === m ? 'active' : ''}`} onClick={() => setAspect(m)}>
+                      {m === 'free' ? 'Livre' : m === '9:16' ? '9:16 Reels' : '16:9 YouTube'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="section-label">Captura Direta para Vídeo</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  <button className="action-btn" onClick={() => setTurntable((t) => !t)}>
+                    <RotateCcw size={14} /> {turntable ? 'Parar rotação 360°' : 'Ativar rotação 360°'}
+                  </button>
+                  <button className="action-btn" onClick={handleSnapshot}>
+                    <Camera size={14} /> Baixar imagem PNG
+                  </button>
+                  {!isRecording ? (
+                    <>
+                      <button
+                        className="action-btn primary"
+                        disabled={!activeApproach}
+                        onClick={() => startRecording(true)}
+                      >
+                        <Circle size={12} fill="currentColor" /> Gravar acesso 1→5 (.webm)
+                      </button>
+                      <button className="action-btn" onClick={() => startRecording(false)}>
+                        <Download size={14} /> Gravar câmera livre (.webm)
+                      </button>
+                    </>
+                  ) : (
+                    <button className="action-btn danger" onClick={stopRecording}>
+                      <Square size={12} fill="currentColor" /> Parar e baixar WebM
+                    </button>
+                  )}
+                </div>
+                {!activeApproach && (
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
+                    Dica: selecione um acesso cirúrgico na aba &quot;Acessos&quot; para gravar automaticamente a dissecação em 5 passos.
+                  </p>
+                )}
+              </div>
+
+              <div className="layer-row">
+                <div style={{ fontSize: 12, fontWeight: 700 }}>Edição Avançada no Blender 4.2</div>
+                <p style={{ fontSize: 11.2, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                  Este mesmo atlas possui mestre <code>.blend</code> editável com <code>atlas_loader.py</code> para cortar
+                  fraturas (<code>fracture_bone</code>), abrir janela booleana na pele (<code>cut_skin_window</code>) e
+                  importar placas/implantes.
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      </aside>
+
+      {/* Right Structure Inspector */}
+      {selectedEntry && (
+        <aside className="inspector">
+          <div className="inspector-header">
+            <div>
+              <div className="inspector-title">{selectedEntry.name_pt}</div>
+              <div className="inspector-latin">
+                {selectedEntry.name_la || selectedEntry.name_en} · {selectedEntry.layer}
+              </div>
+            </div>
+            <button
+              aria-label="Fechar inspetor"
+              onClick={() => {
+                setSelectedId(null);
+                engineRef.current?.setSelected(null);
+              }}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="btn-row">
+            <button className="action-btn" onClick={() => engineRef.current?.toggleIsolate(selectedEntry.atlas_id)}>
+              <Focus size={13} /> Isolar
+            </button>
+            <button
+              className="action-btn"
+              onClick={() => {
+                const next = !ghostMap[selectedEntry.atlas_id];
+                setGhostMap((m) => ({ ...m, [selectedEntry.atlas_id]: next }));
+                engineRef.current?.setMeshGhost(selectedEntry.atlas_id, next);
+              }}
+            >
+              <Ghost size={13} /> {ghostMap[selectedEntry.atlas_id] ? 'Sólido' : 'Fantasma'}
+            </button>
+            <button
+              className="action-btn"
+              onClick={() => {
+                const next = !hiddenMap[selectedEntry.atlas_id];
+                setHiddenMap((m) => ({ ...m, [selectedEntry.atlas_id]: next }));
+                engineRef.current?.setMeshHidden(selectedEntry.atlas_id, next);
+              }}
+            >
+              {hiddenMap[selectedEntry.atlas_id] ? <Eye size={13} /> : <EyeOff size={13} />}
+              {hiddenMap[selectedEntry.atlas_id] ? 'Mostrar' : 'Ocultar'}
+            </button>
+          </div>
+
+          {(selectedEntry.origin || selectedEntry.insertion || selectedEntry.innervation || selectedEntry.action) && (
+            <div className="inspector-block inspector-kv">
+              {selectedEntry.origin && (
+                <div>
+                  <strong>Origem:</strong> {selectedEntry.origin}
+                </div>
+              )}
+              {selectedEntry.insertion && (
+                <div>
+                  <strong>Inserção:</strong> {selectedEntry.insertion}
+                </div>
+              )}
+              {selectedEntry.innervation && (
+                <div>
+                  <strong>Inervação:</strong> {selectedEntry.innervation}
+                </div>
+              )}
+              {selectedEntry.vascularization && (
+                <div>
+                  <strong>Vascularização:</strong> {selectedEntry.vascularization}
+                </div>
+              )}
+              {selectedEntry.action && (
+                <div>
+                  <strong>Ação:</strong> {selectedEntry.action}
+                </div>
+              )}
+            </div>
+          )}
+
+          {selectedEntry.clinical_notes && (
+            <div className="inspector-block">{selectedEntry.clinical_notes}</div>
+          )}
+
+          {selectedEntry.danger_alert && (
+            <div className="danger-tag" style={{ padding: 8, lineHeight: 1.35 }}>
+              <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+              <span>{selectedEntry.danger_alert}</span>
+            </div>
+          )}
+
+          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+            ID editável Blender: <code>{selectedEntry.atlas_id}</code>
+          </div>
+        </aside>
+      )}
+
+      {/* Loading / Error pill */}
+      {(loadingLayers.length > 0 || loadError) && (
+        <div className="loading-pill">
+          {loadError ? (
+            <>
+              <AlertTriangle size={14} color="#d92d20" />
+              <span>{loadError}</span>
+              <button
+                onClick={() => setLoadError(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit' }}
+              >
+                <X size={13} />
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="spinner" />
+              <span>Carregando camada {loadingLayers.join(', ')}...</span>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Footer Attribution */}
+      <footer className="credit-bar">
+        <div className="credit-chip">
+          <span>Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (CC BY 4.0)</span>
+        </div>
+        <div className="credit-chip">
+          <a href="https://github.com/charlesx010/open-ortho-atlas" target="_blank" rel="noreferrer">
+            <Github size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
+            GitHub
+          </a>
+          <span>·</span>
+          <button onClick={() => setShowInfoModal(true)}>Licenças & Blender</button>
+        </div>
+      </footer>
+
+      {/* Info & Blender Editability Modal */}
+      {showInfoModal && (
+        <div className="modal-backdrop" onClick={() => setShowInfoModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3>Open Ortho Atlas — Código Aberto & Editável</h3>
+              <button
+                onClick={() => setShowInfoModal(false)}
+                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p>
+              Este atlas é 100% editável peça por peça. Cada osso, ligamento, polia, músculo, artéria, veia, nervo,
+              fáscia e envelope cutâneo mantém seu próprio nó e identificador (<code>&lt;tipo&gt;.&lt;nome&gt;.R</code>).
+            </p>
+            <p>
+              <strong>Uso no Blender 4.2 LTS:</strong>
+            </p>
+            <pre>{`import atlas_loader as atlas
+atlas.load_region("01_membro_superior", side="R")
+atlas.set_surgical_approach("henry_volar", step=4)
+atlas.cut_skin_window("henry_volar", width_mm=42)
+atlas.fracture_bone("bone.radius.R", ...)`}</pre>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              <strong>Créditos obrigatórios:</strong> Z-Anatomy (CC BY-SA 4.0), Live Anatomy Atlas (CC BY-SA 4.0),
+              BodyParts3D / DBCLS (CC BY 4.0), terminologia PT-BR inspirada em Anatomy Studio (MIT). Código sob licença
+              MIT; malhas 3D derivadas sob CC BY-SA 4.0.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

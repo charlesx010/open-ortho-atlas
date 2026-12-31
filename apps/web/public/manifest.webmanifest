@@ -1,0 +1,10 @@
+{
+  "name": "Open Ortho Atlas 3D",
+  "short_name": "OrthoAtlas",
+  "description": "Atlas 3D aberto de anatomia ortopédica — Membro superior em 10 camadas editáveis",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3ede2",
+  "theme_color": "#9b2f26",
+  "icons": []
+}

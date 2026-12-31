@@ -1,0 +1,764 @@
+"""Reusable Python API v2 for loading & editing Open Ortho Atlas modules (Blender 4.2 LTS).
+
+Supports BOTH:
+- `01_membro_superior` (12 collections: L0..L8b, full continuous upper limb + skin + fascia)
+- `01_ombro_cintura_escapular` (legacy Pilot v1 module)
+
+Key editable features:
+- Mix-and-match any subset of layers (`L1`, `L1_contexto`, `L2`, `L3`, `L4a`, `L4b`, `L5`, `L6`, `L7`, `L8a`, `L8b`)
+  with layer aliases `"L4"` -> `["L4a", "L4b"]` and `"L8"` -> `["L8a", "L8b"]`.
+- `side="R"|"L"` automatic mirroring with flipped triangle winding.
+- `set_surgical_approach(approach_id, step=None)` supporting 5-step progression (1=Skin .. 5=Bone).
+- `cut_skin_window(approach_id, width_mm=46.0, depth_mm=42.0)` opening real 3D Boolean surgical windows on skin/fascia.
+- `fracture_bone(bone_id, plane_co, plane_no, displacement_mm, rotation_deg)` splitting any L1 bone into proximal/distal
+  fragments with cancellous bone material (`Netter_Bone_Cancellous`) on the fracture face.
+- `import_implant(glb_path, ...)` inserting external plates, screws, nails, or surgical instruments.
+"""
+import json
+import math
+import os
+from typing import Iterable, List, Optional, Sequence, Tuple, Union
+
+import bmesh
+import bpy
+from mathutils import Euler, Matrix, Vector
+
+DEFAULT_ATLAS_ROOT = "/home/antigravity/atlas-ortopedico-3d"
+
+LAYER_COLLECTIONS = {
+    "L0": "L0_landmarks_planos",
+    "L1": "L1_ossos",
+    "L1_contexto": "L1_contexto_toracico",
+    "L2": "L2_cartilagem_labrum",
+    "L3": "L3_ligamentos_capsula_bursas",
+    "L4": "L4_musculos_tendoes",  # Legacy v1 alias
+    "L4a": "L4a_musculos_superficiais",
+    "L4b": "L4b_musculos_profundos",
+    "L5": "L5_arterias",
+    "L6": "L6_veias",
+    "L7": "L7_nervos_plexos",
+    "L8a": "L8a_fascias_retinculos",
+    "L8b": "L8b_pele",
+}
+
+LAYER_ALIASES = {
+    "L4": ["L4", "L4a", "L4b"],
+    "L8": ["L8a", "L8b"],
+}
+
+ALERT_PALETTE = {
+    "alert": "#00E5C8",
+    "danger": "#FF3B30",
+    "warning": "#FFD60A",
+    "info": "#38BDF8",
+    "artery": "#FF2D55",
+    "nerve": "#FFE600",
+    "vein": "#3B82F6",
+    "focus": "#14B8A6",
+}
+
+_STATE = {
+    "atlas_root": DEFAULT_ATLAS_ROOT,
+    "region_id": None,
+    "side": "R",
+    "catalog": None,
+    "loaded_layers": [],
+    "style": "clinical_light",
+}
+
+
+def _hex_to_rgba(hex_str: str, alpha: float = 1.0) -> Tuple[float, float, float, float]:
+    h = hex_str.lstrip("#")
+    r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+    def srgb_to_lin(c: float) -> float:
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    return (srgb_to_lin(r), srgb_to_lin(g), srgb_to_lin(b), alpha)
+
+
+def _expand_layers(layers: Sequence[str]) -> List[str]:
+    out: List[str] = []
+    for l in layers:
+        if l in LAYER_ALIASES:
+            for sub in LAYER_ALIASES[l]:
+                if sub not in out:
+                    out.append(sub)
+        elif l not in out:
+            out.append(l)
+    return out
+
+
+def _find_layer_collection(layer: str) -> Optional[bpy.types.Collection]:
+    cname = LAYER_COLLECTIONS.get(layer, layer)
+    return bpy.data.collections.get(cname)
+
+
+def _ensure_object_unique_materials(obj: bpy.types.Object) -> None:
+    if not hasattr(obj.data, "materials"):
+        return
+    for i, mat in enumerate(obj.data.materials):
+        if mat and not mat.name.startswith(f"__inst_{obj.name}_"):
+            dup = mat.copy()
+            dup.name = f"__inst_{obj.name}_{i}"
+            obj.data.materials[i] = dup
+
+
+def _resolve_targets(target: Union[str, Iterable[str]]) -> List[bpy.types.Object]:
+    items = [target] if isinstance(target, str) else list(target)
+    objs: List[bpy.types.Object] = []
+    seen = set()
+    for t in items:
+        if t in LAYER_ALIASES:
+            for sub in LAYER_ALIASES[t]:
+                col = _find_layer_collection(sub)
+                if col:
+                    for o in col.all_objects:
+                        if o.name not in seen:
+                            objs.append(o)
+                            seen.add(o.name)
+            continue
+        if t in LAYER_COLLECTIONS or t in bpy.data.collections:
+            col = _find_layer_collection(t)
+            if col:
+                for o in col.all_objects:
+                    if o.name not in seen:
+                        objs.append(o)
+                        seen.add(o.name)
+            continue
+        alt = t[:-2] + (".R" if t.endswith(".L") else ".L") if t.endswith((".R", ".L")) else None
+        for o in bpy.data.objects:
+            aid = o.get("atlas_id", "")
+            if o.name == t or aid == t or (alt and (o.name == alt or aid == alt)):
+                if o.name not in seen:
+                    objs.append(o)
+                    seen.add(o.name)
+    return objs
+
+
+def set_style(style: str = "clinical_light") -> None:
+    """Switch between `clinical_light` (`netter_light`) and `surgical_dark` (`reels_dark`)."""
+    _STATE["style"] = style
+    col_light = bpy.data.collections.get("Studio_Netter_Light")
+    col_dark = bpy.data.collections.get("Studio_Reels_Dark")
+    is_dark = style in ("reels_dark", "surgical_dark")
+
+    if col_light:
+        col_light.hide_render = is_dark
+        col_light.hide_viewport = is_dark
+    if col_dark:
+        col_dark.hide_render = not is_dark
+        col_dark.hide_viewport = not is_dark
+
+    scene = bpy.context.scene
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("Netter_World")
+    scene.world.use_nodes = True
+    wnodes = scene.world.node_tree.nodes
+    wlinks = scene.world.node_tree.links
+    wnodes.clear()
+    out = wnodes.new("ShaderNodeOutputWorld")
+    out.location = (420, 0)
+    mix = wnodes.new("ShaderNodeMixShader")
+    mix.location = (200, 0)
+    lp = wnodes.new("ShaderNodeLightPath")
+    lp.location = (-80, 220)
+    bg_lit = wnodes.new("ShaderNodeBackground")
+    bg_lit.location = (-80, 40)
+    bg_cam = wnodes.new("ShaderNodeBackground")
+    bg_cam.location = (-80, -120)
+    if is_dark:
+        bg_lit.inputs["Color"].default_value = _hex_to_rgba("#1A2230")
+        bg_lit.inputs["Strength"].default_value = 0.34
+        bg_cam.inputs["Color"].default_value = _hex_to_rgba("#12161E")
+        bg_cam.inputs["Strength"].default_value = 1.15
+    else:
+        bg_lit.inputs["Color"].default_value = _hex_to_rgba("#EFE7D6")
+        bg_lit.inputs["Strength"].default_value = 0.42
+        bg_cam.inputs["Color"].default_value = _hex_to_rgba("#F2ECE0")
+        bg_cam.inputs["Strength"].default_value = 1.45
+    wlinks.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    wlinks.new(bg_lit.outputs["Background"], mix.inputs[1])
+    wlinks.new(bg_cam.outputs["Background"], mix.inputs[2])
+    wlinks.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.exposure = -0.30
+
+
+def load_region(
+    region_id: str,
+    side: str = "R",
+    layers: Optional[Sequence[str]] = None,
+    include_context: bool = False,
+    style: str = "clinical_light",
+    catalog_root: Optional[str] = None,
+    clear_scene: bool = True,
+) -> dict:
+    """Load a modular region `.blend` with optional layer filtering and R->L mirroring."""
+    root = os.path.abspath(catalog_root or DEFAULT_ATLAS_ROOT)
+    side = side.upper()
+    if side not in ("R", "L"):
+        raise ValueError(f"side must be 'R' or 'L', got {side!r}")
+
+    reg_dir = os.path.join(root, "regioes", region_id)
+    blend_path = os.path.join(reg_dir, f"{region_id}.blend")
+    catalog_path = os.path.join(reg_dir, f"{region_id}_catalog.json")
+    if not os.path.exists(blend_path):
+        raise FileNotFoundError(f"Region .blend not found: {blend_path}")
+
+    catalog = {}
+    if os.path.exists(catalog_path):
+        with open(catalog_path, "r", encoding="utf-8") as f:
+            catalog = json.load(f)
+
+    if clear_scene:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    mat_blend = os.path.join(root, "shared", "netter_materials.blend")
+    if os.path.exists(mat_blend):
+        with bpy.data.libraries.load(mat_blend, link=False) as (src, dst):
+            dst.collections = [c for c in ("Studio_Netter_Light", "Studio_Reels_Dark") if c in src.collections]
+        for col in dst.collections:
+            if col and col.name not in bpy.context.scene.collection.children:
+                bpy.context.scene.collection.children.link(col)
+
+    default_layers = ["L0", "L1", "L2", "L3", "L4", "L4a", "L4b", "L5", "L6", "L7", "L8a", "L8b"]
+    wanted_layers = _expand_layers(layers) if layers is not None else default_layers
+    if include_context and "L1_contexto" not in wanted_layers:
+        wanted_layers.append("L1_contexto")
+
+    wanted_col_names = list(dict.fromkeys(LAYER_COLLECTIONS[l] for l in wanted_layers if l in LAYER_COLLECTIONS))
+    with bpy.data.libraries.load(blend_path, link=False) as (src, dst):
+        dst.collections = [c for c in wanted_col_names if c in src.collections]
+
+    for col in dst.collections:
+        if col:
+            bpy.context.scene.collection.children.link(col)
+
+    if side == "L":
+        mirrored_meshes = set()
+        for col in dst.collections:
+            if not col:
+                continue
+            for obj in col.all_objects:
+                if obj.type == "MESH" and obj.data and obj.data.name not in mirrored_meshes:
+                    mirrored_meshes.add(obj.data.name)
+                    obj.data.transform(Matrix.Scale(-1.0, 4, (1.0, 0.0, 0.0)))
+                    bm = bmesh.new()
+                    bm.from_mesh(obj.data)
+                    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+                    bm.normal_update()
+                    bm.to_mesh(obj.data)
+                    bm.free()
+                    obj.data.update()
+                elif obj.type == "EMPTY":
+                    obj.location.x = -obj.location.x
+                if obj.name.endswith(".R"):
+                    obj.name = obj.name[:-2] + ".L"
+                if "atlas_id" in obj and str(obj["atlas_id"]).endswith(".R"):
+                    obj["atlas_id"] = str(obj["atlas_id"])[:-2] + ".L"
+                if "side" in obj:
+                    obj["side"] = "L"
+
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.use_denoising = True
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    scene.cycles.max_bounces = 6
+    scene.cycles.diffuse_bounces = 3
+    scene.cycles.glossy_bounces = 3
+    scene.cycles.transmission_bounces = 4
+    scene.cycles.transparent_max_bounces = 12
+    set_style(style)
+
+    loaded_codes = [c for c in wanted_layers if bpy.data.collections.get(LAYER_COLLECTIONS.get(c, ""))]
+    _STATE.update({
+        "atlas_root": root,
+        "region_id": region_id,
+        "side": side,
+        "catalog": catalog,
+        "loaded_layers": loaded_codes,
+    })
+    return {
+        "region_id": region_id,
+        "side": side,
+        "layers": loaded_codes,
+        "object_count": sum(len(c.all_objects) for c in dst.collections if c),
+        "catalog": catalog,
+    }
+
+
+def set_layer_visibility(layer: str, visible: bool) -> None:
+    for lcode in LAYER_ALIASES.get(layer, [layer]):
+        col = _find_layer_collection(lcode)
+        if not col:
+            continue
+        col.hide_render = not visible
+        col.hide_viewport = not visible
+        for o in col.all_objects:
+            o.hide_render = not visible
+            o.hide_viewport = not visible
+
+
+def set_objects_visibility(targets: Union[str, Iterable[str]], visible: bool) -> int:
+    objs = _resolve_targets(targets)
+    for o in objs:
+        o.hide_render = not visible
+        o.hide_viewport = not visible
+        if visible:
+            for col in bpy.data.collections:
+                if o.name in col.objects:
+                    col.hide_render = False
+                    col.hide_viewport = False
+    return len(objs)
+
+
+def reset_materials() -> None:
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or not mat.node_tree:
+            continue
+        grp = mat.node_tree.nodes.get("Netter_Control")
+        if grp:
+            grp.inputs["Ghost"].default_value = 0.0
+            grp.inputs["Alert"].default_value = 0.0
+
+
+def set_ghost(target: Union[str, Iterable[str]], alpha: float = 0.22) -> int:
+    alpha = max(0.0, min(1.0, float(alpha)))
+    ghost_val = 1.0 - alpha
+    objs = _resolve_targets(target)
+    count = 0
+    for o in objs:
+        if o.type != "MESH" or not o.data:
+            continue
+        _ensure_object_unique_materials(o)
+        for mat in o.data.materials:
+            if mat and mat.use_nodes and mat.node_tree:
+                grp = mat.node_tree.nodes.get("Netter_Control")
+                if grp:
+                    grp.inputs["Ghost"].default_value = ghost_val
+                    count += 1
+    return count
+
+
+def highlight(target: Union[str, Iterable[str]], color: str = "alert", strength: float = 0.72) -> int:
+    hex_col = ALERT_PALETTE.get(color, color if color.startswith("#") else "#00E5C8")
+    rgba = _hex_to_rgba(hex_col)
+    factor = max(0.0, min(1.0, float(strength)))
+    objs = _resolve_targets(target)
+    count = 0
+    for o in objs:
+        if o.type != "MESH" or not o.data:
+            continue
+        _ensure_object_unique_materials(o)
+        for mat in o.data.materials:
+            if mat and mat.use_nodes and mat.node_tree:
+                grp = mat.node_tree.nodes.get("Netter_Control")
+                if grp:
+                    grp.inputs["Alert"].default_value = factor
+                    grp.inputs["AlertColor"].default_value = rgba
+                    count += 1
+    return count
+
+
+def set_surgical_approach(approach_id: str, step: Optional[int] = None) -> dict:
+    """Apply a surgical approach preset (optionally selecting step 1..5 in v2 catalogs)."""
+    cat = _STATE.get("catalog")
+    if not cat:
+        raise RuntimeError("No region loaded. Call load_region() first.")
+    approaches = cat.get("surgical_approaches", {})
+    if isinstance(approaches, list):
+        approaches = {a["id"]: a for a in approaches}
+    if approach_id not in approaches:
+        raise KeyError(f"Unknown approach {approach_id!r}. Available: {list(approaches.keys())}")
+    preset = approaches[approach_id]
+
+    active_spec = preset
+    if step is not None and preset.get("steps"):
+        steps = preset["steps"]
+        idx = max(0, min(len(steps) - 1, int(step) - 1))
+        active_spec = steps[idx]
+
+    reset_materials()
+    for lcode in LAYER_COLLECTIONS:
+        if lcode != "L0":
+            set_layer_visibility(lcode, False)
+
+    for lcode in active_spec.get("visible_layers", []):
+        set_layer_visibility(lcode, True)
+
+    # Apply per-layer opacities if present (Ghost mode)
+    for lcode, op in active_spec.get("layer_opacities", {}).items():
+        if op < 0.99:
+            set_ghost(lcode, alpha=float(op))
+
+    if active_spec.get("hide_ids"):
+        set_objects_visibility(active_spec["hide_ids"], False)
+    if active_spec.get("show_ids"):
+        set_objects_visibility(active_spec["show_ids"], True)
+
+    for spec in active_spec.get("ghost", []):
+        set_ghost(spec["ids"], alpha=spec.get("alpha", 0.22))
+    if active_spec.get("ghost_ids"):
+        set_ghost(active_spec["ghost_ids"], alpha=0.22)
+
+    for spec in active_spec.get("highlight", []):
+        highlight(spec["ids"], color=spec.get("color", "danger"), strength=spec.get("strength", 0.65))
+    if active_spec.get("highlight_ids"):
+        highlight(active_spec["highlight_ids"], color="danger", strength=0.72)
+
+    return active_spec
+
+
+def cut_skin_window(
+    approach_id: str,
+    width_mm: float = 48.0,
+    depth_mm: float = 55.0,
+    include_fascia: bool = False,
+) -> bpy.types.Object:
+    """Opens a real editable Boolean surgical window in `skin.upper_limb_thorax.R` (and optionally fascia)."""
+    cat = _STATE.get("catalog") or {}
+    approaches = cat.get("surgical_approaches", {})
+    if isinstance(approaches, list):
+        approaches = {a["id"]: a for a in approaches}
+    if approach_id not in approaches:
+        raise KeyError(f"Unknown approach {approach_id!r}")
+    ap = approaches[approach_id]
+    pts = [Vector(p) for p in ap.get("incision_curve_m", [])]
+    if _STATE.get("side") == "L":
+        pts = [Vector((-p.x, p.y, p.z)) for p in pts]
+    if len(pts) < 2:
+        raise ValueError(f"Approach {approach_id!r} lacks incision_curve_m")
+
+    p_start, p_end = pts[0], pts[-1]
+    center = sum(pts, Vector()) / len(pts)
+    axis_len = (p_end - p_start)
+    length = max(0.05, axis_len.length * 1.12)
+    tangent = axis_len.normalized()
+
+    # Estimate outward surface normal from skin mesh near center
+    side = _STATE.get("side", "R")
+    skin_obj = bpy.data.objects.get(f"skin.upper_limb_thorax.{side}")
+    if skin_obj is None:
+        raise RuntimeError(f"Skin object skin.upper_limb_thorax.{side} not loaded!")
+
+    out_dir = Vector((0.0, -1.0, 0.0))
+    hit, loc, norm, _idx = skin_obj.closest_point_on_mesh(center)
+    if hit:
+        out_dir = norm.normalized()
+        center = loc
+        # Ensure out_dir points away from the humeral/bone axis (anterior for deltopectoral/henry/carpal, posterior for judet)
+        if approach_id == "posterior_judet" and out_dir.y < 0:
+            out_dir = -out_dir
+        elif approach_id in ("deltopectoral", "henry_volar", "carpal_tunnel") and out_dir.y > 0:
+            out_dir = -out_dir
+    ortho = out_dir.cross(tangent).normalized()
+    tangent = ortho.cross(out_dir).normalized()
+
+    rx = width_mm / 2000.0
+    ry = max(0.05, axis_len.length * 1.12) * 0.5
+    half_d = depth_mm / 2000.0
+    sub_radius = max(rx, ry) * 1.45
+
+    targets = [skin_obj]
+    if include_fascia:
+        fcol = _find_layer_collection("L8a")
+        if fcol:
+            targets.extend([o for o in fcol.all_objects if o.type == "MESH"])
+
+    total_removed = 0
+    for tobj in targets:
+        bm = bmesh.new()
+        bm.from_mesh(tobj.data)
+        # Subdivide local region once so elliptical aperture rim stays smooth
+        near_edges = [
+            e for e in bm.edges
+            if ((e.verts[0].co + e.verts[1].co) * 0.5 - center).length <= sub_radius
+        ]
+        if near_edges:
+            bmesh.ops.subdivide_edges(bm, edges=near_edges, cuts=1, use_grid_fill=True)
+
+        del_faces = []
+        for f in bm.faces:
+            rel = f.calc_center_median() - center
+            d_o = rel.dot(ortho)
+            d_t = rel.dot(tangent)
+            d_n = rel.dot(out_dir)
+            if abs(d_n) <= half_d and ((d_o / rx) ** 2 + (d_t / ry) ** 2) <= 1.0:
+                del_faces.append(f)
+
+        if del_faces:
+            total_removed += len(del_faces)
+            bmesh.ops.delete(bm, geom=del_faces, context="FACES")
+            # Smooth newly opened boundary rim gently
+            rim_verts = [
+                v for v in bm.verts
+                if v.is_boundary and (v.co - center).length <= sub_radius
+            ]
+            for _ in range(2):
+                bmesh.ops.smooth_vert(bm, verts=rim_verts, factor=0.35, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+            bm.normal_update()
+            bm.to_mesh(tobj.data)
+            tobj.data.update()
+            sol = tobj.modifiers.new(f"SkinWall_{approach_id}", "SOLIDIFY")
+            sol.thickness = 0.0024
+            sol.offset = -1.0
+        bm.free()
+
+    # Keep a hidden metadata Empty recording window geometry for scripts/audits
+    marker = bpy.data.objects.new(f"__window_{approach_id}", None)
+    marker.location = center
+    marker["approach_id"] = approach_id
+    marker["width_mm"] = float(width_mm)
+    marker["removed_faces"] = int(total_removed)
+    marker.hide_render = True
+    marker.hide_viewport = True
+    bpy.context.scene.collection.objects.link(marker)
+    return marker
+
+
+def fracture_bone(
+    bone_id: str,
+    plane_co: Sequence[float],
+    plane_no: Sequence[float],
+    displacement_mm: Sequence[float] = (0.0, 0.0, 0.0),
+    rotation_deg: Sequence[float] = (0.0, 0.0, 0.0),
+) -> Tuple[bpy.types.Object, bpy.types.Object]:
+    """Splits a watertight L1 bone along a fracture plane into proximal/distal independent editable meshes."""
+    matches = _resolve_targets(bone_id)
+    if not matches:
+        raise KeyError(f"Bone not found: {bone_id!r}")
+    orig = matches[0]
+    p_co = Vector(plane_co)
+    p_no = Vector(plane_no).normalized()
+
+    # Load cancellous bone material for cut cap
+    cancellous_mat = bpy.data.materials.get("Netter_Bone_Cancellous")
+    if cancellous_mat is None:
+        mat_blend = os.path.join(_STATE["atlas_root"], "shared", "netter_materials.blend")
+        if os.path.exists(mat_blend):
+            with bpy.data.libraries.load(mat_blend, link=False) as (src, dst):
+                dst.materials = ["Netter_Bone_Cancellous"] if "Netter_Bone_Cancellous" in src.materials else []
+            cancellous_mat = dst.materials[0] if dst.materials else None
+
+    def _split_half(keep_outer: bool, suffix: str) -> bpy.types.Object:
+        me_copy = orig.data.copy()
+        me_copy.name = f"{orig.name}_{suffix}_mesh"
+        bm = bmesh.new()
+        bm.from_mesh(me_copy)
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        ret = bmesh.ops.bisect_plane(
+            bm,
+            geom=geom,
+            plane_co=p_co,
+            plane_no=p_no,
+            clear_inner=keep_outer,
+            clear_outer=not keep_outer,
+        )
+        cut_edges = [e for e in ret["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+        if cut_edges:
+            filled = bmesh.ops.holes_fill(bm, edges=cut_edges, sides=0)
+            if cancellous_mat is not None:
+                if cancellous_mat.name not in [m.name for m in me_copy.materials if m]:
+                    me_copy.materials.append(cancellous_mat)
+                c_idx = next(i for i, m in enumerate(me_copy.materials) if m and m.name == cancellous_mat.name)
+                for f in filled.get("faces", []):
+                    f.material_index = c_idx
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.normal_update()
+        bm.to_mesh(me_copy)
+        bm.free()
+
+        new_obj = bpy.data.objects.new(f"{orig.name}.{suffix}", me_copy)
+        new_obj["atlas_id"] = f"{orig.get('atlas_id', orig.name)}.{suffix}"
+        new_obj["layer"] = orig.get("layer", "L1")
+        new_obj["side"] = orig.get("side", _STATE["side"])
+        new_obj["source"] = "fracture_bisect_plane"
+        for col in orig.users_collection:
+            col.objects.link(new_obj)
+        return new_obj
+
+    prox_obj = _split_half(keep_outer=True, suffix="proximal")
+    dist_obj = _split_half(keep_outer=False, suffix="distal")
+
+    # Apply displacement + angulation to distal fragment around cut plane centroid
+    disp = Vector(displacement_mm) / 1000.0
+    rot_m = Euler([math.radians(a) for a in rotation_deg], "XYZ").to_matrix().to_4x4()
+    xf = Matrix.Translation(p_co + disp) @ rot_m @ Matrix.Translation(-p_co)
+    dist_obj.data.transform(xf)
+    dist_obj.data.update()
+
+    # Hide intact original bone (kept in scene for full non-destructive editability!)
+    orig.hide_render = True
+    orig.hide_viewport = True
+    return prox_obj, dist_obj
+
+
+def import_implant(
+    glb_path: str,
+    location: Sequence[float] = (0.0, 0.0, 0.0),
+    rotation_deg: Sequence[float] = (0.0, 0.0, 0.0),
+    scale: float = 1.0,
+    name: Optional[str] = None,
+) -> List[bpy.types.Object]:
+    """Import an external plate, screw, nail, or instrument GLB into `Implants_Instruments`."""
+    if not os.path.exists(glb_path):
+        raise FileNotFoundError(f"Implant GLB not found: {glb_path}")
+    imp_col = bpy.data.collections.get("Implants_Instruments")
+    if imp_col is None:
+        imp_col = bpy.data.collections.new("Implants_Instruments")
+        bpy.context.scene.collection.children.link(imp_col)
+
+    before = set(bpy.data.objects.keys())
+    bpy.ops.import_scene.gltf(filepath=glb_path)
+    added = [bpy.data.objects[k] for k in bpy.data.objects.keys() if k not in before]
+    for obj in added:
+        for col in list(obj.users_collection):
+            col.objects.unlink(obj)
+        imp_col.objects.link(obj)
+        obj.location = Vector(location)
+        obj.rotation_euler = Euler([math.radians(a) for a in rotation_deg], "XYZ")
+        obj.scale = (scale, scale, scale)
+        if name and len(added) == 1:
+            obj.name = name
+    return added
+
+
+def _combined_bbox(objs: Iterable[bpy.types.Object]) -> Tuple[Vector, Vector]:
+    mins = Vector((1e9, 1e9, 1e9))
+    maxs = Vector((-1e9, -1e9, -1e9))
+    found = False
+    for o in objs:
+        if o.type != "MESH" or o.hide_render:
+            continue
+        for corner in o.bound_box:
+            p = o.matrix_world @ Vector(corner)
+            mins.x = min(mins.x, p.x)
+            mins.y = min(mins.y, p.y)
+            mins.z = min(mins.z, p.z)
+            maxs.x = max(maxs.x, p.x)
+            maxs.y = max(maxs.y, p.y)
+            maxs.z = max(maxs.z, p.z)
+            found = True
+    if not found:
+        return Vector((-0.1, -0.1, -0.1)), Vector((0.1, 0.1, 0.1))
+    return mins, maxs
+
+
+def frame_camera(
+    view: str = "anterior",
+    target: Optional[Union[str, Iterable[str]]] = None,
+    margin: float = 1.20,
+    aspect: Tuple[int, int] = (1, 1),
+    lens_mm: float = 65.0,
+    resolution: Optional[Tuple[int, int]] = None,
+) -> bpy.types.Object:
+    side = _STATE.get("side", "R")
+    lat_sign = -1.0 if side == "R" else 1.0
+    view_dirs = {
+        "anterior": Vector((0.0, -1.0, 0.04)).normalized(),
+        "posterior": Vector((0.0, 1.0, 0.06)).normalized(),
+        "lateral": Vector((lat_sign, -0.05, 0.04)).normalized(),
+        "medial": Vector((-lat_sign, -0.05, 0.04)).normalized(),
+        "superior": Vector((0.05 * lat_sign, -0.12, 1.0)).normalized(),
+        "anterolateral": Vector((0.68 * lat_sign, -0.72, 0.10)).normalized(),
+        "posterolateral": Vector((0.68 * lat_sign, 0.72, 0.12)).normalized(),
+        "deltopectoral": Vector((0.38 * lat_sign, -0.92, 0.12)).normalized(),
+        "palmar": Vector((0.05 * lat_sign, -0.99, 0.06)).normalized(),
+    }
+    cam_dir = view_dirs.get(view, view_dirs["anterior"])
+
+    if target is None:
+        objs = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render]
+    else:
+        objs = [o for o in _resolve_targets(target) if o.type == "MESH"]
+
+    bmin, bmax = _combined_bbox(objs)
+    center = (bmin + bmax) * 0.5
+    world_up = Vector((0.0, 0.0, 1.0)) if abs(cam_dir.z) < 0.92 else Vector((0.0, 1.0, 0.0))
+    right = world_up.cross(cam_dir).normalized()
+    up = cam_dir.cross(right).normalized()
+
+    corners = [Vector((x, y, z)) - center for x in (bmin.x, bmax.x) for y in (bmin.y, bmax.y) for z in (bmin.z, bmax.z)]
+    half_w = max(abs(c.dot(right)) for c in corners)
+    half_h = max(abs(c.dot(up)) for c in corners)
+    half_d = max(abs(c.dot(cam_dir)) for c in corners)
+
+    cam_obj = bpy.data.objects.get("Atlas_Camera")
+    if cam_obj is None:
+        cdata = bpy.data.cameras.new("Atlas_Camera")
+        cam_obj = bpy.data.objects.new("Atlas_Camera", cdata)
+        bpy.context.scene.collection.objects.link(cam_obj)
+    cam_obj.data.lens = lens_mm
+    cam_obj.data.sensor_width = 36.0
+    cam_obj.data.clip_start = 0.005
+    cam_obj.data.clip_end = 10.0
+
+    ar = aspect[0] / float(aspect[1])
+    if ar >= 1.0:
+        fov_h = 2.0 * math.atan(cam_obj.data.sensor_width / (2.0 * lens_mm))
+        fov_v = 2.0 * math.atan(math.tan(fov_h / 2.0) / ar)
+    else:
+        fov_v = 2.0 * math.atan(cam_obj.data.sensor_width / (2.0 * lens_mm))
+        fov_h = 2.0 * math.atan(math.tan(fov_v / 2.0) * ar)
+
+    dist_w = (half_w * margin) / max(math.tan(fov_h / 2.0), 1e-4)
+    dist_h = (half_h * margin) / max(math.tan(fov_v / 2.0), 1e-4)
+    dist = max(dist_w, dist_h) + half_d * 0.85
+
+    cam_obj.location = center + cam_dir * dist
+    cam_obj.rotation_euler = (-cam_dir).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.camera = cam_obj
+
+    if resolution:
+        bpy.context.scene.render.resolution_x = resolution[0]
+        bpy.context.scene.render.resolution_y = resolution[1]
+        bpy.context.scene.render.resolution_percentage = 100
+    return cam_obj
+
+
+def export_scene_metrics(out_path: str) -> dict:
+    side = _STATE.get("side", "R")
+    visible_meshes = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render]
+    bmin, bmax = _combined_bbox(visible_meshes)
+    bones = {}
+    for o in visible_meshes:
+        if o.get("layer") == "L1":
+            mn, mx = _combined_bbox([o])
+            bones[o.get("atlas_id", o.name)] = {
+                "center_mm": [round(((mn[i] + mx[i]) * 0.5) * 1000.0, 2) for i in range(3)],
+                "size_mm": [round((mx[i] - mn[i]) * 1000.0, 2) for i in range(3)],
+            }
+
+    axis_checks = {}
+    ck, hk, sk, rk = f"bone.clavicle.{side}", f"bone.humerus.{side}", f"bone.scapula.{side}", f"bone.radius.{side}"
+    if ck in bones and hk in bones and sk in bones:
+        axis_checks["superior_Z_clav_above_hum"] = bones[ck]["center_mm"][2] > bones[hk]["center_mm"][2]
+        axis_checks["posterior_Y_scap_behind_clav"] = bones[sk]["center_mm"][1] > bones[ck]["center_mm"][1]
+        axis_checks["lateral_expected_X"] = (
+            bones[hk]["center_mm"][0] < bones[sk]["center_mm"][0]
+            if side == "R"
+            else bones[hk]["center_mm"][0] > bones[sk]["center_mm"][0]
+        )
+    if hk in bones and rk in bones:
+        axis_checks["superior_Z_hum_above_rad"] = bones[hk]["center_mm"][2] > bones[rk]["center_mm"][2]
+
+    metrics = {
+        "region_id": _STATE.get("region_id"),
+        "side": side,
+        "style": _STATE.get("style"),
+        "blender_version": bpy.app.version_string,
+        "axis_checks": axis_checks,
+        "all_axis_checks_passed": all(axis_checks.values()) if axis_checks else None,
+        "visible_mesh_count": len(visible_meshes),
+        "visible_layers": sorted({o.get("layer", "unknown") for o in visible_meshes}),
+        "scene_bbox_mm": {"min": [round(c * 1000.0, 2) for c in bmin], "max": [round(c * 1000.0, 2) for c in bmax]},
+        "bones_count": len(bones),
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2, ensure_ascii=False)
+    return metrics

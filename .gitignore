@@ -1,0 +1,26 @@
+# Private vendor & reference caches (NEVER commit copyrighted references or source dumps)
+_vendor/
+_refs/
+*.pdf
+Startup.blend
+*.blend
+*.blend1
+*.blend2
+
+# Node / Web build
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

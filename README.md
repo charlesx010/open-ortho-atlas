@@ -54,7 +54,14 @@ Cobertura contínua da **hemipelve e quadril até os pododáctilos** (366 malhas
 
 ---
 
-## Uso no Blender 4.2 LTS (100% Editável)
+## Módulo v2.2: Articulação Biomecânica Editável (`Atlas_Rig`)
+
+Ambos os módulos (**Membro Superior** com 5 ossos e **Membro Inferior** com 6 ossos incluindo patela acoplada ao joelho) agora incluem esqueleto anatômico editável exportado nos 22 GLBs Meshopt sem perder nenhuma das 341 + 366 malhas individuais, `COLOR_0` (Vertex AO) ou cortes booleanos:
+
+- **Web App (`Movimento`):** presets cirúrgicos de 1 clique (**Cadeira de Praia**, **Abdução 90°**, **Kocher / Pronação 80°**, **Henry / Supino**, **Kocher-Langenbeck**, **ATJ Joelho 90°**, **FABER/Patrick**, **Tornozelo Plantiflexão + Inversão**), sliders em tempo real por articulação e botão **Animar articulação** em 60 FPS (`frustumCulled = false` em `SkinnedMesh`).
+- **Payloads Meshopt Skinned:** `4,40 MB` (Membro Superior) · `4,89 MB` (Membro Inferior), com 100% dos nós e pesos (`JOINTS_0`, `WEIGHTS_0`, `COLOR_0`) preservados.
+
+## Uso no Blender 4.2 LTS (100% Editável + Articulável)
 
 ```python
 import sys
@@ -62,15 +69,16 @@ sys.path.insert(0, "pipeline/blender")
 import atlas_loader as atlas
 
 atlas.load_region(
-    "01_membro_superior",
-    side="R",  # ou "L" (espelhamento automático com inversão de normais)
+    "01_membro_superior",  # ou "02_membro_inferior"
+    side="R",  # ou "L" (espelhamento automático de malhas, normais, ossos e eixos!)
     layers=["L1", "L2", "L3", "L4a", "L4b", "L5", "L6", "L7", "L8a", "L8b"],
     style="clinical_light",  # ou "surgical_dark"
 )
-atlas.set_surgical_approach("deltopectoral", step=4)
-atlas.cut_skin_window("deltopectoral", width_mm=48.0)
+atlas.set_pose_preset("kocher_pronation")  # ou atlas.set_pose({"elbow_flex": 90, "forearm_pronation": 80})
+atlas.set_surgical_approach("kocher_elbow", step=4)
+atlas.cut_skin_window("kocher_elbow", width_mm=48.0)
 atlas.fracture_bone("bone.humerus.R", plane_co=(0.0, 0.0, -0.035), plane_no=(0.15, 0.0, 1.0), displacement_mm=(-8, 4, 0), rotation_deg=(0, 12, 0))
-atlas.frame_camera(view="deltopectoral", aspect=(9, 16), resolution=(1080, 1920))
+atlas.frame_camera(view="lateral", aspect=(9, 16), resolution=(1080, 1920))
 ```
 
 ## Desenvolvimento Local da Aplicação Web
@@ -85,4 +93,4 @@ npm run dev
 
 - **Código e Web App:** MIT License ([`LICENSE`](./LICENSE))
 - **Modelos 3D:** CC BY-SA 4.0 ([`LICENSE-MODELS.md`](./LICENSE-MODELS.md))
-- **Créditos completos:** [`ATTRIBUTION.md`](./ATTRIBUTION.md) — Z-Anatomy (CC BY-SA 4.0), Live Anatomy Atlas (CC BY-SA 4.0), BodyParts3D (DBCLS, CC BY 4.0), Anatomy Studio (MIT).
+- **Créditos completos:** [`ATTRIBUTION.md`](./ATTRIBUTION.md) — Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0).

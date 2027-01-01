@@ -1,29 +1,33 @@
-"""Reusable Python API v2 for loading & editing Open Ortho Atlas modules (Blender 4.2 LTS).
+"""Reusable Python API v3 for loading, editing & posing Open Ortho Atlas modules (Blender 4.2 LTS).
 
-Supports BOTH:
-- `01_membro_superior` (12 collections: L0..L8b, full continuous upper limb + skin + fascia)
+Supports:
+- `01_membro_superior` (12 collections: L0..L8b + `Rig_Articulacao`, 5-bone armature)
+- `02_membro_inferior` (12 collections: L0..L8b + `Rig_Articulacao`, 6-bone armature w/ coupled patella)
 - `01_ombro_cintura_escapular` (legacy Pilot v1 module)
 
 Key editable features:
 - Mix-and-match any subset of layers (`L1`, `L1_contexto`, `L2`, `L3`, `L4a`, `L4b`, `L5`, `L6`, `L7`, `L8a`, `L8b`)
   with layer aliases `"L4"` -> `["L4a", "L4b"]` and `"L8"` -> `["L8a", "L8b"]`.
-- `side="R"|"L"` automatic mirroring with flipped triangle winding.
+- `side="R"|"L"` automatic mirroring with flipped triangle winding AND mirrored armature/pseudovector axes.
+- `set_pose(angles_deg, reset=True)`, `set_pose_preset(preset_id)`, and `reset_pose()` for live biomechanical articulation.
 - `set_surgical_approach(approach_id, step=None)` supporting 5-step progression (1=Skin .. 5=Bone).
 - `cut_skin_window(approach_id, width_mm=46.0, depth_mm=42.0)` opening real 3D Boolean surgical windows on skin/fascia.
 - `fracture_bone(bone_id, plane_co, plane_no, displacement_mm, rotation_deg)` splitting any L1 bone into proximal/distal
-  fragments with cancellous bone material (`Netter_Bone_Cancellous`) on the fracture face.
+  fragments with cancellous bone material (`Netter_Bone_Cancellous`) and preserved `ARMATURE` modifier.
 - `import_implant(glb_path, ...)` inserting external plates, screws, nails, or surgical instruments.
 """
 import json
 import math
 import os
-from typing import Iterable, List, Optional, Sequence, Tuple, Union
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 import bmesh
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 DEFAULT_ATLAS_ROOT = "/home/antigravity/atlas-ortopedico-3d"
+RIG_COL_NAME = "Rig_Articulacao"
+RIG_OBJ_NAME = "Atlas_Rig"
 
 LAYER_COLLECTIONS = {
     "L0": "L0_landmarks_planos",
@@ -64,6 +68,7 @@ _STATE = {
     "catalog": None,
     "loaded_layers": [],
     "style": "clinical_light",
+    "current_pose_deg": {},
 }
 
 
@@ -246,16 +251,45 @@ def load_region(
             for c in src.collections:
                 if c.startswith("L1_contexto") and c not in cols_to_load:
                     cols_to_load.append(c)
+        if RIG_COL_NAME in src.collections and RIG_COL_NAME not in cols_to_load:
+            cols_to_load.append(RIG_COL_NAME)
         dst.collections = cols_to_load
 
     for col in dst.collections:
         if col:
             bpy.context.scene.collection.children.link(col)
 
+    rig_col = bpy.data.collections.get(RIG_COL_NAME)
+    arm_obj = bpy.data.objects.get(RIG_OBJ_NAME)
+    if rig_col:
+        rig_col.hide_render = True
+    if arm_obj and arm_obj.type == "ARMATURE":
+        arm_obj.hide_render = True
+        arm_obj.hide_viewport = False
+        arm_obj.data.pose_position = "POSE"
+        for pb in arm_obj.pose.bones:
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+
     if side == "L":
+        # Mirror Atlas_Rig edit bones first so children inherit clean mirrored rest frame
+        if arm_obj and arm_obj.type == "ARMATURE":
+            bpy.ops.object.select_all(action="DESELECT")
+            arm_obj.select_set(True)
+            bpy.context.view_layer.objects.active = arm_obj
+            bpy.ops.object.mode_set(mode="EDIT")
+            for eb in arm_obj.data.edit_bones:
+                eb.head = Vector((-eb.head.x, eb.head.y, eb.head.z))
+                eb.tail = Vector((-eb.tail.x, eb.tail.y, eb.tail.z))
+                eb.roll = -eb.roll
+            bpy.ops.object.mode_set(mode="OBJECT")
+            for pb in arm_obj.pose.bones:
+                pb.rotation_mode = "QUATERNION"
+                pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+
         mirrored_meshes = set()
         for col in dst.collections:
-            if not col:
+            if not col or col.name == RIG_COL_NAME:
                 continue
             for obj in col.all_objects:
                 if obj.type == "MESH" and obj.data and obj.data.name not in mirrored_meshes:
@@ -270,12 +304,15 @@ def load_region(
                     obj.data.update()
                 elif obj.type == "EMPTY":
                     obj.location.x = -obj.location.x
-                if obj.name.endswith(".R"):
-                    obj.name = obj.name[:-2] + ".L"
-                if "atlas_id" in obj and str(obj["atlas_id"]).endswith(".R"):
-                    obj["atlas_id"] = str(obj["atlas_id"])[:-2] + ".L"
-                if "side" in obj:
-                    obj["side"] = "L"
+                if obj.type != "ARMATURE":
+                    if obj.name.endswith(".R"):
+                        obj.name = obj.name[:-2] + ".L"
+                    if "atlas_id" in obj and str(obj["atlas_id"]).endswith(".R"):
+                        obj["atlas_id"] = str(obj["atlas_id"])[:-2] + ".L"
+                    if "side" in obj:
+                        obj["side"] = "L"
+
+    bpy.context.view_layer.update()
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -296,12 +333,14 @@ def load_region(
         "side": side,
         "catalog": catalog,
         "loaded_layers": loaded_codes,
+        "current_pose_deg": {},
     })
     return {
         "region_id": region_id,
         "side": side,
         "layers": loaded_codes,
-        "object_count": sum(len(c.all_objects) for c in dst.collections if c),
+        "has_rig": bool(arm_obj and arm_obj.type == "ARMATURE"),
+        "object_count": sum(len(c.all_objects) for c in dst.collections if c and c.name != RIG_COL_NAME),
         "catalog": catalog,
     }
 
@@ -426,6 +465,100 @@ def set_surgical_approach(approach_id: str, step: Optional[int] = None) -> dict:
         highlight(active_spec["highlight_ids"], color="danger", strength=0.72)
 
     return active_spec
+
+
+def _mirror_axis_if_left(axis_bl: Sequence[float]) -> Vector:
+    v = Vector(axis_bl).normalized()
+    if _STATE.get("side") == "L":
+        # Under X-reflection diag(-1, 1, 1), rotation pseudovectors transform as (ax, -ay, -az)
+        return Vector((v.x, -v.y, -v.z)).normalized()
+    return v
+
+
+def reset_pose() -> Dict[str, float]:
+    """Reset `Atlas_Rig` pose bones to anatomical rest pose (0 deg)."""
+    arm_obj = bpy.data.objects.get(RIG_OBJ_NAME)
+    if arm_obj and arm_obj.type == "ARMATURE":
+        arm_obj.data.pose_position = "POSE"
+        for pb in arm_obj.pose.bones:
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+            pb.location = (0.0, 0.0, 0.0)
+            pb.scale = (1.0, 1.0, 1.0)
+        bpy.context.view_layer.update()
+    _STATE["current_pose_deg"] = {}
+    return {}
+
+
+def set_pose(angles_deg: Dict[str, float], reset: bool = True) -> Dict[str, float]:
+    """Apply biomechanical joint angles (degrees) defined in `catalog['rig_spec']['joints']`.
+
+    Handles nested bones, sequential multi-axis joints (e.g. shoulder/hip flex -> abd -> rot),
+    coupled bones (e.g. patella tracking knee_flex), and automatic X-reflection pseudovector
+    mirroring when `side == 'L'`.
+    """
+    cat = _STATE.get("catalog") or {}
+    rig_spec = cat.get("rig_spec")
+    if not rig_spec:
+        raise RuntimeError(f"Region {_STATE.get('region_id')!r} has no rig_spec in catalog.")
+    arm_obj = bpy.data.objects.get(rig_spec.get("armature_name", RIG_OBJ_NAME))
+    if not arm_obj or arm_obj.type != "ARMATURE":
+        raise RuntimeError("Atlas_Rig armature not loaded in scene. Reload region with atlas_loader v3.")
+
+    arm_obj.data.pose_position = "POSE"
+    pose_state: Dict[str, float] = {} if reset else dict(_STATE.get("current_pose_deg") or {})
+    for j in rig_spec.get("joints", []):
+        jid = j["id"]
+        if jid in angles_deg:
+            val = float(angles_deg[jid])
+            lo = float(j.get("min_deg", -180.0))
+            hi = float(j.get("max_deg", 180.0))
+            pose_state[jid] = max(lo, min(hi, val))
+        elif reset:
+            pose_state[jid] = float(j.get("default_deg", 0.0))
+
+    # Always reset pose bones cleanly to identity and recompose from pose_state for order stability
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+        pb.location = (0.0, 0.0, 0.0)
+        pb.scale = (1.0, 1.0, 1.0)
+
+    arm_rot_3x3 = arm_obj.matrix_world.to_3x3()
+    for j in rig_spec.get("joints", []):
+        ang = float(pose_state.get(j["id"], 0.0))
+        if abs(ang) < 1e-5:
+            continue
+        pb = arm_obj.pose.bones.get(j["bone"])
+        if pb is not None:
+            m_rest = (arm_rot_3x3 @ pb.bone.matrix_local.to_3x3())
+            axis_w = _mirror_axis_if_left(j["axis_bl"])
+            axis_local = (m_rest.inverted() @ axis_w).normalized()
+            q_delta = Quaternion(axis_local, math.radians(ang))
+            pb.rotation_quaternion = pb.rotation_quaternion @ q_delta
+
+        for cp in j.get("coupled", []):
+            cp_pb = arm_obj.pose.bones.get(cp["bone"])
+            if cp_pb is None:
+                continue
+            cp_rest = (arm_rot_3x3 @ cp_pb.bone.matrix_local.to_3x3())
+            cp_axis_w = _mirror_axis_if_left(cp["axis_bl"])
+            cp_axis_local = (cp_rest.inverted() @ cp_axis_w).normalized()
+            cp_q = Quaternion(cp_axis_local, math.radians(ang * float(cp.get("ratio", 1.0))))
+            cp_pb.rotation_quaternion = cp_pb.rotation_quaternion @ cp_q
+
+    bpy.context.view_layer.update()
+    _STATE["current_pose_deg"] = pose_state
+    return dict(pose_state)
+
+
+def set_pose_preset(preset_id: str) -> Dict[str, float]:
+    """Apply a named orthopedic pose preset from `catalog['rig_spec']['pose_presets']`."""
+    cat = _STATE.get("catalog") or {}
+    presets = {p["id"]: p for p in (cat.get("rig_spec") or {}).get("pose_presets", [])}
+    if preset_id not in presets:
+        raise KeyError(f"Unknown pose preset {preset_id!r}. Available: {list(presets.keys())}")
+    return set_pose(presets[preset_id].get("angles_deg", {}), reset=True)
 
 
 def cut_skin_window(
@@ -609,6 +742,35 @@ def fracture_bone(
         new_obj["source"] = "fracture_bisect_plane"
         for col in orig.users_collection:
             col.objects.link(new_obj)
+
+        # Preserve vertex groups, parent, and ARMATURE modifiers so fractured halves pose cleanly
+        if orig.vertex_groups:
+            vg_totals: Dict[str, float] = {}
+            for vg in orig.vertex_groups:
+                new_obj.vertex_groups.new(name=vg.name)
+                vg_totals[vg.name] = 0.0
+            orig_names = [vg.name for vg in orig.vertex_groups]
+            for v in orig.data.vertices:
+                for g in v.groups:
+                    if 0 <= g.group < len(orig_names):
+                        vg_totals[orig_names[g.group]] += g.weight
+            dom_name = max(vg_totals.items(), key=lambda kv: kv[1])[0] if vg_totals else None
+            if dom_name:
+                unweighted = [
+                    v.index
+                    for v in new_obj.data.vertices
+                    if sum(g.weight for g in v.groups) < 1e-4
+                ]
+                if unweighted:
+                    new_obj.vertex_groups[dom_name].add(unweighted, 1.0, "REPLACE")
+
+        if orig.parent is not None:
+            new_obj.parent = orig.parent
+        for m in orig.modifiers:
+            if m.type == "ARMATURE":
+                m_copy = new_obj.modifiers.new(m.name, "ARMATURE")
+                m_copy.object = m.object
+                m_copy.use_deform_preserve_volume = m.use_deform_preserve_volume
         return new_obj
 
     prox_obj = _split_half(keep_outer=True, suffix="proximal")

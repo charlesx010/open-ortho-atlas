@@ -22,10 +22,17 @@ interface MeshRecord {
   alertMode: 'none' | 'selected' | 'danger';
 }
 
+interface BoneRecord {
+  bone: THREE.Bone;
+  restQuat: THREE.Quaternion;
+  parentRestWorldInv: THREE.Quaternion;
+}
+
 export interface EngineCallbacks {
   onSelect: (atlasId: string | null) => void;
   onLoadingChange: (loadingLayers: LayerId[]) => void;
   onLoadError: (msg: string) => void;
+  onPoseChange?: (anglesDeg: Record<string, number>) => void;
 }
 
 export class AtlasEngine {
@@ -48,6 +55,18 @@ export class AtlasEngine {
 
   private recordsByAtlasId = new Map<string, MeshRecord[]>();
   private allRecords: MeshRecord[] = [];
+  private bonesByName = new Map<string, BoneRecord[]>();
+  private currentPoseDeg: Record<string, number> = {};
+  private poseTween: {
+    start: Record<string, number>;
+    end: Record<string, number>;
+    t: number;
+    duration: number;
+  } | null = null;
+  private poseAnimating = false;
+  private poseAnimTime = 0;
+  private lastPoseEmit = 0;
+
   private selectedId: string | null = null;
   private isolatedId: string | null = null;
   private dangerIds = new Set<string>();
@@ -194,6 +213,11 @@ export class AtlasEngine {
     this.layerOpacity.clear();
     this.recordsByAtlasId.clear();
     this.allRecords = [];
+    this.bonesByName.clear();
+    this.currentPoseDeg = {};
+    this.poseTween = null;
+    this.poseAnimating = false;
+    this.poseAnimTime = 0;
     this.selectedId = null;
     this.isolatedId = null;
     this.dangerIds.clear();
@@ -205,6 +229,7 @@ export class AtlasEngine {
     );
     this.callbacks.onLoadingChange([]);
     this.callbacks.onSelect(null);
+    this.callbacks.onPoseChange?.({});
     this.setCatalog(catalog);
   }
 
@@ -274,8 +299,23 @@ export class AtlasEngine {
             }
             const root = gltf.scene;
             root.name = `layer_${layerId}`;
+            root.updateMatrixWorld(true);
             root.traverse((obj) => {
+              if (obj instanceof THREE.Bone) {
+                const restQuat = obj.quaternion.clone();
+                const parentWorldQ = new THREE.Quaternion();
+                if (obj.parent) {
+                  obj.parent.getWorldQuaternion(parentWorldQ);
+                }
+                const arr = this.bonesByName.get(obj.name) || [];
+                arr.push({ bone: obj, restQuat, parentRestWorldInv: parentWorldQ.invert() });
+                this.bonesByName.set(obj.name, arr);
+                return;
+              }
               if (!(obj instanceof THREE.Mesh)) return;
+              if (obj instanceof THREE.SkinnedMesh) {
+                obj.frustumCulled = false;
+              }
               // Blender glTF export may put atlas_id on mesh or parent node name; multi-material meshes split into `_1`, `_2`
               const rawAid =
                 (obj.userData?.atlas_id as string | undefined) ||
@@ -331,6 +371,7 @@ export class AtlasEngine {
 
             this.layerGroups.set(layerId, root);
             this.scene.add(root);
+            this.applyCurrentPoseToBones();
             if (layerId === 'L1') {
               this.globalBounds.setFromObject(root);
               this.updateClipPlane();
@@ -675,6 +716,108 @@ export class AtlasEngine {
     }
   }
 
+  private applyCurrentPoseToBones() {
+    const rigSpec = this.catalog?.rig_spec;
+    if (!rigSpec || this.bonesByName.size === 0) return;
+
+    const deltaByBone = new Map<string, THREE.Quaternion>();
+    for (const j of rigSpec.joints) {
+      const ang = this.currentPoseDeg[j.id] ?? j.default_deg ?? 0;
+      if (Math.abs(ang) < 1e-4) continue;
+      const rad = THREE.MathUtils.degToRad(ang);
+
+      const recs = this.bonesByName.get(j.bone);
+      if (recs && recs.length > 0) {
+        const axLocal = new THREE.Vector3(...j.axis_three)
+          .applyQuaternion(recs[0].parentRestWorldInv)
+          .normalize();
+        const dq = new THREE.Quaternion().setFromAxisAngle(axLocal, rad);
+        const prev = deltaByBone.get(j.bone) || new THREE.Quaternion();
+        prev.multiply(dq);
+        deltaByBone.set(j.bone, prev);
+      }
+
+      if (j.coupled) {
+        for (const cp of j.coupled) {
+          const crecs = this.bonesByName.get(cp.bone);
+          if (!crecs || crecs.length === 0) continue;
+          const caxLocal = new THREE.Vector3(...cp.axis_three)
+            .applyQuaternion(crecs[0].parentRestWorldInv)
+            .normalize();
+          const cdq = new THREE.Quaternion().setFromAxisAngle(caxLocal, rad * cp.ratio);
+          const cprev = deltaByBone.get(cp.bone) || new THREE.Quaternion();
+          cprev.multiply(cdq);
+          deltaByBone.set(cp.bone, cprev);
+        }
+      }
+    }
+
+    for (const [bname, recs] of this.bonesByName.entries()) {
+      const delta = deltaByBone.get(bname);
+      for (const r of recs) {
+        if (delta) {
+          r.bone.quaternion.copy(delta).multiply(r.restQuat);
+        } else {
+          r.bone.quaternion.copy(r.restQuat);
+        }
+      }
+    }
+  }
+
+  public setJointAngle(jointId: string, deg: number) {
+    const j = this.catalog?.rig_spec?.joints.find((item) => item.id === jointId);
+    const clamped = j ? Math.max(j.min_deg, Math.min(j.max_deg, deg)) : deg;
+    this.poseAnimating = false;
+    this.poseTween = null;
+    this.currentPoseDeg = { ...this.currentPoseDeg, [jointId]: clamped };
+    this.applyCurrentPoseToBones();
+    this.callbacks.onPoseChange?.({ ...this.currentPoseDeg });
+  }
+
+  public setPose(anglesDeg: Record<string, number>, tween = true) {
+    const rigSpec = this.catalog?.rig_spec;
+    this.poseAnimating = false;
+    const target: Record<string, number> = {};
+    if (rigSpec) {
+      for (const j of rigSpec.joints) {
+        const raw = anglesDeg[j.id] ?? j.default_deg ?? 0;
+        target[j.id] = Math.max(j.min_deg, Math.min(j.max_deg, raw));
+      }
+    } else {
+      Object.assign(target, anglesDeg);
+    }
+
+    if (!tween) {
+      this.poseTween = null;
+      this.currentPoseDeg = target;
+      this.applyCurrentPoseToBones();
+      this.callbacks.onPoseChange?.({ ...this.currentPoseDeg });
+      return;
+    }
+
+    const start: Record<string, number> = {};
+    for (const k of Object.keys(target)) {
+      start[k] = this.currentPoseDeg[k] ?? 0;
+    }
+    this.poseTween = { start, end: target, t: 0, duration: 0.45 };
+  }
+
+  public resetPose(tween = true) {
+    this.setPose({}, tween);
+  }
+
+  public setPoseAnimating(enabled: boolean) {
+    this.poseAnimating = enabled;
+    if (enabled) {
+      this.poseTween = null;
+      this.poseAnimTime = 0;
+    }
+  }
+
+  public getPose(): Record<string, number> {
+    return { ...this.currentPoseDeg };
+  }
+
   public setTurntable(enabled: boolean) {
     this.turntable = enabled;
   }
@@ -758,6 +901,40 @@ export class AtlasEngine {
       const offset = this.camera.position.clone().sub(this.controls.target);
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.9);
       this.camera.position.copy(this.controls.target).add(offset);
+    }
+
+    // Smooth joint pose tweening (0.45s cubic ease-out)
+    if (this.poseTween) {
+      this.poseTween.t += dt / this.poseTween.duration;
+      const k = Math.min(1, this.poseTween.t);
+      const ease = 1 - Math.pow(1 - k, 3);
+      const next: Record<string, number> = {};
+      for (const jid of Object.keys(this.poseTween.end)) {
+        next[jid] = THREE.MathUtils.lerp(this.poseTween.start[jid] ?? 0, this.poseTween.end[jid], ease);
+      }
+      this.currentPoseDeg = next;
+      this.applyCurrentPoseToBones();
+      if (k >= 1) {
+        this.poseTween = null;
+        this.callbacks.onPoseChange?.({ ...this.currentPoseDeg });
+      } else if (elapsed - this.lastPoseEmit > 0.06) {
+        this.lastPoseEmit = elapsed;
+        this.callbacks.onPoseChange?.({ ...this.currentPoseDeg });
+      }
+    } else if (this.poseAnimating && this.catalog?.rig_spec) {
+      const primaryId = this.catalog.rig_spec.primary_anim_joint;
+      const primary = this.catalog.rig_spec.joints.find((j) => j.id === primaryId);
+      if (primary) {
+        this.poseAnimTime += dt;
+        const maxSwing = Math.min(110, primary.max_deg);
+        const phase = 0.5 - 0.5 * Math.cos(this.poseAnimTime * 1.45);
+        this.currentPoseDeg = { ...this.currentPoseDeg, [primaryId]: phase * maxSwing };
+        this.applyCurrentPoseToBones();
+        if (elapsed - this.lastPoseEmit > 0.06) {
+          this.lastPoseEmit = elapsed;
+          this.callbacks.onPoseChange?.({ ...this.currentPoseDeg });
+        }
+      }
     }
 
     // Pulsing emissive highlight on danger structures during surgical approach steps

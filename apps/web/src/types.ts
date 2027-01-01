@@ -65,6 +65,39 @@ export interface ApproachStep {
   show_incision?: boolean;
 }
 
+export interface RigCoupledBone {
+  bone: string;
+  axis_bl: [number, number, number];
+  axis_three: [number, number, number];
+  ratio: number;
+}
+
+export interface RigJointDef {
+  id: string;
+  label_pt: string;
+  bone: string;
+  axis_bl: [number, number, number];
+  axis_three: [number, number, number];
+  min_deg: number;
+  max_deg: number;
+  default_deg: number;
+  coupled?: RigCoupledBone[];
+}
+
+export interface PosePreset {
+  id: string;
+  label_pt: string;
+  angles_deg: Record<string, number>;
+}
+
+export interface RigSpec {
+  armature_name: string;
+  bones: string[];
+  primary_anim_joint: string;
+  joints: RigJointDef[];
+  pose_presets: PosePreset[];
+}
+
 export interface SurgicalApproach {
   id: string;
   title_pt: string;
@@ -72,6 +105,7 @@ export interface SurgicalApproach {
   indications_pt: string;
   internervous_plane_pt: string;
   danger_structures: string[];
+  recommended_pose_id?: string;
   incision_curve_m: [number, number, number][]; // Blender Z-up meters (converted to Y-up in Three.js)
   camera_focus: {
     target_bl_m: [number, number, number];
@@ -96,6 +130,7 @@ export interface AtlasCatalog {
   total_meshes: number;
   total_meshopt_mb: number;
   joint_pivots_mm: Record<string, [number, number, number]>;
+  rig_spec?: RigSpec;
   layer_manifest: LayerManifestEntry[];
   quick_combos: QuickCombo[];
   structures: StructureEntry[];

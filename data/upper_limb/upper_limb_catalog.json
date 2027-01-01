@@ -1,10 +1,10 @@
 {
   "region_id": "01_membro_superior",
   "title_pt": "Membro Superior Direito Completo",
-  "version": "2.0.0",
-  "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT)",
+  "version": "2.2.0",
+  "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 341,
-  "total_meshopt_mb": 3.46,
+  "total_meshopt_mb": 4.4,
   "joint_pivots_mm": {
     "shoulder_gh": [
       0.0,
@@ -32,7 +32,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 32,
-      "meshopt_kb": 216.5,
+      "meshopt_kb": 247.6,
       "description_pt": "Todos os 32 ossos do membro superior selados para cortes de fratura."
     },
     {
@@ -44,7 +44,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 6,
-      "meshopt_kb": 180.7,
+      "meshopt_kb": 188.7,
       "description_pt": "Cartilagem hialina glenoumeral, lábio glenoidal, discos AC/EC e CFCT."
     },
     {
@@ -56,7 +56,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 102,
-      "meshopt_kb": 581.2,
+      "meshopt_kb": 803.8,
       "description_pt": "Inclui as 12 polias flexoras reais (A1–A5, C1–C3, polegar) e membrana interóssea."
     },
     {
@@ -68,7 +68,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 28,
-      "meshopt_kb": 440.9,
+      "meshopt_kb": 533.1,
       "description_pt": "Deltoide, peitoral maior, bíceps, braquiorradial, FCR, palmar longo, FDS e extensores."
     },
     {
@@ -80,7 +80,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 36,
-      "meshopt_kb": 449.0,
+      "meshopt_kb": 527.8,
       "description_pt": "Manguito rotador, braquial, tríceps, FDP, FPL, pronador quadrado e intrínsecos."
     },
     {
@@ -92,7 +92,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 34,
-      "meshopt_kb": 260.8,
+      "meshopt_kb": 375.1,
       "description_pt": "Subclávia, axilar, braquial, radial, ulnar, interósseas e arcos palmares."
     },
     {
@@ -104,7 +104,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 22,
-      "meshopt_kb": 248.8,
+      "meshopt_kb": 372.6,
       "description_pt": "Cefálica, basílica, braquiais, radiais, ulnares e rede venosa dorsal/palmar."
     },
     {
@@ -116,7 +116,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 54,
-      "meshopt_kb": 484.7,
+      "meshopt_kb": 724.3,
       "description_pt": "Plexo completo, axilar, musculocutâneo, radial/NIP, mediano/NIA e ulnar."
     },
     {
@@ -128,7 +128,7 @@
       "default_visible": false,
       "default_opacity": 0.72,
       "mesh_count": 13,
-      "meshopt_kb": 230.6,
+      "meshopt_kb": 255.0,
       "description_pt": "Peitoral, clavipeitoral, braquial, antebraquial, aponeurose palmar e retináculos."
     },
     {
@@ -140,7 +140,7 @@
       "default_visible": false,
       "default_opacity": 0.65,
       "mesh_count": 2,
-      "meshopt_kb": 151.2,
+      "meshopt_kb": 175.4,
       "description_pt": "Envelope cutâneo contínuo soldado de 32 regiões anatômicas."
     },
     {
@@ -152,7 +152,7 @@
       "default_visible": false,
       "default_opacity": 0.45,
       "mesh_count": 12,
-      "meshopt_kb": 295.8,
+      "meshopt_kb": 306.9,
       "description_pt": "Esterno e costelas 1–5 para orientação anatômica."
     }
   ],
@@ -8359,7 +8359,8 @@
             "nerve.axillary.R"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "beach_chair"
     },
     {
       "id": "lateral_transdeltoid",
@@ -8499,7 +8500,8 @@
             "nerve.axillary.R"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "abduction_90"
     },
     {
       "id": "posterior_judet",
@@ -8782,7 +8784,8 @@
             "nerve.posterior_interosseous.R"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "kocher_pronation"
     },
     {
       "id": "henry_volar",
@@ -8938,7 +8941,8 @@
             "artery.radial.R"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "henry_supine"
     },
     {
       "id": "carpal_tunnel",
@@ -9078,5 +9082,196 @@
         }
       ]
     }
-  ]
+  ],
+  "rig_spec": {
+    "armature_name": "Atlas_Rig",
+    "bones": [
+      "root",
+      "upper_arm",
+      "forearm_ulna",
+      "forearm_radius",
+      "hand"
+    ],
+    "primary_anim_joint": "elbow_flex",
+    "joints": [
+      {
+        "id": "shoulder_flex",
+        "label_pt": "Ombro — Flexão / Extensão",
+        "bone": "upper_arm",
+        "axis_bl": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "axis_three": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "min_deg": -40,
+        "max_deg": 145,
+        "default_deg": 0
+      },
+      {
+        "id": "shoulder_abd",
+        "label_pt": "Ombro — Abdução / Adução",
+        "bone": "upper_arm",
+        "axis_bl": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axis_three": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "min_deg": -15,
+        "max_deg": 125,
+        "default_deg": 0
+      },
+      {
+        "id": "shoulder_rot",
+        "label_pt": "Ombro — Rotação Ext. / Int.",
+        "bone": "upper_arm",
+        "axis_bl": [
+          -0.18625,
+          0.04692,
+          -0.98138
+        ],
+        "axis_three": [
+          -0.18625,
+          -0.98138,
+          -0.04692
+        ],
+        "min_deg": -70,
+        "max_deg": 80,
+        "default_deg": 0
+      },
+      {
+        "id": "elbow_flex",
+        "label_pt": "Cotovelo — Flexão",
+        "bone": "forearm_ulna",
+        "axis_bl": [
+          -0.99174,
+          0.1186,
+          0.04892
+        ],
+        "axis_three": [
+          -0.99174,
+          0.04892,
+          -0.1186
+        ],
+        "min_deg": 0,
+        "max_deg": 135,
+        "default_deg": 0
+      },
+      {
+        "id": "forearm_pronation",
+        "label_pt": "Antebraço — Pronação",
+        "bone": "forearm_radius",
+        "axis_bl": [
+          0.04675,
+          0.20536,
+          0.97757
+        ],
+        "axis_three": [
+          0.04675,
+          0.97757,
+          -0.20536
+        ],
+        "min_deg": 0,
+        "max_deg": 85,
+        "default_deg": 0
+      },
+      {
+        "id": "wrist_flex",
+        "label_pt": "Punho — Flexão / Extensão",
+        "bone": "hand",
+        "axis_bl": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "axis_three": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "min_deg": -65,
+        "max_deg": 70,
+        "default_deg": 0
+      },
+      {
+        "id": "wrist_dev",
+        "label_pt": "Punho — Desvio Ulnar / Radial",
+        "bone": "hand",
+        "axis_bl": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "axis_three": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "min_deg": -20,
+        "max_deg": 35,
+        "default_deg": 0
+      }
+    ],
+    "pose_presets": [
+      {
+        "id": "anatomical",
+        "label_pt": "Posição Anatômica (0°)",
+        "angles_deg": {}
+      },
+      {
+        "id": "beach_chair",
+        "label_pt": "Cadeira de Praia (Deltopeit.)",
+        "angles_deg": {
+          "shoulder_flex": 20,
+          "shoulder_abd": 25,
+          "shoulder_rot": 15,
+          "elbow_flex": 40,
+          "forearm_pronation": 0
+        }
+      },
+      {
+        "id": "abduction_90",
+        "label_pt": "Abdução 90° (Ombro)",
+        "angles_deg": {
+          "shoulder_abd": 90,
+          "shoulder_rot": 20,
+          "elbow_flex": 25
+        }
+      },
+      {
+        "id": "elbow_flex_90",
+        "label_pt": "Cotovelo 90° (Neutro)",
+        "angles_deg": {
+          "elbow_flex": 90,
+          "forearm_pronation": 40
+        }
+      },
+      {
+        "id": "kocher_pronation",
+        "label_pt": "Kocher (Pronação 80°)",
+        "angles_deg": {
+          "elbow_flex": 90,
+          "forearm_pronation": 80
+        }
+      },
+      {
+        "id": "henry_supine",
+        "label_pt": "Henry (Supino + Ext. Punho)",
+        "angles_deg": {
+          "elbow_flex": 20,
+          "forearm_pronation": 0,
+          "wrist_flex": -25
+        }
+      }
+    ]
+  }
 }

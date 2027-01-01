@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   AlertTriangle,
   Camera,
   ChevronLeft,
@@ -36,7 +37,7 @@ import type {
   ThemeMode,
 } from './types';
 
-type TabId = 'layers' | 'approaches' | 'clip' | 'studio';
+type TabId = 'layers' | 'approaches' | 'movement' | 'clip' | 'studio';
 
 interface RegionConfig {
   key: RegionKey;
@@ -147,6 +148,10 @@ export default function App() {
   const [isRecording, setIsRecording] = useState(false);
   const [cleanRecordUi, setCleanRecordUi] = useState(false);
 
+  const [poseDeg, setPoseDeg] = useState<Record<string, number>>({});
+  const [activePosePreset, setActivePosePreset] = useState<string>('anatomical');
+  const [poseAnimating, setPoseAnimating] = useState(false);
+
   const activeRegionCfg = REGION_CONFIGS[regionKey];
 
   const loadRegion = (targetKey: RegionKey) => {
@@ -168,6 +173,9 @@ export default function App() {
     setClipAxis('none');
     setClipPos(0.52);
     setClipFlip(false);
+    setPoseDeg({});
+    setActivePosePreset('anatomical');
+    setPoseAnimating(false);
 
     fetch(cfg.catalogUrl)
       .then((res) => {
@@ -208,6 +216,7 @@ export default function App() {
       onSelect: (id) => setSelectedId(id),
       onLoadingChange: (list) => setLoadingLayers(list),
       onLoadError: (msg) => setLoadError(msg),
+      onPoseChange: (angles) => setPoseDeg(angles),
     });
     engineRef.current = engine;
     loadRegion(regionKey);
@@ -340,6 +349,35 @@ export default function App() {
     const st = ap.steps[Math.max(0, Math.min(ap.steps.length - 1, step - 1))];
     syncLayerStateFromStep(st.visible_layers, st.layer_opacities);
     await engineRef.current?.applyApproachStep(approachId, step);
+  };
+
+  const handleJointChange = (jointId: string, deg: number) => {
+    setPoseAnimating(false);
+    setActivePosePreset('');
+    setPoseDeg((p) => ({ ...p, [jointId]: deg }));
+    engineRef.current?.setJointAngle(jointId, deg);
+  };
+
+  const handleApplyPosePreset = (presetId: string) => {
+    const preset = catalog?.rig_spec?.pose_presets.find((p) => p.id === presetId);
+    if (!preset) return;
+    setPoseAnimating(false);
+    setActivePosePreset(presetId);
+    engineRef.current?.setPose(preset.angles_deg, true);
+  };
+
+  const handleResetPose = (tween = true) => {
+    setPoseAnimating(false);
+    setActivePosePreset('anatomical');
+    setPoseDeg({});
+    engineRef.current?.resetPose(tween);
+  };
+
+  const handleTogglePoseAnim = () => {
+    const next = !poseAnimating;
+    setPoseAnimating(next);
+    if (next) setActivePosePreset('');
+    engineRef.current?.setPoseAnimating(next);
   };
 
   const stopApproachPlayback = () => {
@@ -569,6 +607,13 @@ export default function App() {
             <Stethoscope size={15} />
             Acessos
           </button>
+          <button
+            className={`dock-tab ${activeTab === 'movement' ? 'active' : ''}`}
+            onClick={() => setActiveTab('movement')}
+          >
+            <Activity size={15} />
+            Movimento
+          </button>
           <button className={`dock-tab ${activeTab === 'clip' ? 'active' : ''}`} onClick={() => setActiveTab('clip')}>
             <Scissors size={15} />
             Corte
@@ -643,6 +688,7 @@ export default function App() {
                 onClick={() => {
                   setHiddenMap({});
                   setGhostMap({});
+                  handleResetPose(false);
                   engineRef.current?.resetAllOverrides();
                   handleComboClick('bones');
                 }}
@@ -706,6 +752,15 @@ export default function App() {
                       </span>
                     ))}
                   </div>
+                  {activeApproach.recommended_pose_id && (
+                    <button
+                      className="action-btn"
+                      style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
+                      onClick={() => handleApplyPosePreset(activeApproach.recommended_pose_id!)}
+                    >
+                      <Activity size={13} /> Aplicar pose cirúrgica recomendada
+                    </button>
+                  )}
                   <div className="btn-row">
                     <button
                       className="action-btn"
@@ -731,7 +786,68 @@ export default function App() {
             </>
           )}
 
-          {/* TAB 3: CLIPPING & CAMERA */}
+          {/* TAB 3: BIOMECHANICAL MOVEMENT & POSE */}
+          {activeTab === 'movement' && catalog && (
+            catalog.rig_spec ? (
+              <>
+                <div>
+                  <div className="section-label">Poses Cirúrgicas ({catalog.rig_spec.pose_presets.length})</div>
+                  <div className="combo-grid">
+                    {catalog.rig_spec.pose_presets.map((p) => (
+                      <button
+                        key={p.id}
+                        className={`pill-btn ${activePosePreset === p.id ? 'active' : ''}`}
+                        onClick={() => handleApplyPosePreset(p.id)}
+                      >
+                        {p.label_pt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="section-label">Articulações em Tempo Real (60 FPS)</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {catalog.rig_spec.joints.map((j) => {
+                      const val = poseDeg[j.id] ?? j.default_deg ?? 0;
+                      return (
+                        <div key={j.id} className="pose-slider-card">
+                          <div className="pose-slider-top">
+                            <span>{j.label_pt}</span>
+                            <span className="pose-deg-badge">{Math.round(val)}°</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={j.min_deg}
+                            max={j.max_deg}
+                            step={1}
+                            value={val}
+                            onChange={(e) => handleJointChange(j.id, parseFloat(e.target.value))}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="btn-row">
+                  <button className={`action-btn ${poseAnimating ? 'danger' : 'primary'}`} onClick={handleTogglePoseAnim}>
+                    {poseAnimating ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
+                    {poseAnimating ? 'Pausar' : 'Animar articulação'}
+                  </button>
+                  <button className="action-btn" onClick={() => handleResetPose(true)}>
+                    <RotateCcw size={13} /> Posição anatômica (0°)
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="layer-row" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                Este módulo não possui esqueleto articulável carregado no catálogo.
+              </div>
+            )
+          )}
+
+          {/* TAB 4: CLIPPING & CAMERA */}
           {activeTab === 'clip' && (
             <>
               <div>
@@ -1006,13 +1122,14 @@ export default function App() {
             </p>
             <pre>{`import atlas_loader as atlas
 atlas.load_region("${activeRegionCfg.regionId}", side="R")
+atlas.set_pose_preset("${regionKey === 'upper_limb' ? 'kocher_pronation' : 'tka_flexion_90'}")
 atlas.set_surgical_approach("${activeRegionCfg.blenderApproach}", step=4)
 atlas.cut_skin_window("${activeRegionCfg.blenderApproach}", width_mm=48)
 atlas.fracture_bone("${activeRegionCfg.blenderBone}", ...)`}</pre>
             <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              <strong>Créditos obrigatórios:</strong> Z-Anatomy (CC BY-SA 4.0), Live Anatomy Atlas (CC BY-SA 4.0),
-              BodyParts3D / DBCLS (CC BY 4.0), terminologia PT-BR inspirada em Anatomy Studio (MIT). Código sob licença
-              MIT; malhas 3D derivadas sob CC BY-SA 4.0.
+              <strong>Créditos obrigatórios:</strong> Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) ·
+              BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig
+              (CC BY 4.0). Código sob licença MIT; malhas 3D derivadas sob CC BY-SA 4.0.
             </p>
           </div>
         </div>

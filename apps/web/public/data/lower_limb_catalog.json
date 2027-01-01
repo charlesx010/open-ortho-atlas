@@ -1,10 +1,10 @@
 {
   "region_id": "02_membro_inferior",
   "title_pt": "Membro Inferior Direito Completo",
-  "version": "2.0.0",
-  "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT)",
+  "version": "2.2.0",
+  "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 366,
-  "total_meshopt_mb": 3.67,
+  "total_meshopt_mb": 4.89,
   "joint_pivots_mm": {
     "hip_center": [
       0.0,
@@ -37,7 +37,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 32,
-      "meshopt_kb": 185.5,
+      "meshopt_kb": 220.2,
       "description_pt": "Ilíaco, fêmur, patela, tíbia, fíbula, tarso, metatarsos e falanges selados para fratura."
     },
     {
@@ -49,7 +49,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 8,
-      "meshopt_kb": 123.4,
+      "meshopt_kb": 138.1,
       "description_pt": "Lábio acetabular, cartilagem da cabeça femoral e meniscos medial e lateral."
     },
     {
@@ -61,7 +61,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 123,
-      "meshopt_kb": 847.3,
+      "meshopt_kb": 1206.7,
       "description_pt": "LCA, LCP, LCM/LCL, ligamento patelar, tendão quadricipital, LTFA/LCF, sindesmose e bursas."
     },
     {
@@ -73,7 +73,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 21,
-      "meshopt_kb": 287.2,
+      "meshopt_kb": 350.7,
       "description_pt": "Glúteo máximo, TFL, sartório, reto femoral, vastos, isquiotibiais, tibial anterior, fibulares e tríceps sural."
     },
     {
@@ -85,7 +85,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 37,
-      "meshopt_kb": 404.8,
+      "meshopt_kb": 484.6,
       "description_pt": "Glúteo médio/mínimo, piriforme, rotadores externos curtos, poplíteo, tibial posterior, FHL e intrínsecos do pé."
     },
     {
@@ -97,7 +97,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 46,
-      "meshopt_kb": 494.3,
+      "meshopt_kb": 732.2,
       "description_pt": "Ilíacas, glúteas, femoral, profunda, circunflexas (MCFA/LCFA), genicular descendente, poplítea, tibiais e pediosa."
     },
     {
@@ -109,7 +109,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 29,
-      "meshopt_kb": 370.3,
+      "meshopt_kb": 559.5,
       "description_pt": "Ilíacas, femoral, poplítea, safena magna, safena parva (corrigida) e arcos venosos."
     },
     {
@@ -121,7 +121,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 39,
-      "meshopt_kb": 385.8,
+      "meshopt_kb": 569.8,
       "description_pt": "Isquiático, femoral, LFCN, glúteo superior, obturador, tibial, fibular comum/prof./sup. e sural."
     },
     {
@@ -133,7 +133,7 @@
       "default_visible": false,
       "default_opacity": 0.72,
       "mesh_count": 20,
-      "meshopt_kb": 339.3,
+      "meshopt_kb": 394.7,
       "description_pt": "Fáscia lata, trato iliotibial, retináculos patelares/extensores/fibulares, fáscia crural e aponeurose plantar."
     },
     {
@@ -145,7 +145,7 @@
       "default_visible": false,
       "default_opacity": 0.65,
       "mesh_count": 2,
-      "meshopt_kb": 112.4,
+      "meshopt_kb": 129.1,
       "description_pt": "Envelope cutâneo contínuo soldado de 32 regiões da hemipelve e membro inferior."
     },
     {
@@ -157,7 +157,7 @@
       "default_visible": false,
       "default_opacity": 0.45,
       "mesh_count": 9,
-      "meshopt_kb": 204.2,
+      "meshopt_kb": 225.8,
       "description_pt": "Sacro, cóccix, L4–L5, discos, sínfise púbica e ilíaco contralateral."
     }
   ],
@@ -9774,7 +9774,8 @@
             "artery.medial_circumflex_femoral.R"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "kocher_langenbeck_safe"
     },
     {
       "id": "lateral_hardinge",
@@ -10058,7 +10059,8 @@
             "bone.patella.R"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "tka_flexion_90"
     },
     {
       "id": "posterolateral_knee",
@@ -10337,7 +10339,197 @@
             "L3"
           ]
         }
-      ]
+      ],
+      "recommended_pose_id": "anterior_drawer_ankle"
     }
-  ]
+  ],
+  "rig_spec": {
+    "armature_name": "Atlas_Rig",
+    "bones": [
+      "root",
+      "thigh",
+      "patella",
+      "shin",
+      "ankle",
+      "subtalar"
+    ],
+    "primary_anim_joint": "knee_flex",
+    "joints": [
+      {
+        "id": "hip_flex",
+        "label_pt": "Quadril — Flexão / Extensão",
+        "bone": "thigh",
+        "axis_bl": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "axis_three": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "min_deg": -25,
+        "max_deg": 120,
+        "default_deg": 0
+      },
+      {
+        "id": "hip_abd",
+        "label_pt": "Quadril — Abdução / Adução",
+        "bone": "thigh",
+        "axis_bl": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axis_three": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "min_deg": -20,
+        "max_deg": 45,
+        "default_deg": 0
+      },
+      {
+        "id": "hip_rot",
+        "label_pt": "Quadril — Rotação Ext. / Int.",
+        "bone": "thigh",
+        "axis_bl": [
+          0.01497,
+          0.06621,
+          -0.99769
+        ],
+        "axis_three": [
+          0.01497,
+          -0.99769,
+          -0.06621
+        ],
+        "min_deg": -40,
+        "max_deg": 45,
+        "default_deg": 0
+      },
+      {
+        "id": "knee_flex",
+        "label_pt": "Joelho — Flexão",
+        "bone": "shin",
+        "axis_bl": [
+          0.99376,
+          0.06539,
+          -0.09039
+        ],
+        "axis_three": [
+          0.99376,
+          -0.09039,
+          -0.06539
+        ],
+        "min_deg": 0,
+        "max_deg": 130,
+        "default_deg": 0,
+        "coupled": [
+          {
+            "bone": "patella",
+            "axis_bl": [
+              0.99376,
+              0.06539,
+              -0.09039
+            ],
+            "axis_three": [
+              0.99376,
+              -0.09039,
+              -0.06539
+            ],
+            "ratio": 0.52
+          }
+        ]
+      },
+      {
+        "id": "ankle_flex",
+        "label_pt": "Tornozelo — Dorsi / Plantiflexão",
+        "bone": "ankle",
+        "axis_bl": [
+          -0.93388,
+          0.18301,
+          -0.30721
+        ],
+        "axis_three": [
+          -0.93388,
+          -0.30721,
+          -0.18301
+        ],
+        "min_deg": -45,
+        "max_deg": 25,
+        "default_deg": 0
+      },
+      {
+        "id": "subtalar_inv",
+        "label_pt": "Subtalar — Inversão / Eversão",
+        "bone": "subtalar",
+        "axis_bl": [
+          0.14996,
+          -0.89973,
+          0.40988
+        ],
+        "axis_three": [
+          0.14996,
+          0.40988,
+          0.89973
+        ],
+        "min_deg": -20,
+        "max_deg": 30,
+        "default_deg": 0
+      }
+    ],
+    "pose_presets": [
+      {
+        "id": "anatomical",
+        "label_pt": "Posição Anatômica (0°)",
+        "angles_deg": {}
+      },
+      {
+        "id": "kocher_langenbeck_safe",
+        "label_pt": "Kocher-Langenbeck (Ciático)",
+        "angles_deg": {
+          "hip_flex": -5,
+          "knee_flex": 65
+        }
+      },
+      {
+        "id": "faber_patrick",
+        "label_pt": "FABER / Patrick (Quadril)",
+        "angles_deg": {
+          "hip_flex": 55,
+          "hip_abd": 35,
+          "hip_rot": 35,
+          "knee_flex": 75
+        }
+      },
+      {
+        "id": "tka_flexion_90",
+        "label_pt": "ATJ / Joelho a 90°",
+        "angles_deg": {
+          "hip_flex": 45,
+          "knee_flex": 90
+        }
+      },
+      {
+        "id": "sitting_90",
+        "label_pt": "Sentado (90° / 90°)",
+        "angles_deg": {
+          "hip_flex": 85,
+          "knee_flex": 85,
+          "ankle_flex": 5
+        }
+      },
+      {
+        "id": "anterior_drawer_ankle",
+        "label_pt": "Tornozelo (Plantiflexão + Inv.)",
+        "angles_deg": {
+          "knee_flex": 15,
+          "ankle_flex": -25,
+          "subtalar_inv": 20
+        }
+      }
+    ]
+  }
 }

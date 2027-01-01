@@ -2,7 +2,7 @@
 
 ## Mandatory Credit Line (Videos, Publications & Apps)
 
-> **Modelos anatômicos 3D:** Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas regional corrections (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · PT-BR glossary inspired by Anatomy Studio (MIT).
+> **Modelos anatômicos 3D:** Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0).
 
 ## Detailed Sources
 

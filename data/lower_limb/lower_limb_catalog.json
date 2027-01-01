@@ -1,7 +1,7 @@
 {
   "region_id": "02_membro_inferior",
   "title_pt": "Membro Inferior Direito Completo",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 366,
   "total_meshopt_mb": 4.89,

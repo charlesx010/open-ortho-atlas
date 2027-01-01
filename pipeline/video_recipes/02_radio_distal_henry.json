@@ -1,0 +1,56 @@
+{
+  "recipe_id": "02_radio_distal_henry",
+  "title_pt": "Fratura do Rádio Distal — Via Volar de Henry",
+  "region_id": "01_membro_superior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_henry_risco_9x16",
+      "format": "9:16",
+      "approach_id": "henry_volar",
+      "step": 4,
+      "pose_preset": "henry_supine",
+      "view": "palmar",
+      "target": ["bone.radius.R", "bone.ulna.R"],
+      "margin": 1.25,
+      "callout_ids": ["artery.radial.R", "nerve.median.R"]
+    },
+    {
+      "id": "02_henry_fratura_fios_k_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L5", "L7"],
+      "fracture": {
+        "bone_id": "bone.radius.R",
+        "plane_co": [-0.095, -0.032, -0.495],
+        "plane_no": [0.0, 0.08, 1.0],
+        "displacement_mm": [-4, 6, 3],
+        "rotation_deg": [-15, 0, 0]
+      },
+      "implants": [
+        {
+          "name": "fio_kirschner_2mm_trocar",
+          "location": [-0.118, -0.040, -0.515],
+          "rotation_deg": [-70, 0, -24],
+          "scale": 0.65,
+          "material": "steel"
+        }
+      ],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.radius.R.distal", "bone.radius.R.proximal", "bone.ulna.R"],
+      "margin": 1.25,
+      "callout_ids": ["bone.radius.R.distal", "artery.radial.R"]
+    },
+    {
+      "id": "03_henry_aula_16x9",
+      "format": "16:9",
+      "approach_id": "henry_volar",
+      "step": 5,
+      "pose_preset": "henry_supine",
+      "view": "palmar",
+      "target": ["bone.radius.R", "bone.ulna.R"],
+      "margin": 1.32,
+      "callout_ids": ["bone.radius.R", "nerve.median.R", "artery.radial.R"]
+    }
+  ]
+}

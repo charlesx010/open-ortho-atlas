@@ -1,7 +1,7 @@
 {
   "name": "Open Ortho Atlas 3D",
   "short_name": "OrthoAtlas",
-  "description": "Atlas 3D aberto de anatomia ortopédica — Membro superior em 10 camadas editáveis",
+  "description": "Atlas 3D aberto e articulável de anatomia ortopédica — Membro Superior, Membro Inferior e Coluna Vertebral em 10 camadas editáveis.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f3ede2",

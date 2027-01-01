@@ -1,0 +1,59 @@
+{
+  "recipe_id": "05_coluna_hernia_discal_L4L5",
+  "title_pt": "Coluna Lombar — Hérnia Discal L4–L5 & Microdiscectomia",
+  "region_id": "03_coluna_vertebral",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_l4l5_flex_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L3", "L7"],
+      "pose_preset": "lumbar_flexion",
+      "highlights": [
+        {"ids": "disc.nucleus_l4_l5.M", "color": "danger", "strength": 0.72},
+        {"ids": "nerve.cauda_equina.M", "color": "nerve", "strength": 0.58}
+      ],
+      "view": "lumbar_lat",
+      "target": ["bone.vertebra_l3.M", "bone.vertebra_l4.M", "bone.vertebra_l5.M", "bone.sacrum.M"],
+      "margin": 1.28,
+      "callout_ids": ["disc.nucleus_l4_l5.M", "nerve.cauda_equina.M", "bone.vertebra_l4.M"]
+    },
+    {
+      "id": "02_microdiscectomia_p4_9x16",
+      "format": "9:16",
+      "approach_id": "lumbar_microdiscectomy",
+      "step": 4,
+      "pose_preset": "lumbar_flexion",
+      "view": "lumbar_post",
+      "target": ["bone.vertebra_l3.M", "bone.vertebra_l4.M", "bone.vertebra_l5.M", "bone.sacrum.M"],
+      "margin": 1.32,
+      "callout_ids": ["bone.vertebra_l4.M", "bone.vertebra_l5.M", "nerve.cauda_equina.M"]
+    },
+    {
+      "id": "03_obliqua_3_4_coluna_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L5", "L6", "L7"],
+      "pose_preset": "lumbar_flexion",
+      "highlights": [{"ids": "disc.annulus_l4_l5.M", "color": "alert", "strength": 0.65}],
+      "view": "oblique_3_4_post",
+      "target": ["bone.vertebra_l2.M", "bone.vertebra_l4.M", "bone.vertebra_l5.M", "bone.sacrum.M"],
+      "margin": 1.34,
+      "callout_ids": ["disc.annulus_l4_l5.M", "artery.abdominal_aorta.M"]
+    },
+    {
+      "id": "04_aula_coluna_l4l5_16x9",
+      "format": "16:9",
+      "layers": ["L1", "L2", "L3", "L5", "L6", "L7"],
+      "pose_preset": "lumbar_flexion",
+      "highlights": [
+        {"ids": "disc.nucleus_l4_l5.M", "color": "danger", "strength": 0.72},
+        {"ids": "vein.common_iliac_vein.L", "color": "vein", "strength": 0.50}
+      ],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.vertebra_l3.M", "bone.vertebra_l4.M", "bone.vertebra_l5.M", "bone.sacrum.M"],
+      "margin": 1.40,
+      "callout_ids": ["disc.nucleus_l4_l5.M", "artery.abdominal_aorta.M", "vein.common_iliac_vein.L"]
+    }
+  ]
+}

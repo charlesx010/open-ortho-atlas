@@ -1,0 +1,7550 @@
+{
+  "region_id": "03_coluna_vertebral",
+  "title_pt": "Coluna Vertebral Completa (C1–Cóccix)",
+  "version": "3.0.0",
+  "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
+  "total_meshes": 296,
+  "total_meshopt_mb": 4.88,
+  "joint_pivots_mm": {
+    "lumbosacral_l5_s1": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "lumbar_l4_l5": [
+      0.0,
+      -9.98,
+      34.58
+    ],
+    "lumbar_l2_l3": [
+      0.0,
+      -14.59,
+      104.63
+    ],
+    "thoracolumbar_t12_l1": [
+      0.0,
+      -2.31,
+      170.68
+    ],
+    "thoracic_t7": [
+      -0.0,
+      49.76,
+      324.28
+    ],
+    "cervicothoracic_c7_t1": [
+      0.0,
+      4.23,
+      480.42
+    ],
+    "cervical_c5": [
+      -0.0,
+      14.59,
+      518.39
+    ],
+    "cervical_c1_c2": [
+      0.02,
+      10.83,
+      568.22
+    ]
+  },
+  "layer_manifest": [
+    {
+      "id": "L1",
+      "label_pt": "Ossos (C1–Cóccix)",
+      "short_pt": "Ossos",
+      "file": "L1_bones.glb",
+      "color_hex": "#DCC79E",
+      "default_visible": true,
+      "default_opacity": 1.0,
+      "mesh_count": 26,
+      "meshopt_kb": 486.9,
+      "description_pt": "26 ossos axiais (C1–C7, T1–T12, L1–L5, sacro e cóccix) selados para corte e fratura."
+    },
+    {
+      "id": "L1_contexto",
+      "label_pt": "Contexto (Ilíacos/Costelas)",
+      "short_pt": "Contexto",
+      "file": "L1_axial_context.glb",
+      "color_hex": "#DED6C4",
+      "default_visible": false,
+      "default_opacity": 0.38,
+      "mesh_count": 6,
+      "meshopt_kb": 107.2,
+      "description_pt": "Referência óssea adjacente opcional: ilíacos bilaterais e costelas 1 e 12."
+    },
+    {
+      "id": "L2",
+      "label_pt": "Discos & Núcleos",
+      "short_pt": "Discos",
+      "file": "L2_cartilage.glb",
+      "color_hex": "#8CBED6",
+      "default_visible": true,
+      "default_opacity": 1.0,
+      "mesh_count": 47,
+      "meshopt_kb": 503.2,
+      "description_pt": "Todos os 23 discos intervertebrais (ânulo fibroso + núcleo pulposo) e sínfise sacrococcígea."
+    },
+    {
+      "id": "L3",
+      "label_pt": "Ligamentos",
+      "short_pt": "Ligam.",
+      "file": "L3_ligaments_bursas.glb",
+      "color_hex": "#DED4BA",
+      "default_visible": false,
+      "default_opacity": 1.0,
+      "mesh_count": 26,
+      "meshopt_kb": 332.1,
+      "description_pt": "LLA, LLP, ligamento amarelo, interespinhoso, supraespinhoso, nucal, iliolombar e sacroilíacos."
+    },
+    {
+      "id": "L4a",
+      "label_pt": "Músculos Superficiais",
+      "short_pt": "Músc. Sup.",
+      "file": "L4a_muscles_superficial.glb",
+      "color_hex": "#9B2F26",
+      "default_visible": false,
+      "default_opacity": 1.0,
+      "mesh_count": 24,
+      "meshopt_kb": 547.5,
+      "description_pt": "Trapézio, latíssimo do dorso, romboides, levantador da escápula, esplênios e ECM."
+    },
+    {
+      "id": "L4b",
+      "label_pt": "Músculos Profundos",
+      "short_pt": "Músc. Prof.",
+      "file": "L4b_muscles_deep.glb",
+      "color_hex": "#81241C",
+      "default_visible": false,
+      "default_opacity": 1.0,
+      "mesh_count": 54,
+      "meshopt_kb": 739.8,
+      "description_pt": "Eretor da espinha, multífidos, semiespinhal, rotadores, escalenos, longo do pescoço, psoas e quadrado lombar."
+    },
+    {
+      "id": "L5",
+      "label_pt": "Artérias",
+      "short_pt": "Artérias",
+      "file": "L5_arteries.glb",
+      "color_hex": "#BE1A20",
+      "default_visible": false,
+      "default_opacity": 1.0,
+      "mesh_count": 41,
+      "meshopt_kb": 880.9,
+      "description_pt": "Artérias vertebrais, carótidas, aorta torácica/abdominal, lombares, intercostais e ilíacas."
+    },
+    {
+      "id": "L6",
+      "label_pt": "Veias",
+      "short_pt": "Veias",
+      "file": "L6_veins.glb",
+      "color_hex": "#1D4A94",
+      "default_visible": false,
+      "default_opacity": 1.0,
+      "mesh_count": 32,
+      "meshopt_kb": 507.8,
+      "description_pt": "Jugulares, cava superior/inferior, ázigo/hemiázigo, lombares ascendentes e ilíacas."
+    },
+    {
+      "id": "L7",
+      "label_pt": "Medula & Nervos",
+      "short_pt": "Nervos",
+      "file": "L7_nerves.glb",
+      "color_hex": "#E2AE14",
+      "default_visible": false,
+      "default_opacity": 1.0,
+      "mesh_count": 31,
+      "meshopt_kb": 772.4,
+      "description_pt": "Medula espinal, dura-máter, cauda equina, raízes espinais, gânglios e plexos proximais."
+    },
+    {
+      "id": "L8a",
+      "label_pt": "Fáscias",
+      "short_pt": "Fáscias",
+      "file": "L8a_fascia.glb",
+      "color_hex": "#E8E1CF",
+      "default_visible": false,
+      "default_opacity": 0.72,
+      "mesh_count": 8,
+      "meshopt_kb": 52.5,
+      "description_pt": "Folhetos anterior, médio e posterior da fáscia toracolombar e fáscia iliopsoas."
+    },
+    {
+      "id": "L8b",
+      "label_pt": "Pele (Dorso/Pescoço)",
+      "short_pt": "Pele",
+      "file": "L8b_skin.glb",
+      "color_hex": "#D9A78B",
+      "default_visible": false,
+      "default_opacity": 0.55,
+      "mesh_count": 1,
+      "meshopt_kb": 70.8,
+      "description_pt": "Envelope cutâneo contínuo posterior (pescoço, dorso, lombar, sacro e glúteo)."
+    }
+  ],
+  "quick_combos": [
+    {
+      "id": "bones",
+      "label_pt": "Só Osso + Discos",
+      "layers": [
+        "L1",
+        "L2"
+      ]
+    },
+    {
+      "id": "bones_vasc",
+      "label_pt": "Osso + Vascular",
+      "layers": [
+        "L1",
+        "L2",
+        "L5",
+        "L6"
+      ]
+    },
+    {
+      "id": "bones_vasc_nerve",
+      "label_pt": "Osso + Vasc + Medula",
+      "layers": [
+        "L1",
+        "L2",
+        "L5",
+        "L6",
+        "L7"
+      ]
+    },
+    {
+      "id": "musc_vasc_nerve",
+      "label_pt": "Osso + Músc + Vasc + Nervo",
+      "layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4a",
+        "L4b",
+        "L5",
+        "L6",
+        "L7"
+      ]
+    },
+    {
+      "id": "full_skin",
+      "label_pt": "Completo + Pele",
+      "layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4a",
+        "L4b",
+        "L5",
+        "L6",
+        "L7",
+        "L8a",
+        "L8b"
+      ],
+      "opacities": {
+        "L8b": 0.48,
+        "L8a": 0.58
+      }
+    }
+  ],
+  "structures": [
+    {
+      "atlas_id": "bone.atlas_c1.M",
+      "name_pt": "Atlas (C1)",
+      "name_en": "Atlas (C1)",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        6.23,
+        581.17
+      ],
+      "size_mm": [
+        86.07,
+        49.07,
+        19.65
+      ],
+      "clinical_notes": "Vértebra em anel sem corpo e sem processo espinhoso. Articula-se com côndilos occipitais e processo odontoide. Fratura de Jefferson (explosão): avaliar regra de Spence (> 6,9 mm de afastamento das massas laterais sugere lesão do ligamento transverso).",
+      "danger_alert": "Artéria vertebral (segmento V3) cursa sobre o arco posterior no sulco da a. vertebral (~1,5–2 cm lateral à linha média)."
+    },
+    {
+      "atlas_id": "bone.axis_c2.M",
+      "name_pt": "Áxis (C2)",
+      "name_en": "Axis (C2)",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.02,
+        10.83,
+        568.22
+      ],
+      "size_mm": [
+        53.6,
+        52.74,
+        42.91
+      ],
+      "clinical_notes": "Abriga o processo odontoide (dente do áxis). Fraturas do odontoide (Anderson-D'Alonzo): tipo II (base) possui maior taxa de pseudoartrose; fratura do enforcado (espondilolistese traumática C2) acomete a pars interarticularis."
+    },
+    {
+      "atlas_id": "bone.coccyx.M",
+      "name_pt": "Coccyx",
+      "name_en": "Coccyx",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.01,
+        61.32,
+        -116.05
+      ],
+      "size_mm": [
+        33.5,
+        19.72,
+        30.83
+      ]
+    },
+    {
+      "atlas_id": "bone.sacrum.M",
+      "name_pt": "Sacro",
+      "name_en": "Sacrum",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.04,
+        34.12,
+        -38.47
+      ],
+      "size_mm": [
+        122.93,
+        91.41,
+        115.09
+      ],
+      "clinical_notes": "Fusão de 5 vértebras sacrais. Fraturas sacrais (Denis zonas I, II e III): zona III (central) cursa com alto risco de lesão neurológica / síndrome da cauda equina. Base para fixação S1/S2AI."
+    },
+    {
+      "atlas_id": "bone.vertebra_c3.M",
+      "name_pt": "Vértebra C3",
+      "name_en": "Vertebra C3",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        11.7,
+        544.62
+      ],
+      "size_mm": [
+        56.52,
+        54.18,
+        26.65
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_c4.M",
+      "name_pt": "Vértebra C4",
+      "name_en": "Vertebra C4",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.08,
+        11.28,
+        531.32
+      ],
+      "size_mm": [
+        57.96,
+        52.35,
+        25.04
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_c5.M",
+      "name_pt": "Vértebra C5",
+      "name_en": "Vertebra C5",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        14.59,
+        518.39
+      ],
+      "size_mm": [
+        61.44,
+        56.44,
+        22.49
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_c6.M",
+      "name_pt": "Vértebra C6",
+      "name_en": "Vertebra C6",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        19.77,
+        504.27
+      ],
+      "size_mm": [
+        61.26,
+        63.62,
+        24.6
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_c7.M",
+      "name_pt": "Vértebra C7 (Proeminente)",
+      "name_en": "Vertebra C7",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        26.89,
+        490.26
+      ],
+      "size_mm": [
+        71.22,
+        70.31,
+        27.01
+      ],
+      "clinical_notes": "Transição cervicotorácica com processo espinhoso longo e não bífido. Seu forame transversário geralmente NÃO contém a artéria vertebral (ela entra em C6 em ~90%)."
+    },
+    {
+      "atlas_id": "bone.vertebra_l1.M",
+      "name_pt": "Vértebra L1",
+      "name_en": "Vertebra L1",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        14.05,
+        142.16
+      ],
+      "size_mm": [
+        74.42,
+        83.08,
+        59.27
+      ],
+      "clinical_notes": "Nível habitual de término do cone medular no adulto (entre T12 e L2). Fraturas explosão (A3/A4) exigem avaliação de retropulsão no canal e integridade do complexo ligamentar posterior (PLC)."
+    },
+    {
+      "atlas_id": "bone.vertebra_l2.M",
+      "name_pt": "Vértebra L2",
+      "name_en": "Vertebra L2",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        8.92,
+        113.16
+      ],
+      "size_mm": [
+        83.82,
+        83.1,
+        49.72
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_l3.M",
+      "name_pt": "Vértebra L3",
+      "name_en": "Vertebra L3",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.01,
+        7.98,
+        81.61
+      ],
+      "size_mm": [
+        83.46,
+        84.95,
+        44.71
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_l4.M",
+      "name_pt": "Vértebra L4",
+      "name_en": "Vertebra L4",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        8.87,
+        53.29
+      ],
+      "size_mm": [
+        88.74,
+        84.33,
+        42.88
+      ],
+      "clinical_notes": "Linha bicristal (Tuffier) projeta-se aproximadamente no nível L4–L5. Ponto clássico de punção, laminotomia e artrodese intersomática."
+    },
+    {
+      "atlas_id": "bone.vertebra_l5.M",
+      "name_pt": "Vértebra L5",
+      "name_en": "Vertebra L5",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        13.94,
+        21.05
+      ],
+      "size_mm": [
+        105.84,
+        82.72,
+        50.42
+      ],
+      "clinical_notes": "Maior corpo vertebral com forma em cunha anterior (contribui para a lordose lombossacral). Sítio clássico de espondilólise/espondilolistese ístmica (Meyerding I–V)."
+    },
+    {
+      "atlas_id": "bone.vertebra_t1.M",
+      "name_pt": "Vértebra T1",
+      "name_en": "Vertebra T1",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        32.17,
+        476.23
+      ],
+      "size_mm": [
+        77.68,
+        72.18,
+        30.77
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t10.M",
+      "name_pt": "Vértebra T10",
+      "name_en": "Vertebra T10",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.06,
+        37.99,
+        235.75
+      ],
+      "size_mm": [
+        75.22,
+        77.71,
+        59.32
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t11.M",
+      "name_pt": "Vértebra T11",
+      "name_en": "Vertebra T11",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        29.89,
+        207.56
+      ],
+      "size_mm": [
+        58.06,
+        78.64,
+        55.0
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t12.M",
+      "name_pt": "Vértebra T12",
+      "name_en": "Vertebra T12",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        21.55,
+        177.32
+      ],
+      "size_mm": [
+        46.68,
+        80.71,
+        54.05
+      ],
+      "clinical_notes": "Fulcro da transição toracolombar (T10–L2) — segmento mais fraturado da coluna (AO Spine A/B/C; TLICS). Passagem de cifose torácica rígida para lordose lombar móvel."
+    },
+    {
+      "atlas_id": "bone.vertebra_t2.M",
+      "name_pt": "Vértebra T2",
+      "name_en": "Vertebra T2",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        37.58,
+        458.3
+      ],
+      "size_mm": [
+        75.1,
+        72.96,
+        35.02
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t3.M",
+      "name_pt": "Vértebra T3",
+      "name_en": "Vertebra T3",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        46.29,
+        437.04
+      ],
+      "size_mm": [
+        68.86,
+        77.85,
+        41.27
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t4.M",
+      "name_pt": "Vértebra T4",
+      "name_en": "Vertebra T4",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        50.07,
+        413.46
+      ],
+      "size_mm": [
+        70.88,
+        71.33,
+        43.07
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t5.M",
+      "name_pt": "Vértebra T5",
+      "name_en": "Vertebra T5",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        50.88,
+        385.49
+      ],
+      "size_mm": [
+        75.42,
+        66.55,
+        53.35
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t6.M",
+      "name_pt": "Vértebra T6",
+      "name_en": "Vertebra T6",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        51.57,
+        352.48
+      ],
+      "size_mm": [
+        75.94,
+        66.76,
+        62.08
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t7.M",
+      "name_pt": "Vértebra T7",
+      "name_en": "Vertebra T7",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        49.76,
+        324.28
+      ],
+      "size_mm": [
+        76.6,
+        66.61,
+        61.82
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t8.M",
+      "name_pt": "Vértebra T8",
+      "name_en": "Vertebra T8",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        48.23,
+        294.07
+      ],
+      "size_mm": [
+        70.2,
+        73.7,
+        60.24
+      ]
+    },
+    {
+      "atlas_id": "bone.vertebra_t9.M",
+      "name_pt": "Vértebra T9",
+      "name_en": "Vertebra T9",
+      "name_la": "",
+      "layer": "L1",
+      "group": "axial_bone",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        43.41,
+        266.72
+      ],
+      "size_mm": [
+        72.28,
+        75.68,
+        56.64
+      ]
+    },
+    {
+      "atlas_id": "bone.first_rib_context.L",
+      "name_pt": "Primeira Costela (Contexto) (E)",
+      "name_en": "First rib.l",
+      "name_la": "",
+      "layer": "L1_contexto",
+      "group": "context_bone",
+      "side": "L",
+      "center_mm": [
+        43.72,
+        -16.98,
+        455.08
+      ],
+      "size_mm": [
+        54.91,
+        70.67,
+        59.4
+      ]
+    },
+    {
+      "atlas_id": "bone.first_rib_context.R",
+      "name_pt": "Primeira Costela (Contexto) (D)",
+      "name_en": "First rib.r",
+      "name_la": "",
+      "layer": "L1_contexto",
+      "group": "context_bone",
+      "side": "R",
+      "center_mm": [
+        -43.72,
+        -16.98,
+        455.08
+      ],
+      "size_mm": [
+        54.91,
+        70.67,
+        59.4
+      ]
+    },
+    {
+      "atlas_id": "bone.hip_bone_context.L",
+      "name_pt": "Osso do Quadril (Contexto) (E)",
+      "name_en": "Hip bone.l",
+      "name_la": "",
+      "layer": "L1_contexto",
+      "group": "context_bone",
+      "side": "L",
+      "center_mm": [
+        68.92,
+        0.17,
+        -57.12
+      ],
+      "size_mm": [
+        131.95,
+        142.85,
+        214.6
+      ]
+    },
+    {
+      "atlas_id": "bone.hip_bone_context.R",
+      "name_pt": "Osso do Quadril (Contexto) (D)",
+      "name_en": "Hip bone.r",
+      "name_la": "",
+      "layer": "L1_contexto",
+      "group": "context_bone",
+      "side": "R",
+      "center_mm": [
+        -68.92,
+        0.17,
+        -57.12
+      ],
+      "size_mm": [
+        131.95,
+        142.85,
+        214.6
+      ]
+    },
+    {
+      "atlas_id": "bone.twelfth_rib_context.L",
+      "name_pt": "Décima Segunda Costela (Contexto) (E)",
+      "name_en": "Twelfth rib.l",
+      "name_la": "",
+      "layer": "L1_contexto",
+      "group": "context_bone",
+      "side": "L",
+      "center_mm": [
+        52.43,
+        30.73,
+        143.63
+      ],
+      "size_mm": [
+        66.01,
+        44.39,
+        97.88
+      ]
+    },
+    {
+      "atlas_id": "bone.twelfth_rib_context.R",
+      "name_pt": "Décima Segunda Costela (Contexto) (D)",
+      "name_en": "Twelfth rib.r",
+      "name_la": "",
+      "layer": "L1_contexto",
+      "group": "context_bone",
+      "side": "R",
+      "center_mm": [
+        -52.43,
+        30.73,
+        143.63
+      ],
+      "size_mm": [
+        66.01,
+        44.39,
+        97.88
+      ]
+    },
+    {
+      "atlas_id": "cartilage.sacrococcygeal_symphysis.M",
+      "name_pt": "Sacrococcygeal symphysis",
+      "name_en": "Sacrococcygeal symphysis",
+      "name_la": "",
+      "layer": "L2",
+      "group": "symphysis",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        64.86,
+        -98.15
+      ],
+      "size_mm": [
+        21.46,
+        10.67,
+        5.36
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_c2_c3.M",
+      "name_pt": "Disco Intervertebral C2-C3",
+      "name_en": "Intervertebral disc C2-C3",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -6.41,
+        556.5
+      ],
+      "size_mm": [
+        23.92,
+        17.62,
+        8.1
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_c3_c4.M",
+      "name_pt": "Disco Intervertebral C3-C4",
+      "name_en": "Intervertebral disc C3-C4",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -7.2,
+        541.16
+      ],
+      "size_mm": [
+        24.24,
+        15.86,
+        8.64
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_c4_c5.M",
+      "name_pt": "Disco Intervertebral C4-C5",
+      "name_en": "Intervertebral disc C4-C5",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -6.67,
+        524.42
+      ],
+      "size_mm": [
+        27.34,
+        14.95,
+        11.64
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_c5_c6.M",
+      "name_pt": "Disco Intervertebral C5-C6",
+      "name_en": "Intervertebral disc C5-C6",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -4.75,
+        508.6
+      ],
+      "size_mm": [
+        31.3,
+        14.9,
+        11.83
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_c6_c7.M",
+      "name_pt": "Disco Intervertebral C6-C7",
+      "name_en": "Intervertebral disc C6-C7",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -0.83,
+        494.02
+      ],
+      "size_mm": [
+        30.46,
+        16.55,
+        11.3
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_c7_t1.M",
+      "name_pt": "Disco Intervertebral C7-T1",
+      "name_en": "Intervertebral disc C7-T1",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        4.23,
+        480.42
+      ],
+      "size_mm": [
+        33.96,
+        17.66,
+        12.25
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_l1_l2.M",
+      "name_pt": "Disco Intervertebral L1-L2",
+      "name_en": "Intervertebral disc L1-L2",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -10.4,
+        138.71
+      ],
+      "size_mm": [
+        43.16,
+        38.15,
+        15.28
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_l2_l3.M",
+      "name_pt": "Disco Intervertebral L2-L3",
+      "name_en": "Intervertebral disc L2-L3",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -14.59,
+        104.63
+      ],
+      "size_mm": [
+        45.94,
+        38.25,
+        10.25
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_l3_l4.M",
+      "name_pt": "Disco Intervertebral L3-L4",
+      "name_en": "Intervertebral disc L3-L4",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -14.98,
+        68.25
+      ],
+      "size_mm": [
+        46.14,
+        37.6,
+        12.78
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_l4_l5.M",
+      "name_pt": "Disco Intervertebral L4–L5 (Ânulo Fibroso)",
+      "name_en": "Intervertebral disc L4-L5",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -9.98,
+        34.58
+      ],
+      "size_mm": [
+        50.7,
+        38.75,
+        19.63
+      ],
+      "clinical_notes": "Junto com L5–S1, concentra ~90% das hérnias lombares. Hérnia posterolateral L4–L5 comprime tipicamente a raiz L5 (descendente) — déficit de dorsiflexão do hálux (EHL) e sensibilidade no dorso do pé."
+    },
+    {
+      "atlas_id": "disc.annulus_l5_s1.M",
+      "name_pt": "Disco Intervertebral L5–S1 (Ânulo Fibroso)",
+      "name_en": "Intervertebral disc L5-S1",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size_mm": [
+        50.68,
+        40.5,
+        29.3
+      ],
+      "clinical_notes": "Hérnia posterolateral L5–S1 comprime tipicamente a raiz S1 — hiporreflexia aquileia, fraqueza de flexão plantar (tríceps sural) e parestesia na borda lateral/planta do pé."
+    },
+    {
+      "atlas_id": "disc.annulus_t10_t11.M",
+      "name_pt": "Disco Intervertebral T10-T11",
+      "name_en": "Intervertebral disc T10-T11",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        15.22,
+        234.28
+      ],
+      "size_mm": [
+        40.6,
+        36.72,
+        15.9
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t11_t12.M",
+      "name_pt": "Disco Intervertebral T11-T12",
+      "name_en": "Intervertebral disc T11-T12",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        6.46,
+        203.36
+      ],
+      "size_mm": [
+        42.28,
+        40.34,
+        18.03
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t12_l1.M",
+      "name_pt": "Disco Intervertebral T12-L1",
+      "name_en": "Intervertebral disc T12-L1",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -2.31,
+        170.68
+      ],
+      "size_mm": [
+        44.46,
+        39.68,
+        18.17
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t1_t2.M",
+      "name_pt": "Disco Intervertebral T1-T2",
+      "name_en": "Intervertebral disc T1-T2",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        10.59,
+        463.07
+      ],
+      "size_mm": [
+        33.6,
+        20.11,
+        10.88
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t2_t3.M",
+      "name_pt": "Disco Intervertebral T2-T3",
+      "name_en": "Intervertebral disc T2-T3",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        17.54,
+        443.01
+      ],
+      "size_mm": [
+        34.44,
+        22.58,
+        13.33
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t3_t4.M",
+      "name_pt": "Disco Intervertebral T3-T4",
+      "name_en": "Intervertebral disc T3-T4",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        25.86,
+        422.08
+      ],
+      "size_mm": [
+        33.26,
+        26.12,
+        12.66
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t4_t5.M",
+      "name_pt": "Disco Intervertebral T4-T5",
+      "name_en": "Intervertebral disc T4-T5",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        32.27,
+        399.32
+      ],
+      "size_mm": [
+        32.12,
+        29.75,
+        13.26
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t5_t6.M",
+      "name_pt": "Disco Intervertebral T5-T6",
+      "name_en": "Intervertebral disc T5-T6",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        34.61,
+        373.75
+      ],
+      "size_mm": [
+        32.08,
+        31.51,
+        10.7
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t6_t7.M",
+      "name_pt": "Disco Intervertebral T6-T7",
+      "name_en": "Intervertebral disc T6-T7",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        35.72,
+        346.79
+      ],
+      "size_mm": [
+        33.94,
+        35.14,
+        9.42
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t7_t8.M",
+      "name_pt": "Disco Intervertebral T7-T8",
+      "name_en": "Intervertebral disc T7-T8",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        33.04,
+        318.7
+      ],
+      "size_mm": [
+        35.76,
+        36.69,
+        12.97
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t8_t9.M",
+      "name_pt": "Disco Intervertebral T8-T9",
+      "name_en": "Intervertebral disc T8-T9",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        28.68,
+        291.69
+      ],
+      "size_mm": [
+        38.22,
+        35.43,
+        13.37
+      ]
+    },
+    {
+      "atlas_id": "disc.annulus_t9_t10.M",
+      "name_pt": "Disco Intervertebral T9-T10",
+      "name_en": "Intervertebral disc T9-T10",
+      "name_la": "",
+      "layer": "L2",
+      "group": "annulus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        22.82,
+        262.94
+      ],
+      "size_mm": [
+        37.04,
+        34.64,
+        14.98
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_c2_c3.M",
+      "name_pt": "Núcleo Pulposo C2-C3",
+      "name_en": "Nucleus pulposus C2-C3",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -5.12,
+        556.33
+      ],
+      "size_mm": [
+        4.16,
+        4.15,
+        4.15
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_c3_c4.M",
+      "name_pt": "Núcleo Pulposo C3-C4",
+      "name_en": "Nucleus pulposus C3-C4",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -5.46,
+        539.76
+      ],
+      "size_mm": [
+        2.98,
+        2.99,
+        2.99
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_c4_c5.M",
+      "name_pt": "Núcleo Pulposo C4-C5",
+      "name_en": "Nucleus pulposus C4-C5",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -6.98,
+        523.94
+      ],
+      "size_mm": [
+        3.12,
+        3.12,
+        3.13
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_c5_c6.M",
+      "name_pt": "Núcleo Pulposo C5-C6",
+      "name_en": "Nucleus pulposus C5-C6",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -5.12,
+        508.01
+      ],
+      "size_mm": [
+        4.98,
+        4.97,
+        4.97
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_c6_c7.M",
+      "name_pt": "Núcleo Pulposo C6-C7",
+      "name_en": "Nucleus pulposus C6-C7",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        0.81,
+        493.83
+      ],
+      "size_mm": [
+        3.54,
+        3.54,
+        3.54
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_c7_t1.M",
+      "name_pt": "Núcleo Pulposo C7-T1",
+      "name_en": "Nucleus pulposus C7-T1",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        5.99,
+        479.04
+      ],
+      "size_mm": [
+        2.54,
+        2.55,
+        2.54
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_l1_l2.M",
+      "name_pt": "Núcleo Pulposo L1-L2",
+      "name_en": "Nucleus pulposus L1-L2",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -8.02,
+        137.1
+      ],
+      "size_mm": [
+        7.96,
+        7.96,
+        7.96
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_l2_l3.M",
+      "name_pt": "Núcleo Pulposo L2-L3",
+      "name_en": "Nucleus pulposus L2-L3",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -12.82,
+        104.39
+      ],
+      "size_mm": [
+        9.44,
+        9.44,
+        9.44
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_l3_l4.M",
+      "name_pt": "Núcleo Pulposo L3-L4",
+      "name_en": "Nucleus pulposus L3-L4",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -14.04,
+        69.1
+      ],
+      "size_mm": [
+        6.28,
+        6.28,
+        6.27
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_l4_l5.M",
+      "name_pt": "Núcleo Pulposo L4–L5",
+      "name_en": "Nucleus pulposus L4-L5",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        -10.85,
+        36.33
+      ],
+      "size_mm": [
+        12.44,
+        12.43,
+        12.43
+      ],
+      "clinical_notes": "Centro gelatinoso rico em proteoglicanos e água (colágeno tipo II). Migra posteriormente na flexão lombar, podendo extruir através do ânulo e PLL."
+    },
+    {
+      "atlas_id": "disc.nucleus_l5_s1.M",
+      "name_pt": "Núcleo Pulposo L5–S1",
+      "name_en": "Nucleus pulposus L5-S1",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        2.61,
+        1.41
+      ],
+      "size_mm": [
+        14.02,
+        14.02,
+        14.02
+      ],
+      "clinical_notes": "Principal nível de extrusão discal lombar central/posterolateral; hérnia central volumosa pode desencadear síndrome da cauda equina (urgência cirúrgica!).",
+      "danger_alert": "Urgência TEOT: retenção urinária, anestesia em sela e perda do tônus esfincteriano = descompressão imediata (< 24–48 h)."
+    },
+    {
+      "atlas_id": "disc.nucleus_t10_t11.M",
+      "name_pt": "Núcleo Pulposo T10-T11",
+      "name_en": "Nucleus pulposus T10-T11",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        17.47,
+        234.09
+      ],
+      "size_mm": [
+        6.82,
+        6.83,
+        6.82
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t11_t12.M",
+      "name_pt": "Núcleo Pulposo T11-T12",
+      "name_en": "Nucleus pulposus T11-T12",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        8.83,
+        203.27
+      ],
+      "size_mm": [
+        7.02,
+        7.02,
+        7.03
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t12_l1.M",
+      "name_pt": "Núcleo Pulposo T12-L1",
+      "name_en": "Nucleus pulposus T12-L1",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        1.09,
+        170.53
+      ],
+      "size_mm": [
+        8.88,
+        8.88,
+        8.88
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t1_t2.M",
+      "name_pt": "Núcleo Pulposo T1-T2",
+      "name_en": "Nucleus pulposus T1-T2",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        12.66,
+        463.65
+      ],
+      "size_mm": [
+        3.78,
+        3.77,
+        3.78
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t2_t3.M",
+      "name_pt": "Núcleo Pulposo T2-T3",
+      "name_en": "Nucleus pulposus T2-T3",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        20.29,
+        444.49
+      ],
+      "size_mm": [
+        6.22,
+        6.22,
+        6.22
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t3_t4.M",
+      "name_pt": "Núcleo Pulposo T3-T4",
+      "name_en": "Nucleus pulposus T3-T4",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        28.62,
+        422.38
+      ],
+      "size_mm": [
+        4.58,
+        4.57,
+        4.57
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t4_t5.M",
+      "name_pt": "Núcleo Pulposo T4-T5",
+      "name_en": "Nucleus pulposus T4-T5",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        35.64,
+        399.71
+      ],
+      "size_mm": [
+        6.42,
+        6.43,
+        6.43
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t5_t6.M",
+      "name_pt": "Núcleo Pulposo T5-T6",
+      "name_en": "Nucleus pulposus T5-T6",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        37.72,
+        373.11
+      ],
+      "size_mm": [
+        5.5,
+        5.5,
+        5.5
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t6_t7.M",
+      "name_pt": "Núcleo Pulposo T6-T7",
+      "name_en": "Nucleus pulposus T6-T7",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        39.32,
+        346.02
+      ],
+      "size_mm": [
+        6.22,
+        6.22,
+        6.23
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t7_t8.M",
+      "name_pt": "Núcleo Pulposo T7-T8",
+      "name_en": "Nucleus pulposus T7-T8",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        34.92,
+        319.02
+      ],
+      "size_mm": [
+        7.56,
+        7.57,
+        7.56
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t8_t9.M",
+      "name_pt": "Núcleo Pulposo T8-T9",
+      "name_en": "Nucleus pulposus T8-T9",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        30.78,
+        291.02
+      ],
+      "size_mm": [
+        7.2,
+        7.2,
+        7.2
+      ]
+    },
+    {
+      "atlas_id": "disc.nucleus_t9_t10.M",
+      "name_pt": "Núcleo Pulposo T9-T10",
+      "name_en": "Nucleus pulposus T9-T10",
+      "name_la": "",
+      "layer": "L2",
+      "group": "nucleus",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        24.35,
+        262.45
+      ],
+      "size_mm": [
+        6.46,
+        6.46,
+        6.46
+      ]
+    },
+    {
+      "atlas_id": "ligament.anterior_longitudinal_ligament.M",
+      "name_pt": "Ligamento Longitudinal Anterior (LLA)",
+      "name_en": "Anterior longitudinal ligament",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        -2.68,
+        273.1
+      ],
+      "size_mm": [
+        39.08,
+        65.18,
+        611.48
+      ],
+      "clinical_notes": "Faixa larga e resistente na face anterior dos corpos e discos. Principal estabilizador contra hiperextensão; lesão em hiperextensão caracteriza padrão AO Spine B3."
+    },
+    {
+      "atlas_id": "ligament.anterior_sacro_iliac_ligament.L",
+      "name_pt": "Anterior sacro-iliac ligament (E)",
+      "name_en": "Anterior sacro-iliac ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        55.04,
+        7.34,
+        -17.11
+      ],
+      "size_mm": [
+        40.2,
+        31.46,
+        63.34
+      ]
+    },
+    {
+      "atlas_id": "ligament.anterior_sacro_iliac_ligament.R",
+      "name_pt": "Anterior sacro-iliac ligament (D)",
+      "name_en": "Anterior sacro-iliac ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -55.04,
+        7.34,
+        -17.11
+      ],
+      "size_mm": [
+        40.2,
+        31.46,
+        63.34
+      ]
+    },
+    {
+      "atlas_id": "ligament.costotransverse_ligament.L",
+      "name_pt": "Costotransverse ligament (E)",
+      "name_en": "Costotransverse ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        23.51,
+        38.15,
+        349.45
+      ],
+      "size_mm": [
+        20.11,
+        53.19,
+        267.14
+      ]
+    },
+    {
+      "atlas_id": "ligament.costotransverse_ligament.R",
+      "name_pt": "Costotransverse ligament (D)",
+      "name_en": "Costotransverse ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -23.51,
+        38.15,
+        349.45
+      ],
+      "size_mm": [
+        20.11,
+        53.19,
+        267.14
+      ]
+    },
+    {
+      "atlas_id": "ligament.iliolumbar_ligament.L",
+      "name_pt": "Ligamento Iliolombar (E)",
+      "name_en": "Iliolumbar ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        61.2,
+        21.89,
+        45.93
+      ],
+      "size_mm": [
+        47.67,
+        21.55,
+        28.63
+      ]
+    },
+    {
+      "atlas_id": "ligament.iliolumbar_ligament.R",
+      "name_pt": "Ligamento Iliolombar (D)",
+      "name_en": "Iliolumbar ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -61.2,
+        21.89,
+        45.93
+      ],
+      "size_mm": [
+        47.67,
+        21.55,
+        28.63
+      ]
+    },
+    {
+      "atlas_id": "ligament.intercornual_ligament.L",
+      "name_pt": "Intercornual ligament (E)",
+      "name_en": "Intercornual ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        11.31,
+        71.4,
+        -96.47
+      ],
+      "size_mm": [
+        4.13,
+        6.98,
+        21.23
+      ]
+    },
+    {
+      "atlas_id": "ligament.intercornual_ligament.R",
+      "name_pt": "Intercornual ligament (D)",
+      "name_en": "Intercornual ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -11.31,
+        71.4,
+        -96.47
+      ],
+      "size_mm": [
+        4.13,
+        6.98,
+        21.23
+      ]
+    },
+    {
+      "atlas_id": "ligament.interosseous_sacro_iliac_ligament.L",
+      "name_pt": "Interosseous sacro-iliac ligament (E)",
+      "name_en": "Interosseous sacro-iliac ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        43.55,
+        46.65,
+        -19.96
+      ],
+      "size_mm": [
+        15.73,
+        23.71,
+        54.11
+      ]
+    },
+    {
+      "atlas_id": "ligament.interosseous_sacro_iliac_ligament.R",
+      "name_pt": "Interosseous sacro-iliac ligament (D)",
+      "name_en": "Interosseous sacro-iliac ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -43.55,
+        46.65,
+        -19.96
+      ],
+      "size_mm": [
+        15.73,
+        23.71,
+        54.11
+      ]
+    },
+    {
+      "atlas_id": "ligament.interspinous_ligaments.M",
+      "name_pt": "Ligamentos Interespinhosos",
+      "name_en": "Interspinous ligaments",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        51.55,
+        286.0
+      ],
+      "size_mm": [
+        0.5,
+        68.52,
+        581.19
+      ]
+    },
+    {
+      "atlas_id": "ligament.intertransverse_ligaments.L",
+      "name_pt": "Ligamentos Intertransversários (E)",
+      "name_en": "Intertransverse ligaments.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        34.55,
+        33.37,
+        294.75
+      ],
+      "size_mm": [
+        34.33,
+        76.99,
+        564.98
+      ]
+    },
+    {
+      "atlas_id": "ligament.intertransverse_ligaments.R",
+      "name_pt": "Ligamentos Intertransversários (D)",
+      "name_en": "Intertransverse ligaments.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -34.55,
+        33.37,
+        294.75
+      ],
+      "size_mm": [
+        34.33,
+        76.99,
+        564.98
+      ]
+    },
+    {
+      "atlas_id": "ligament.ligamenta_flava.M",
+      "name_pt": "Ligamento Amarelo (Ligamenta Flava)",
+      "name_en": "Ligamenta flava",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "M",
+      "center_mm": [
+        -0.24,
+        37.93,
+        297.03
+      ],
+      "size_mm": [
+        26.14,
+        57.96,
+        557.78
+      ],
+      "clinical_notes": "Rico em elastina (80%), une lâminas adjacentes. Sua hipertrofia é causa clássica de estenose de canal lombar (claudicação neurogênica). Na laminotomia, é aberto com cuidado para proteger o saco dural."
+    },
+    {
+      "atlas_id": "ligament.nuchal_ligament.M",
+      "name_pt": "Ligamento Nucal",
+      "name_en": "Nuchal ligament",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        55.24,
+        556.27
+      ],
+      "size_mm": [
+        0.5,
+        50.81,
+        138.52
+      ]
+    },
+    {
+      "atlas_id": "ligament.posterior_longitudinal_ligament.M",
+      "name_pt": "Ligamento Longitudinal Posterior (LLP)",
+      "name_en": "Posterior longitudinal ligament",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        26.5,
+        281.42
+      ],
+      "size_mm": [
+        27.6,
+        54.04,
+        569.76
+      ],
+      "clinical_notes": "Mais estreito lateralmente na coluna lombar (por isso hérnias discais ocorrem preferencialmente na região posterolateral/paracentral). Restringe flexão e compõe a coluna média de Denis."
+    },
+    {
+      "atlas_id": "ligament.posterior_sacro_iliac_ligament.L",
+      "name_pt": "Posterior sacro-iliac ligament (E)",
+      "name_en": "Posterior sacro-iliac ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        35.84,
+        55.21,
+        -35.13
+      ],
+      "size_mm": [
+        51.05,
+        43.44,
+        95.12
+      ]
+    },
+    {
+      "atlas_id": "ligament.posterior_sacro_iliac_ligament.R",
+      "name_pt": "Posterior sacro-iliac ligament (D)",
+      "name_en": "Posterior sacro-iliac ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -35.84,
+        55.21,
+        -35.13
+      ],
+      "size_mm": [
+        51.05,
+        43.44,
+        95.12
+      ]
+    },
+    {
+      "atlas_id": "ligament.radiate_ligament_of_head_of_rib.L",
+      "name_pt": "Radiate ligament of head of rib (E)",
+      "name_en": "Radiate ligament of head of rib.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        18.72,
+        24.42,
+        328.87
+      ],
+      "size_mm": [
+        12.63,
+        48.55,
+        304.88
+      ]
+    },
+    {
+      "atlas_id": "ligament.radiate_ligament_of_head_of_rib.R",
+      "name_pt": "Radiate ligament of head of rib (D)",
+      "name_en": "Radiate ligament of head of rib.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -18.72,
+        24.42,
+        328.87
+      ],
+      "size_mm": [
+        12.63,
+        48.55,
+        304.88
+      ]
+    },
+    {
+      "atlas_id": "ligament.sacrospinous_ligament.L",
+      "name_pt": "Ligamento Sacroespinhal (E)",
+      "name_en": "Sacrospinous ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        26.06,
+        47.31,
+        -73.86
+      ],
+      "size_mm": [
+        34.05,
+        26.93,
+        44.29
+      ]
+    },
+    {
+      "atlas_id": "ligament.sacrospinous_ligament.R",
+      "name_pt": "Ligamento Sacroespinhal (D)",
+      "name_en": "Sacrospinous ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -26.89,
+        45.88,
+        -73.48
+      ],
+      "size_mm": [
+        37.92,
+        20.46,
+        43.96
+      ]
+    },
+    {
+      "atlas_id": "ligament.sacrotuberous_ligament.L",
+      "name_pt": "Ligamento Sacrotuberal (E)",
+      "name_en": "Sacrotuberous ligament.l",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "L",
+      "center_mm": [
+        34.51,
+        48.97,
+        -106.88
+      ],
+      "size_mm": [
+        46.44,
+        24.55,
+        89.42
+      ]
+    },
+    {
+      "atlas_id": "ligament.sacrotuberous_ligament.R",
+      "name_pt": "Ligamento Sacrotuberal (D)",
+      "name_en": "Sacrotuberous ligament.r",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "R",
+      "center_mm": [
+        -34.34,
+        46.75,
+        -106.7
+      ],
+      "size_mm": [
+        51.15,
+        21.17,
+        88.15
+      ]
+    },
+    {
+      "atlas_id": "ligament.supraspinous_ligament.M",
+      "name_pt": "Ligamento Supraespinhoso",
+      "name_en": "Supraspinous ligament",
+      "name_la": "",
+      "layer": "L3",
+      "group": "ligament",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        68.52,
+        266.01
+      ],
+      "size_mm": [
+        7.72,
+        36.67,
+        445.64
+      ]
+    },
+    {
+      "atlas_id": "muscle.ascending_part_of_trapezius.L",
+      "name_pt": "Ascending part of trapezius Músculo (E)",
+      "name_en": "Ascending part of trapezius muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        63.58,
+        30.48,
+        533.36
+      ],
+      "size_mm": [
+        135.1,
+        92.09,
+        159.25
+      ]
+    },
+    {
+      "atlas_id": "muscle.ascending_part_of_trapezius.R",
+      "name_pt": "Ascending part of trapezius Músculo (D)",
+      "name_en": "Ascending part of trapezius muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -63.58,
+        30.48,
+        533.36
+      ],
+      "size_mm": [
+        135.1,
+        92.09,
+        159.25
+      ]
+    },
+    {
+      "atlas_id": "muscle.descending_part_of_trapezius.L",
+      "name_pt": "Descending part of trapezius Músculo (E)",
+      "name_en": "Descending part of trapezius muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        67.9,
+        84.43,
+        305.43
+      ],
+      "size_mm": [
+        138.77,
+        61.03,
+        294.23
+      ]
+    },
+    {
+      "atlas_id": "muscle.descending_part_of_trapezius.R",
+      "name_pt": "Descending part of trapezius Músculo (D)",
+      "name_en": "Descending part of trapezius muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -67.9,
+        84.43,
+        305.43
+      ],
+      "size_mm": [
+        138.77,
+        61.03,
+        294.23
+      ]
+    },
+    {
+      "atlas_id": "muscle.latissimus_dorsi.L",
+      "name_pt": "Latissimus dorsi Músculo (E)",
+      "name_en": "Latissimus dorsi muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        91.2,
+        53.93,
+        174.96
+      ],
+      "size_mm": [
+        186.87,
+        101.7,
+        410.42
+      ]
+    },
+    {
+      "atlas_id": "muscle.latissimus_dorsi.R",
+      "name_pt": "Latissimus dorsi Músculo (D)",
+      "name_en": "Latissimus dorsi muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -91.2,
+        53.93,
+        174.96
+      ],
+      "size_mm": [
+        186.87,
+        101.7,
+        410.42
+      ]
+    },
+    {
+      "atlas_id": "muscle.levator_scapulae.L",
+      "name_pt": "Levator scapulae (E)",
+      "name_en": "Levator scapulae.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        55.96,
+        37.2,
+        501.23
+      ],
+      "size_mm": [
+        61.45,
+        85.87,
+        152.87
+      ]
+    },
+    {
+      "atlas_id": "muscle.levator_scapulae.R",
+      "name_pt": "Levator scapulae (D)",
+      "name_en": "Levator scapulae.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -55.96,
+        37.2,
+        501.23
+      ],
+      "size_mm": [
+        61.45,
+        85.87,
+        152.87
+      ]
+    },
+    {
+      "atlas_id": "muscle.rhomboid_major.L",
+      "name_pt": "Rhomboid major Músculo (E)",
+      "name_en": "Rhomboid major muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        43.25,
+        82.7,
+        387.51
+      ],
+      "size_mm": [
+        88.53,
+        30.93,
+        180.07
+      ]
+    },
+    {
+      "atlas_id": "muscle.rhomboid_major.R",
+      "name_pt": "Rhomboid major Músculo (D)",
+      "name_en": "Rhomboid major muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -43.25,
+        82.7,
+        387.51
+      ],
+      "size_mm": [
+        88.53,
+        30.93,
+        180.07
+      ]
+    },
+    {
+      "atlas_id": "muscle.rhomboid_minor.L",
+      "name_pt": "Rhomboid minor Músculo (E)",
+      "name_en": "Rhomboid minor muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        31.57,
+        69.9,
+        448.43
+      ],
+      "size_mm": [
+        65.37,
+        34.65,
+        101.07
+      ]
+    },
+    {
+      "atlas_id": "muscle.rhomboid_minor.R",
+      "name_pt": "Rhomboid minor Músculo (D)",
+      "name_en": "Rhomboid minor muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -31.57,
+        69.9,
+        448.43
+      ],
+      "size_mm": [
+        65.37,
+        34.65,
+        101.07
+      ]
+    },
+    {
+      "atlas_id": "muscle.serratus_posterior_inferior.L",
+      "name_pt": "Serratus posterior inferior Músculo (E)",
+      "name_en": "Serratus posterior inferior muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        54.25,
+        61.05,
+        149.16
+      ],
+      "size_mm": [
+        113.69,
+        37.12,
+        178.6
+      ]
+    },
+    {
+      "atlas_id": "muscle.serratus_posterior_inferior.R",
+      "name_pt": "Serratus posterior inferior Músculo (D)",
+      "name_en": "Serratus posterior inferior muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -54.25,
+        61.05,
+        149.16
+      ],
+      "size_mm": [
+        113.69,
+        37.12,
+        178.6
+      ]
+    },
+    {
+      "atlas_id": "muscle.serratus_posterior_superior.L",
+      "name_pt": "Serratus posterior superior Músculo (E)",
+      "name_en": "Serratus posterior superior muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        51.23,
+        45.37,
+        439.27
+      ],
+      "size_mm": [
+        105.46,
+        66.39,
+        125.74
+      ]
+    },
+    {
+      "atlas_id": "muscle.serratus_posterior_superior.R",
+      "name_pt": "Serratus posterior superior Músculo (D)",
+      "name_en": "Serratus posterior superior muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -51.23,
+        45.37,
+        439.27
+      ],
+      "size_mm": [
+        105.46,
+        66.39,
+        125.74
+      ]
+    },
+    {
+      "atlas_id": "muscle.splenius_capitis.L",
+      "name_pt": "Splenius capitis Músculo (E)",
+      "name_en": "Splenius capitis muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        29.95,
+        45.92,
+        503.85
+      ],
+      "size_mm": [
+        61.34,
+        84.31,
+        215.64
+      ]
+    },
+    {
+      "atlas_id": "muscle.splenius_capitis.R",
+      "name_pt": "Splenius capitis Músculo (D)",
+      "name_en": "Splenius capitis muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -29.95,
+        45.92,
+        503.85
+      ],
+      "size_mm": [
+        61.34,
+        84.31,
+        215.64
+      ]
+    },
+    {
+      "atlas_id": "muscle.splenius_colli.L",
+      "name_pt": "Splenius colli Músculo (E)",
+      "name_en": "Splenius colli muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        20.77,
+        43.08,
+        452.41
+      ],
+      "size_mm": [
+        43.71,
+        92.25,
+        257.58
+      ]
+    },
+    {
+      "atlas_id": "muscle.splenius_colli.R",
+      "name_pt": "Splenius colli Músculo (D)",
+      "name_en": "Splenius colli muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -20.77,
+        43.08,
+        452.41
+      ],
+      "size_mm": [
+        43.71,
+        92.25,
+        257.58
+      ]
+    },
+    {
+      "atlas_id": "muscle.sternocleidomastoid.L",
+      "name_pt": "Sternocleidomastoid Músculo (E)",
+      "name_en": "Sternocleidomastoid muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        32.56,
+        -22.73,
+        516.82
+      ],
+      "size_mm": [
+        57.75,
+        113.67,
+        193.72
+      ]
+    },
+    {
+      "atlas_id": "muscle.sternocleidomastoid.R",
+      "name_pt": "Sternocleidomastoid Músculo (D)",
+      "name_en": "Sternocleidomastoid muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -32.56,
+        -22.73,
+        516.82
+      ],
+      "size_mm": [
+        57.75,
+        113.67,
+        193.72
+      ]
+    },
+    {
+      "atlas_id": "muscle.transverse_part_of_trapezius.L",
+      "name_pt": "Transverse part of trapezius Músculo (E)",
+      "name_en": "Transverse part of trapezius muscle.l",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "L",
+      "center_mm": [
+        81.41,
+        57.0,
+        448.48
+      ],
+      "size_mm": [
+        172.28,
+        80.11,
+        81.18
+      ]
+    },
+    {
+      "atlas_id": "muscle.transverse_part_of_trapezius.R",
+      "name_pt": "Transverse part of trapezius Músculo (D)",
+      "name_en": "Transverse part of trapezius muscle.r",
+      "name_la": "",
+      "layer": "L4a",
+      "group": "muscle_superficial",
+      "side": "R",
+      "center_mm": [
+        -81.41,
+        57.0,
+        448.48
+      ],
+      "size_mm": [
+        172.28,
+        80.11,
+        81.18
+      ]
+    },
+    {
+      "atlas_id": "muscle.dorsal_parts_of_lateral_intertransversarii_lumborum.L",
+      "name_pt": "Dorsal parts of lateral intertransversarii lumborum Músculos (E)",
+      "name_en": "Dorsal parts of lateral intertransversarii lumborum muscles.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        34.36,
+        25.48,
+        109.77
+      ],
+      "size_mm": [
+        28.55,
+        31.92,
+        150.21
+      ]
+    },
+    {
+      "atlas_id": "muscle.dorsal_parts_of_lateral_intertransversarii_lumborum.R",
+      "name_pt": "Dorsal parts of lateral intertransversarii lumborum Músculos (D)",
+      "name_en": "Dorsal parts of lateral intertransversarii lumborum muscles.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -34.36,
+        25.48,
+        109.77
+      ],
+      "size_mm": [
+        28.55,
+        31.92,
+        150.21
+      ]
+    },
+    {
+      "atlas_id": "muscle.iliocostalis_colli.L",
+      "name_pt": "Iliocostalis colli Músculo",
+      "name_en": "Iliocostalis colli muscle",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        49.72,
+        38.29,
+        441.98
+      ],
+      "size_mm": [
+        50.44,
+        86.95,
+        176.4
+      ]
+    },
+    {
+      "atlas_id": "muscle.iliocostalis_colli.R",
+      "name_pt": "Iliocostalis colli Músculo (D)",
+      "name_en": "Iliocostalis colli muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -49.72,
+        38.29,
+        441.98
+      ],
+      "size_mm": [
+        50.44,
+        86.95,
+        176.4
+      ]
+    },
+    {
+      "atlas_id": "muscle.iliocostalis_lumborum.L",
+      "name_pt": "Iliocostalis lumborum Músculo (E)",
+      "name_en": "Iliocostalis lumborum muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        57.35,
+        56.04,
+        117.03
+      ],
+      "size_mm": [
+        94.56,
+        47.51,
+        390.29
+      ]
+    },
+    {
+      "atlas_id": "muscle.iliocostalis_lumborum.R",
+      "name_pt": "Iliocostalis lumborum Músculo (D)",
+      "name_en": "Iliocostalis lumborum muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -57.35,
+        56.04,
+        117.03
+      ],
+      "size_mm": [
+        94.56,
+        47.51,
+        390.29
+      ]
+    },
+    {
+      "atlas_id": "muscle.iliocostalis_thoracis.L",
+      "name_pt": "Iliocostalis thoracis Músculo (E)",
+      "name_en": "Iliocostalis thoracis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        66.12,
+        47.85,
+        319.95
+      ],
+      "size_mm": [
+        54.67,
+        79.55,
+        316.46
+      ]
+    },
+    {
+      "atlas_id": "muscle.iliocostalis_thoracis.R",
+      "name_pt": "Iliocostalis thoracis Músculo (D)",
+      "name_en": "Iliocostalis thoracis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -66.12,
+        47.85,
+        319.95
+      ],
+      "size_mm": [
+        54.67,
+        79.55,
+        316.46
+      ]
+    },
+    {
+      "atlas_id": "muscle.interspinales_colli.L",
+      "name_pt": "Interspinales colli Músculos (E)",
+      "name_en": "Interspinales colli muscles.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        3.92,
+        41.38,
+        531.73
+      ],
+      "size_mm": [
+        6.81,
+        27.52,
+        90.33
+      ]
+    },
+    {
+      "atlas_id": "muscle.interspinales_colli.R",
+      "name_pt": "Interspinales colli Músculos (D)",
+      "name_en": "Interspinales colli muscles.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -3.92,
+        41.38,
+        531.73
+      ],
+      "size_mm": [
+        6.81,
+        27.52,
+        90.33
+      ]
+    },
+    {
+      "atlas_id": "muscle.interspinales_lumborum.L",
+      "name_pt": "Interspinales lumborum Músculos (E)",
+      "name_en": "Interspinales lumborum muscles.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        3.18,
+        54.18,
+        105.65
+      ],
+      "size_mm": [
+        8.74,
+        24.72,
+        160.3
+      ]
+    },
+    {
+      "atlas_id": "muscle.interspinales_lumborum.R",
+      "name_pt": "Interspinales lumborum Músculos (D)",
+      "name_en": "Interspinales lumborum muscles.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -3.18,
+        54.18,
+        105.65
+      ],
+      "size_mm": [
+        8.74,
+        24.72,
+        160.3
+      ]
+    },
+    {
+      "atlas_id": "muscle.interspinales_thoracis.L",
+      "name_pt": "Interspinales thoracis Músculos (E)",
+      "name_en": "Interspinales thoracis muscles.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        3.65,
+        74.46,
+        442.36
+      ],
+      "size_mm": [
+        7.03,
+        18.04,
+        44.85
+      ]
+    },
+    {
+      "atlas_id": "muscle.interspinales_thoracis.R",
+      "name_pt": "Interspinales thoracis Músculos (D)",
+      "name_en": "Interspinales thoracis muscles.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -3.65,
+        74.46,
+        442.36
+      ],
+      "size_mm": [
+        7.03,
+        18.04,
+        44.85
+      ]
+    },
+    {
+      "atlas_id": "muscle.longissimus_capitis.L",
+      "name_pt": "Longissimus capitis Músculo (E)",
+      "name_en": "Longissimus capitis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        42.81,
+        26.18,
+        529.69
+      ],
+      "size_mm": [
+        35.26,
+        52.22,
+        157.21
+      ]
+    },
+    {
+      "atlas_id": "muscle.longissimus_capitis.R",
+      "name_pt": "Longissimus capitis Músculo (D)",
+      "name_en": "Longissimus capitis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -42.81,
+        26.18,
+        529.69
+      ],
+      "size_mm": [
+        35.26,
+        52.22,
+        157.21
+      ]
+    },
+    {
+      "atlas_id": "muscle.longissimus_colli.L",
+      "name_pt": "Longissimus colli Músculo (E)",
+      "name_en": "Longissimus colli muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        32.66,
+        36.63,
+        463.11
+      ],
+      "size_mm": [
+        19.13,
+        81.25,
+        189.44
+      ]
+    },
+    {
+      "atlas_id": "muscle.longissimus_colli.R",
+      "name_pt": "Longissimus colli Músculo (D)",
+      "name_en": "Longissimus colli muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -32.66,
+        36.63,
+        463.11
+      ],
+      "size_mm": [
+        19.13,
+        81.25,
+        189.44
+      ]
+    },
+    {
+      "atlas_id": "muscle.longissimus_thoracis.L",
+      "name_pt": "Longissimus thoracis Músculo (E)",
+      "name_en": "Longissimus thoracis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        34.38,
+        49.7,
+        213.18
+      ],
+      "size_mm": [
+        72.08,
+        73.75,
+        548.23
+      ]
+    },
+    {
+      "atlas_id": "muscle.longissimus_thoracis.R",
+      "name_pt": "Longissimus thoracis Músculo (D)",
+      "name_en": "Longissimus thoracis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -34.38,
+        49.7,
+        213.18
+      ],
+      "size_mm": [
+        72.08,
+        73.75,
+        548.23
+      ]
+    },
+    {
+      "atlas_id": "muscle.longus_capitis.L",
+      "name_pt": "Longus capitis Músculo (E)",
+      "name_en": "Longus capitis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        14.43,
+        -13.04,
+        552.28
+      ],
+      "size_mm": [
+        24.32,
+        17.63,
+        110.05
+      ]
+    },
+    {
+      "atlas_id": "muscle.longus_capitis.R",
+      "name_pt": "Longus capitis Músculo (D)",
+      "name_en": "Longus capitis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -14.43,
+        -13.04,
+        552.28
+      ],
+      "size_mm": [
+        24.32,
+        17.63,
+        110.05
+      ]
+    },
+    {
+      "atlas_id": "muscle.longus_colli.L",
+      "name_pt": "Longus colli Músculo (E)",
+      "name_en": "Longus colli muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        13.68,
+        -2.88,
+        504.47
+      ],
+      "size_mm": [
+        24.79,
+        34.12,
+        157.42
+      ]
+    },
+    {
+      "atlas_id": "muscle.longus_colli.R",
+      "name_pt": "Longus colli Músculo (D)",
+      "name_en": "Longus colli muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -13.68,
+        -2.88,
+        504.47
+      ],
+      "size_mm": [
+        24.79,
+        34.12,
+        157.42
+      ]
+    },
+    {
+      "atlas_id": "muscle.multifidus_colli.L",
+      "name_pt": "Multifidus colli Músculo (E)",
+      "name_en": "Multifidus colli muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        14.08,
+        20.13,
+        528.03
+      ],
+      "size_mm": [
+        23.97,
+        22.64,
+        98.08
+      ]
+    },
+    {
+      "atlas_id": "muscle.multifidus_colli.R",
+      "name_pt": "Multifidus colli Músculo (D)",
+      "name_en": "Multifidus colli muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -14.08,
+        20.13,
+        528.03
+      ],
+      "size_mm": [
+        23.97,
+        22.64,
+        98.08
+      ]
+    },
+    {
+      "atlas_id": "muscle.multifidus_lumborum.L",
+      "name_pt": "Multifidus lumborum Músculo (E)",
+      "name_en": "Multifidus lumborum muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        24.77,
+        32.77,
+        112.02
+      ],
+      "size_mm": [
+        42.64,
+        39.56,
+        161.45
+      ]
+    },
+    {
+      "atlas_id": "muscle.multifidus_lumborum.R",
+      "name_pt": "Multifidus lumborum Músculo (D)",
+      "name_en": "Multifidus lumborum muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -24.77,
+        32.77,
+        112.02
+      ],
+      "size_mm": [
+        42.64,
+        39.56,
+        161.45
+      ]
+    },
+    {
+      "atlas_id": "muscle.multifidus_thoracis.L",
+      "name_pt": "Multifidus thoracis Músculo (E)",
+      "name_en": "Multifidus thoracis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        15.2,
+        53.09,
+        336.54
+      ],
+      "size_mm": [
+        26.2,
+        52.39,
+        307.85
+      ]
+    },
+    {
+      "atlas_id": "muscle.multifidus_thoracis.R",
+      "name_pt": "Multifidus thoracis Músculo (D)",
+      "name_en": "Multifidus thoracis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -15.2,
+        53.09,
+        336.54
+      ],
+      "size_mm": [
+        26.2,
+        52.39,
+        307.85
+      ]
+    },
+    {
+      "atlas_id": "muscle.psoas_major.L",
+      "name_pt": "Psoas major (E)",
+      "name_en": "Psoas major.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        58.08,
+        -13.18,
+        3.75
+      ],
+      "size_mm": [
+        99.84,
+        78.08,
+        379.95
+      ]
+    },
+    {
+      "atlas_id": "muscle.psoas_major.R",
+      "name_pt": "Psoas major (D)",
+      "name_en": "Psoas major.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -58.08,
+        -13.18,
+        3.75
+      ],
+      "size_mm": [
+        99.84,
+        78.08,
+        379.95
+      ]
+    },
+    {
+      "atlas_id": "muscle.quadratus_lumborum.L",
+      "name_pt": "Quadratus lumborum Músculo (E)",
+      "name_en": "Quadratus lumborum muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        43.41,
+        36.04,
+        81.85
+      ],
+      "size_mm": [
+        51.43,
+        45.21,
+        206.38
+      ]
+    },
+    {
+      "atlas_id": "muscle.quadratus_lumborum.R",
+      "name_pt": "Quadratus lumborum Músculo (D)",
+      "name_en": "Quadratus lumborum muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -43.41,
+        36.04,
+        81.85
+      ],
+      "size_mm": [
+        51.43,
+        45.21,
+        206.38
+      ]
+    },
+    {
+      "atlas_id": "muscle.rotatores.L",
+      "name_pt": "Rotatores (E)",
+      "name_en": "Rotatores.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        19.5,
+        47.08,
+        240.94
+      ],
+      "size_mm": [
+        38.17,
+        66.51,
+        635.42
+      ]
+    },
+    {
+      "atlas_id": "muscle.rotatores.R",
+      "name_pt": "Rotatores (D)",
+      "name_en": "Rotatores.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -19.5,
+        47.08,
+        240.94
+      ],
+      "size_mm": [
+        38.17,
+        66.51,
+        635.42
+      ]
+    },
+    {
+      "atlas_id": "muscle.scalenus_anterior.L",
+      "name_pt": "Scalenus anterior Músculo (E)",
+      "name_en": "Scalenus anterior muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        37.77,
+        -14.21,
+        490.4
+      ],
+      "size_mm": [
+        34.33,
+        18.83,
+        82.83
+      ]
+    },
+    {
+      "atlas_id": "muscle.scalenus_anterior.R",
+      "name_pt": "Scalenus anterior Músculo (D)",
+      "name_en": "Scalenus anterior muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -37.77,
+        -14.21,
+        490.4
+      ],
+      "size_mm": [
+        34.33,
+        18.83,
+        82.83
+      ]
+    },
+    {
+      "atlas_id": "muscle.scalenus_medius.L",
+      "name_pt": "Scalenus medius Músculo (E)",
+      "name_en": "Scalenus medius muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        39.08,
+        -1.03,
+        507.31
+      ],
+      "size_mm": [
+        30.22,
+        25.02,
+        99.18
+      ]
+    },
+    {
+      "atlas_id": "muscle.scalenus_medius.R",
+      "name_pt": "Scalenus medius Músculo (D)",
+      "name_en": "Scalenus medius muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -39.08,
+        -1.03,
+        507.31
+      ],
+      "size_mm": [
+        30.22,
+        25.02,
+        99.18
+      ]
+    },
+    {
+      "atlas_id": "muscle.scalenus_posterior.L",
+      "name_pt": "Scalenus posterior Músculo (E)",
+      "name_en": "Scalenus posterior muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        47.71,
+        10.83,
+        488.82
+      ],
+      "size_mm": [
+        44.21,
+        27.49,
+        53.59
+      ]
+    },
+    {
+      "atlas_id": "muscle.scalenus_posterior.R",
+      "name_pt": "Scalenus posterior Músculo (D)",
+      "name_en": "Scalenus posterior muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -47.71,
+        10.83,
+        488.82
+      ],
+      "size_mm": [
+        44.21,
+        27.49,
+        53.59
+      ]
+    },
+    {
+      "atlas_id": "muscle.semispinalis_colli.L",
+      "name_pt": "Semispinalis colli Músculo (E)",
+      "name_en": "Semispinalis colli muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        17.08,
+        42.19,
+        470.11
+      ],
+      "size_mm": [
+        33.96,
+        52.71,
+        142.46
+      ]
+    },
+    {
+      "atlas_id": "muscle.semispinalis_colli.R",
+      "name_pt": "Semispinalis colli Músculo (D)",
+      "name_en": "Semispinalis colli muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -17.08,
+        42.19,
+        470.11
+      ],
+      "size_mm": [
+        33.96,
+        52.71,
+        142.46
+      ]
+    },
+    {
+      "atlas_id": "muscle.semispinalis_thoracis.L",
+      "name_pt": "Semispinalis thoracis Músculo (E)",
+      "name_en": "Semispinalis thoracis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        16.44,
+        63.57,
+        328.48
+      ],
+      "size_mm": [
+        35.38,
+        40.84,
+        281.33
+      ]
+    },
+    {
+      "atlas_id": "muscle.semispinalis_thoracis.R",
+      "name_pt": "Semispinalis thoracis Músculo (D)",
+      "name_en": "Semispinalis thoracis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -16.44,
+        63.57,
+        328.48
+      ],
+      "size_mm": [
+        35.38,
+        40.84,
+        281.33
+      ]
+    },
+    {
+      "atlas_id": "muscle.spinalis_capitis.L",
+      "name_pt": "Spinalis capitis Músculo (E)",
+      "name_en": "Spinalis capitis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        23.56,
+        36.87,
+        549.35
+      ],
+      "size_mm": [
+        41.5,
+        54.65,
+        124.1
+      ]
+    },
+    {
+      "atlas_id": "muscle.spinalis_capitis.R",
+      "name_pt": "Spinalis capitis Músculo (D)",
+      "name_en": "Spinalis capitis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -23.56,
+        36.87,
+        549.35
+      ],
+      "size_mm": [
+        41.5,
+        54.65,
+        124.1
+      ]
+    },
+    {
+      "atlas_id": "muscle.spinalis_colli.L",
+      "name_pt": "Spinalis colli Músculo (E)",
+      "name_en": "Spinalis colli muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        5.26,
+        50.67,
+        497.78
+      ],
+      "size_mm": [
+        7.92,
+        43.82,
+        105.77
+      ]
+    },
+    {
+      "atlas_id": "muscle.spinalis_colli.R",
+      "name_pt": "Spinalis colli Músculo (D)",
+      "name_en": "Spinalis colli muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -5.26,
+        50.67,
+        497.78
+      ],
+      "size_mm": [
+        7.92,
+        43.82,
+        105.77
+      ]
+    },
+    {
+      "atlas_id": "muscle.spinalis_thoracis.L",
+      "name_pt": "Spinalis thoracis Músculo (E)",
+      "name_en": "Spinalis thoracis muscle.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        5.36,
+        62.89,
+        260.53
+      ],
+      "size_mm": [
+        12.65,
+        49.43,
+        377.49
+      ]
+    },
+    {
+      "atlas_id": "muscle.spinalis_thoracis.R",
+      "name_pt": "Spinalis thoracis Músculo (D)",
+      "name_en": "Spinalis thoracis muscle.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -5.36,
+        62.89,
+        260.53
+      ],
+      "size_mm": [
+        12.65,
+        49.43,
+        377.49
+      ]
+    },
+    {
+      "atlas_id": "muscle.ventral_parts_of_lateral_intertransversarii_lumborum.L",
+      "name_pt": "Ventral parts of lateral intertransversarii lumborum Músculos (E)",
+      "name_en": "Ventral parts of lateral intertransversarii lumborum muscles.l",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "L",
+      "center_mm": [
+        24.99,
+        10.6,
+        88.89
+      ],
+      "size_mm": [
+        24.11,
+        17.55,
+        116.55
+      ]
+    },
+    {
+      "atlas_id": "muscle.ventral_parts_of_lateral_intertransversarii_lumborum.R",
+      "name_pt": "Ventral parts of lateral intertransversarii lumborum Músculos (D)",
+      "name_en": "Ventral parts of lateral intertransversarii lumborum muscles.r",
+      "name_la": "",
+      "layer": "L4b",
+      "group": "muscle_deep",
+      "side": "R",
+      "center_mm": [
+        -24.99,
+        10.6,
+        88.89
+      ],
+      "size_mm": [
+        24.11,
+        17.55,
+        116.55
+      ]
+    },
+    {
+      "atlas_id": "artery.abdominal_aorta.M",
+      "name_pt": "Aorta Abdominal",
+      "name_en": "Abdominal aorta",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "M",
+      "center_mm": [
+        7.68,
+        -25.81,
+        157.85
+      ],
+      "size_mm": [
+        22.9,
+        59.63,
+        181.93
+      ],
+      "clinical_notes": "Bifurca-se em artérias ilíacas comuns aproximadamente na altura do corpo de L4 (acima do disco L5–S1, criando a janela triangular segura para ALIF em L5–S1).",
+      "danger_alert": "Risco vascular grave em abordagens anteriores lombares (ALIF) e extrusão anterior de curetas/instrumentais."
+    },
+    {
+      "atlas_id": "artery.anterior_spinal_artery.L",
+      "name_pt": "Anterior spinal Artéria (E)",
+      "name_en": "Anterior spinal artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        6.92,
+        4.39,
+        589.96
+      ],
+      "size_mm": [
+        14.55,
+        8.65,
+        27.44
+      ]
+    },
+    {
+      "atlas_id": "artery.anterior_spinal_artery.R",
+      "name_pt": "Anterior spinal Artéria (D)",
+      "name_en": "Anterior spinal artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -6.92,
+        4.39,
+        589.96
+      ],
+      "size_mm": [
+        14.55,
+        8.65,
+        27.44
+      ]
+    },
+    {
+      "atlas_id": "artery.ascending_aorta.M",
+      "name_pt": "Ascending aorta",
+      "name_en": "Ascending aorta",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "M",
+      "center_mm": [
+        11.17,
+        -39.46,
+        374.02
+      ],
+      "size_mm": [
+        41.59,
+        39.9,
+        55.55
+      ]
+    },
+    {
+      "atlas_id": "artery.basilar_artery.M",
+      "name_pt": "Basilar Artéria",
+      "name_en": "Basilar artery",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        -18.18,
+        628.42
+      ],
+      "size_mm": [
+        2.2,
+        12.66,
+        24.0
+      ]
+    },
+    {
+      "atlas_id": "artery.common_carotid_artery.L",
+      "name_pt": "common carotid Artéria (E)",
+      "name_en": "Left common carotid artery",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        23.77,
+        -18.03,
+        479.13
+      ],
+      "size_mm": [
+        22.83,
+        14.08,
+        91.35
+      ]
+    },
+    {
+      "atlas_id": "artery.common_carotid_artery.R",
+      "name_pt": "common carotid Artéria (D)",
+      "name_en": "Right common carotid artery",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -22.91,
+        -23.7,
+        486.45
+      ],
+      "size_mm": [
+        24.55,
+        25.2,
+        76.75
+      ]
+    },
+    {
+      "atlas_id": "artery.common_iliac_artery.L",
+      "name_pt": "Common iliac Artéria (E)",
+      "name_en": "Common iliac artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        15.24,
+        -38.22,
+        43.89
+      ],
+      "size_mm": [
+        37.46,
+        34.77,
+        53.71
+      ]
+    },
+    {
+      "atlas_id": "artery.common_iliac_artery.R",
+      "name_pt": "Common iliac Artéria (D)",
+      "name_en": "Common iliac artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -9.82,
+        -38.21,
+        43.87
+      ],
+      "size_mm": [
+        48.17,
+        34.81,
+        53.75
+      ]
+    },
+    {
+      "atlas_id": "artery.external_carotid_artery.L",
+      "name_pt": "External carotid Artéria (E)",
+      "name_en": "External carotid artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        36.88,
+        -16.85,
+        561.57
+      ],
+      "size_mm": [
+        18.15,
+        10.5,
+        75.25
+      ]
+    },
+    {
+      "atlas_id": "artery.external_carotid_artery.R",
+      "name_pt": "External carotid Artéria (D)",
+      "name_en": "External carotid artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -36.88,
+        -16.85,
+        561.57
+      ],
+      "size_mm": [
+        18.15,
+        10.5,
+        75.25
+      ]
+    },
+    {
+      "atlas_id": "artery.external_iliac_artery.L",
+      "name_pt": "External iliac Artéria (E)",
+      "name_en": "External iliac artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        41.37,
+        -29.22,
+        -22.49
+      ],
+      "size_mm": [
+        34.93,
+        37.43,
+        95.48
+      ]
+    },
+    {
+      "atlas_id": "artery.external_iliac_artery.R",
+      "name_pt": "External iliac Artéria (D)",
+      "name_en": "External iliac artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -41.37,
+        -29.22,
+        -22.49
+      ],
+      "size_mm": [
+        34.93,
+        37.43,
+        95.48
+      ]
+    },
+    {
+      "atlas_id": "artery.first_posterior_intercostal_artery.L",
+      "name_pt": "First posterior intercostal Artéria (E)",
+      "name_en": "First posterior intercostal artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        42.05,
+        -29.4,
+        431.21
+      ],
+      "size_mm": [
+        52.01,
+        66.95,
+        56.28
+      ]
+    },
+    {
+      "atlas_id": "artery.first_posterior_intercostal_artery.R",
+      "name_pt": "First posterior intercostal Artéria (D)",
+      "name_en": "First posterior intercostal artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -44.2,
+        -30.29,
+        431.87
+      ],
+      "size_mm": [
+        49.28,
+        69.16,
+        54.93
+      ]
+    },
+    {
+      "atlas_id": "artery.iliolumbar_artery.L",
+      "name_pt": "Iliolumbar Artéria (E)",
+      "name_en": "Iliolumbar artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        34.54,
+        6.07,
+        -11.17
+      ],
+      "size_mm": [
+        8.78,
+        18.29,
+        26.84
+      ]
+    },
+    {
+      "atlas_id": "artery.iliolumbar_artery.R",
+      "name_pt": "Iliolumbar Artéria (D)",
+      "name_en": "Iliolumbar artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -34.54,
+        6.07,
+        -11.17
+      ],
+      "size_mm": [
+        8.78,
+        18.29,
+        26.84
+      ]
+    },
+    {
+      "atlas_id": "artery.internal_carotid_artery.L",
+      "name_pt": "Internal carotid Artéria (E)",
+      "name_en": "Internal carotid artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        22.95,
+        -26.39,
+        583.03
+      ],
+      "size_mm": [
+        27.74,
+        30.57,
+        118.29
+      ]
+    },
+    {
+      "atlas_id": "artery.internal_carotid_artery.R",
+      "name_pt": "Internal carotid Artéria (D)",
+      "name_en": "Internal carotid artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -22.95,
+        -26.39,
+        583.03
+      ],
+      "size_mm": [
+        27.74,
+        30.57,
+        118.29
+      ]
+    },
+    {
+      "atlas_id": "artery.internal_iliac_artery.L",
+      "name_pt": "Internal iliac Artéria (E)",
+      "name_en": "Internal iliac artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        30.8,
+        -16.99,
+        1.3
+      ],
+      "size_mm": [
+        13.79,
+        29.06,
+        47.89
+      ]
+    },
+    {
+      "atlas_id": "artery.internal_iliac_artery.R",
+      "name_pt": "Internal iliac Artéria (D)",
+      "name_en": "Internal iliac artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -30.8,
+        -16.99,
+        1.3
+      ],
+      "size_mm": [
+        13.79,
+        29.06,
+        47.89
+      ]
+    },
+    {
+      "atlas_id": "artery.lumbar_arteries.L",
+      "name_pt": "Lumbar arteries (E)",
+      "name_en": "Lumbar arteries.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        46.93,
+        0.95,
+        111.33
+      ],
+      "size_mm": [
+        88.02,
+        77.09,
+        94.73
+      ]
+    },
+    {
+      "atlas_id": "artery.lumbar_arteries.R",
+      "name_pt": "Lumbar arteries (D)",
+      "name_en": "Lumbar arteries.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -41.23,
+        -1.83,
+        111.35
+      ],
+      "size_mm": [
+        99.27,
+        82.5,
+        94.49
+      ]
+    },
+    {
+      "atlas_id": "artery.lumbar_branch_of_iliolumbar_artery.L",
+      "name_pt": "Lumbar branch of iliolumbar Artéria (E)",
+      "name_en": "Lumbar branch of iliolumbar artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        48.42,
+        -10.67,
+        3.55
+      ],
+      "size_mm": [
+        27.61,
+        43.99,
+        19.44
+      ]
+    },
+    {
+      "atlas_id": "artery.lumbar_branch_of_iliolumbar_artery.R",
+      "name_pt": "Lumbar branch of iliolumbar Artéria (D)",
+      "name_en": "Lumbar branch of iliolumbar artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -48.42,
+        -10.67,
+        3.55
+      ],
+      "size_mm": [
+        27.61,
+        43.99,
+        19.44
+      ]
+    },
+    {
+      "atlas_id": "artery.median_sacral_artery.M",
+      "name_pt": "Median sacral Artéria",
+      "name_en": "Median sacral artery",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "M",
+      "center_mm": [
+        -0.01,
+        12.43,
+        -13.22
+      ],
+      "size_mm": [
+        2.01,
+        97.6,
+        153.47
+      ]
+    },
+    {
+      "atlas_id": "artery.posterior_intercostal_arteries.L",
+      "name_pt": "Posterior intercostal arteries (E)",
+      "name_en": "Posterior intercostal arteries.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        73.48,
+        -22.76,
+        272.98
+      ],
+      "size_mm": [
+        128.47,
+        196.31,
+        333.64
+      ]
+    },
+    {
+      "atlas_id": "artery.posterior_intercostal_arteries.R",
+      "name_pt": "Posterior intercostal arteries (D)",
+      "name_en": "Posterior intercostal arteries.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -57.8,
+        -22.74,
+        272.99
+      ],
+      "size_mm": [
+        159.83,
+        196.33,
+        333.63
+      ]
+    },
+    {
+      "atlas_id": "artery.second_posterior_intercostal_artery.L",
+      "name_pt": "Second posterior intercostal Artéria (E)",
+      "name_en": "Second posterior intercostal artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        53.24,
+        -28.54,
+        420.27
+      ],
+      "size_mm": [
+        82.22,
+        102.39,
+        78.64
+      ]
+    },
+    {
+      "atlas_id": "artery.second_posterior_intercostal_artery.R",
+      "name_pt": "Second posterior intercostal Artéria (D)",
+      "name_en": "Second posterior intercostal artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -55.15,
+        -29.66,
+        422.3
+      ],
+      "size_mm": [
+        78.82,
+        104.64,
+        74.58
+      ]
+    },
+    {
+      "atlas_id": "artery.spinal_branch_of_iliolumbar_artery.L",
+      "name_pt": "Spinal branch of iliolumbar Artéria (E)",
+      "name_en": "Spinal branch of iliolumbar artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        27.04,
+        15.74,
+        2.8
+      ],
+      "size_mm": [
+        22.71,
+        5.62,
+        4.67
+      ]
+    },
+    {
+      "atlas_id": "artery.spinal_branch_of_iliolumbar_artery.R",
+      "name_pt": "Spinal branch of iliolumbar Artéria (D)",
+      "name_en": "Spinal branch of iliolumbar artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -27.04,
+        15.74,
+        2.8
+      ],
+      "size_mm": [
+        22.71,
+        5.62,
+        4.67
+      ]
+    },
+    {
+      "atlas_id": "artery.subclavian_artery.L",
+      "name_pt": "subclavian Artéria (E)",
+      "name_en": "Left subclavian artery",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        49.87,
+        -12.92,
+        446.37
+      ],
+      "size_mm": [
+        61.51,
+        13.11,
+        38.35
+      ]
+    },
+    {
+      "atlas_id": "artery.subclavian_artery.R",
+      "name_pt": "subclavian Artéria (D)",
+      "name_en": "Right subclavian artery",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -45.94,
+        -21.93,
+        454.1
+      ],
+      "size_mm": [
+        69.35,
+        24.47,
+        15.37
+      ]
+    },
+    {
+      "atlas_id": "artery.subcostal_artery.L",
+      "name_pt": "Subcostal Artéria (E)",
+      "name_en": "Subcostal artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        35.49,
+        11.68,
+        149.93
+      ],
+      "size_mm": [
+        76.5,
+        74.08,
+        81.51
+      ]
+    },
+    {
+      "atlas_id": "artery.subcostal_artery.R",
+      "name_pt": "Subcostal Artéria (D)",
+      "name_en": "Subcostal artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -34.64,
+        13.38,
+        150.07
+      ],
+      "size_mm": [
+        78.2,
+        70.69,
+        81.79
+      ]
+    },
+    {
+      "atlas_id": "artery.supreme_intercostal_artery.L",
+      "name_pt": "Supreme intercostal Artéria (E)",
+      "name_en": "Supreme intercostal artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        48.04,
+        -0.53,
+        458.69
+      ],
+      "size_mm": [
+        6.04,
+        8.89,
+        2.64
+      ]
+    },
+    {
+      "atlas_id": "artery.supreme_intercostal_artery.R",
+      "name_pt": "Supreme intercostal Artéria (D)",
+      "name_en": "Supreme intercostal artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -48.04,
+        -0.53,
+        458.69
+      ],
+      "size_mm": [
+        6.04,
+        8.89,
+        2.64
+      ]
+    },
+    {
+      "atlas_id": "artery.thoracic_aorta.M",
+      "name_pt": "Thoracic aorta",
+      "name_en": "Thoracic aorta",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "M",
+      "center_mm": [
+        15.24,
+        10.07,
+        323.53
+      ],
+      "size_mm": [
+        31.57,
+        48.37,
+        160.39
+      ]
+    },
+    {
+      "atlas_id": "artery.vertebral_artery.L",
+      "name_pt": "Artéria Vertebral (Esquerda)",
+      "name_en": "Vertebral artery.l",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "L",
+      "center_mm": [
+        20.63,
+        0.33,
+        537.99
+      ],
+      "size_mm": [
+        43.13,
+        30.37,
+        158.9
+      ],
+      "clinical_notes": "Frequentemente dominante em calibre (~60%). Cursa pelos forames transversários de C6 a C1 antes de formar a artéria basilar.",
+      "danger_alert": "Proteger no sulco do arco posterior de C1 (V3) e evitar desvios laterais em corpectomia cervical."
+    },
+    {
+      "atlas_id": "artery.vertebral_artery.R",
+      "name_pt": "Artéria Vertebral (Direita)",
+      "name_en": "Vertebral artery.r",
+      "name_la": "",
+      "layer": "L5",
+      "group": "artery",
+      "side": "R",
+      "center_mm": [
+        -20.63,
+        0.33,
+        537.99
+      ],
+      "size_mm": [
+        43.13,
+        30.37,
+        158.9
+      ],
+      "clinical_notes": "4 segmentos: V1 (pré-foraminal), V2 (forames transversários C6–C1), V3 (sulco de C1 — risco em fixação posterior C1–C2) e V4 (intracraniano).",
+      "danger_alert": "Risco crítico na dissecção lateral excessiva em Smith-Robinson e parafusos C1/C2."
+    },
+    {
+      "atlas_id": "vein.accessory_hemi_azygos_vein.M",
+      "name_pt": "Accessory hemi-azygos Veia",
+      "name_en": "Accessory hemi-azygos vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "M",
+      "center_mm": [
+        9.22,
+        0.9,
+        376.37
+      ],
+      "size_mm": [
+        45.83,
+        78.55,
+        128.92
+      ]
+    },
+    {
+      "atlas_id": "vein.anterior_jugular_vein.L",
+      "name_pt": "Anterior jugular Veia (E)",
+      "name_en": "Anterior jugular vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        20.31,
+        -36.63,
+        475.82
+      ],
+      "size_mm": [
+        32.85,
+        11.93,
+        42.66
+      ]
+    },
+    {
+      "atlas_id": "vein.anterior_jugular_vein.R",
+      "name_pt": "Anterior jugular Veia (D)",
+      "name_en": "Anterior jugular vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -20.31,
+        -36.63,
+        475.82
+      ],
+      "size_mm": [
+        32.85,
+        11.93,
+        42.66
+      ]
+    },
+    {
+      "atlas_id": "vein.ascending_lumbar_vein.L",
+      "name_pt": "ascending lumbar Veia (E)",
+      "name_en": "Left ascending lumbar vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        19.98,
+        -4.73,
+        97.46
+      ],
+      "size_mm": [
+        10.53,
+        31.21,
+        176.56
+      ]
+    },
+    {
+      "atlas_id": "vein.ascending_lumbar_vein.R",
+      "name_pt": "ascending lumbar Veia (D)",
+      "name_en": "Right ascending lumbar vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -2.32,
+        -24.34,
+        112.69
+      ],
+      "size_mm": [
+        52.87,
+        21.73,
+        156.0
+      ]
+    },
+    {
+      "atlas_id": "vein.azygos_vein.M",
+      "name_pt": "Azygos Veia",
+      "name_en": "Azygos vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "M",
+      "center_mm": [
+        -11.82,
+        -3.29,
+        296.81
+      ],
+      "size_mm": [
+        12.18,
+        52.84,
+        215.07
+      ]
+    },
+    {
+      "atlas_id": "vein.common_iliac_vein.L",
+      "name_pt": "Veia Ilíaca Comum (Esquerda)",
+      "name_en": "Common iliac vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        3.48,
+        -35.1,
+        42.7
+      ],
+      "size_mm": [
+        41.12,
+        27.23,
+        54.59
+      ],
+      "clinical_notes": "Cruza anteriormente ao corpo vertebral de L5 em direção à VCI — deve ser mobilizada delicadamente para a direita no acesso ALIF L4–L5 após ligadura da veia iliolombar.",
+      "danger_alert": "Alta incidência de lesão venosa iatrogênica no acesso anterior lombar se não houver ligadura da v. iliolombar."
+    },
+    {
+      "atlas_id": "vein.common_iliac_vein.R",
+      "name_pt": "Common iliac Veia (D)",
+      "name_en": "Common iliac vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -12.15,
+        -35.15,
+        42.67
+      ],
+      "size_mm": [
+        23.89,
+        27.11,
+        54.63
+      ]
+    },
+    {
+      "atlas_id": "vein.external_iliac_vein.L",
+      "name_pt": "External iliac Veia (E)",
+      "name_en": "External iliac vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        30.71,
+        -36.89,
+        -28.96
+      ],
+      "size_mm": [
+        37.41,
+        46.35,
+        102.61
+      ]
+    },
+    {
+      "atlas_id": "vein.external_iliac_vein.R",
+      "name_pt": "External iliac Veia (D)",
+      "name_en": "External iliac vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -30.71,
+        -36.89,
+        -28.96
+      ],
+      "size_mm": [
+        37.41,
+        46.35,
+        102.61
+      ]
+    },
+    {
+      "atlas_id": "vein.external_jugular_vein.L",
+      "name_pt": "External jugular Veia (E)",
+      "name_en": "External jugular vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        40.66,
+        -23.15,
+        510.44
+      ],
+      "size_mm": [
+        21.16,
+        21.01,
+        127.48
+      ]
+    },
+    {
+      "atlas_id": "vein.external_jugular_vein.R",
+      "name_pt": "External jugular Veia (D)",
+      "name_en": "External jugular vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -40.66,
+        -23.15,
+        510.44
+      ],
+      "size_mm": [
+        21.16,
+        21.01,
+        127.48
+      ]
+    },
+    {
+      "atlas_id": "vein.hemi_azygos_vein.M",
+      "name_pt": "Hemi-azygos Veia",
+      "name_en": "Hemi-azygos vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "M",
+      "center_mm": [
+        4.02,
+        17.45,
+        236.1
+      ],
+      "size_mm": [
+        39.78,
+        20.95,
+        101.82
+      ]
+    },
+    {
+      "atlas_id": "vein.iliolumbar_vein.L",
+      "name_pt": "Iliolumbar Veia (E)",
+      "name_en": "Iliolumbar vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        75.32,
+        -18.6,
+        20.67
+      ],
+      "size_mm": [
+        99.2,
+        90.4,
+        52.04
+      ]
+    },
+    {
+      "atlas_id": "vein.iliolumbar_vein.R",
+      "name_pt": "Iliolumbar Veia (D)",
+      "name_en": "Iliolumbar vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -75.32,
+        -18.6,
+        20.67
+      ],
+      "size_mm": [
+        99.2,
+        90.4,
+        52.04
+      ]
+    },
+    {
+      "atlas_id": "vein.inferior_vena_cava_abdominal_part.M",
+      "name_pt": "Veia Cava Inferior (Abdominal)",
+      "name_en": "Inferior vena cava (abdominal part)",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "M",
+      "center_mm": [
+        -9.47,
+        -35.3,
+        140.43
+      ],
+      "size_mm": [
+        18.51,
+        28.87,
+        143.02
+      ],
+      "clinical_notes": "Confluência das veias ilíacas comuns à direita e ligeiramente abaixo da bifurcação aórtica (~L4–L5). A veia ilíaca comum esquerda cruza obliquamente sobre L5–S1!",
+      "danger_alert": "Principal risco hemorrágico no acesso ALIF L4–L5 / L5–S1 (tração controlada com proteção venosa)."
+    },
+    {
+      "atlas_id": "vein.inferior_vena_cava_thoracic_part.M",
+      "name_pt": "Inferior vena cava (thoracic part)",
+      "name_en": "Inferior vena cava (thoracic part)",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "M",
+      "center_mm": [
+        -13.53,
+        -31.98,
+        255.11
+      ],
+      "size_mm": [
+        25.94,
+        33.86,
+        92.78
+      ]
+    },
+    {
+      "atlas_id": "vein.internal_iliac_vein.L",
+      "name_pt": "Internal iliac Veia (E)",
+      "name_en": "Internal iliac vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        20.91,
+        -16.24,
+        0.49
+      ],
+      "size_mm": [
+        18.15,
+        33.83,
+        43.83
+      ]
+    },
+    {
+      "atlas_id": "vein.internal_iliac_vein.R",
+      "name_pt": "Internal iliac Veia (D)",
+      "name_en": "Internal iliac vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -20.91,
+        -16.24,
+        0.49
+      ],
+      "size_mm": [
+        18.15,
+        33.83,
+        43.83
+      ]
+    },
+    {
+      "atlas_id": "vein.internal_jugular_vein.L",
+      "name_pt": "Internal jugular Veia (E)",
+      "name_en": "Internal jugular vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        29.75,
+        -17.1,
+        531.09
+      ],
+      "size_mm": [
+        19.86,
+        43.46,
+        162.66
+      ]
+    },
+    {
+      "atlas_id": "vein.internal_jugular_vein.R",
+      "name_pt": "Internal jugular Veia (D)",
+      "name_en": "Internal jugular vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -29.75,
+        -17.1,
+        531.09
+      ],
+      "size_mm": [
+        19.86,
+        43.46,
+        162.66
+      ]
+    },
+    {
+      "atlas_id": "vein.lateral_sacral_veins.L",
+      "name_pt": "Lateral sacral Veias (E)",
+      "name_en": "Lateral sacral veins.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        17.95,
+        30.92,
+        -49.7
+      ],
+      "size_mm": [
+        21.09,
+        48.04,
+        45.87
+      ]
+    },
+    {
+      "atlas_id": "vein.lateral_sacral_veins.R",
+      "name_pt": "Lateral sacral Veias (D)",
+      "name_en": "Lateral sacral veins.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -17.95,
+        30.92,
+        -49.7
+      ],
+      "size_mm": [
+        21.09,
+        48.04,
+        45.87
+      ]
+    },
+    {
+      "atlas_id": "vein.lumbar_veins.L",
+      "name_pt": "Lumbar Veias (E)",
+      "name_en": "Lumbar veins.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        55.28,
+        9.16,
+        113.71
+      ],
+      "size_mm": [
+        70.45,
+        57.67,
+        95.27
+      ]
+    },
+    {
+      "atlas_id": "vein.lumbar_veins.R",
+      "name_pt": "Lumbar Veias (D)",
+      "name_en": "Lumbar veins.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -50.34,
+        5.41,
+        113.7
+      ],
+      "size_mm": [
+        80.01,
+        64.3,
+        94.86
+      ]
+    },
+    {
+      "atlas_id": "vein.subclavian_vein.L",
+      "name_pt": "subclavian Veia (E)",
+      "name_en": "Left subclavian vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        59.1,
+        -26.49,
+        445.49
+      ],
+      "size_mm": [
+        71.48,
+        25.34,
+        20.34
+      ]
+    },
+    {
+      "atlas_id": "vein.subclavian_vein.R",
+      "name_pt": "subclavian Veia (D)",
+      "name_en": "Right subclavian vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -57.24,
+        -26.05,
+        445.05
+      ],
+      "size_mm": [
+        75.2,
+        24.47,
+        19.46
+      ]
+    },
+    {
+      "atlas_id": "vein.subcostal_vein.L",
+      "name_pt": "subcostal Veia (E)",
+      "name_en": "Left subcostal vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        47.05,
+        27.37,
+        142.12
+      ],
+      "size_mm": [
+        53.4,
+        42.67,
+        70.58
+      ]
+    },
+    {
+      "atlas_id": "vein.subcostal_vein.R",
+      "name_pt": "subcostal Veia (D)",
+      "name_en": "Right subcostal vein",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -42.36,
+        16.34,
+        149.46
+      ],
+      "size_mm": [
+        62.77,
+        64.75,
+        85.27
+      ]
+    },
+    {
+      "atlas_id": "vein.superior_vena_cava.M",
+      "name_pt": "Superior vena cava",
+      "name_en": "Superior vena cava",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "M",
+      "center_mm": [
+        -16.33,
+        -34.28,
+        397.09
+      ],
+      "size_mm": [
+        24.92,
+        27.03,
+        37.67
+      ]
+    },
+    {
+      "atlas_id": "vein.vertebral_vein.L",
+      "name_pt": "Vertebral Veia (E)",
+      "name_en": "Vertebral vein.l",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "L",
+      "center_mm": [
+        36.11,
+        -3.81,
+        527.46
+      ],
+      "size_mm": [
+        34.7,
+        59.07,
+        158.23
+      ]
+    },
+    {
+      "atlas_id": "vein.vertebral_vein.R",
+      "name_pt": "Vertebral Veia (D)",
+      "name_en": "Vertebral vein.r",
+      "name_la": "",
+      "layer": "L6",
+      "group": "vein",
+      "side": "R",
+      "center_mm": [
+        -36.11,
+        -3.81,
+        527.46
+      ],
+      "size_mm": [
+        34.7,
+        59.07,
+        158.23
+      ]
+    },
+    {
+      "atlas_id": "nerve.anterior_horn_of_spinal_cord.M",
+      "name_pt": "Anterior horn of spinal cord",
+      "name_en": "Anterior horn of spinal cord",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "M",
+      "center_mm": [
+        -0.11,
+        30.76,
+        337.75
+      ],
+      "size_mm": [
+        8.18,
+        52.32,
+        489.53
+      ]
+    },
+    {
+      "atlas_id": "nerve.anterior_root_of_spinal_nerve.L",
+      "name_pt": "Anterior root of spinal Nervo (E)",
+      "name_en": "Anterior root of spinal nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        13.09,
+        24.74,
+        339.92
+      ],
+      "size_mm": [
+        25.1,
+        66.58,
+        467.7
+      ]
+    },
+    {
+      "atlas_id": "nerve.anterior_root_of_spinal_nerve.R",
+      "name_pt": "Anterior root of spinal Nervo (D)",
+      "name_en": "Anterior root of spinal nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -13.09,
+        24.74,
+        339.92
+      ],
+      "size_mm": [
+        25.1,
+        66.58,
+        467.7
+      ]
+    },
+    {
+      "atlas_id": "nerve.cauda_equina.M",
+      "name_pt": "Cauda Equina",
+      "name_en": "Cauda equina",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        37.1,
+        45.94
+      ],
+      "size_mm": [
+        96.22,
+        69.05,
+        268.9
+      ],
+      "clinical_notes": "Feixe de raízes lombossacrais (L2–Co) no saco dural abaixo do cone medular. Mais tolerante à retração medial controlada que a medula torácica/cervical.",
+      "danger_alert": "Síndrome da cauda equina é emergência ortopédica/neurocirúrgica!"
+    },
+    {
+      "atlas_id": "nerve.ganglia_of_sympathetic_trunk.L",
+      "name_pt": "Ganglia of sympathetic trunk (E)",
+      "name_en": "Ganglia of sympathetic trunk.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        13.35,
+        13.19,
+        360.42
+      ],
+      "size_mm": [
+        18.04,
+        67.75,
+        365.2
+      ]
+    },
+    {
+      "atlas_id": "nerve.ganglia_of_sympathetic_trunk.R",
+      "name_pt": "Ganglia of sympathetic trunk (D)",
+      "name_en": "Ganglia of sympathetic trunk.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -13.35,
+        13.19,
+        360.42
+      ],
+      "size_mm": [
+        18.04,
+        67.75,
+        365.2
+      ]
+    },
+    {
+      "atlas_id": "nerve.genitofemoral_nerve.L",
+      "name_pt": "Genitofemoral Nervo (E)",
+      "name_en": "Genitofemoral nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        28.27,
+        -12.74,
+        92.57
+      ],
+      "size_mm": [
+        28.15,
+        45.86,
+        78.33
+      ]
+    },
+    {
+      "atlas_id": "nerve.genitofemoral_nerve.R",
+      "name_pt": "Genitofemoral Nervo (D)",
+      "name_en": "Genitofemoral nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -28.27,
+        -12.74,
+        92.57
+      ],
+      "size_mm": [
+        28.15,
+        45.86,
+        78.33
+      ]
+    },
+    {
+      "atlas_id": "nerve.ilio_inguinal_nerve.L",
+      "name_pt": "Ilio-inguinal Nervo (E)",
+      "name_en": "Ilio-inguinal nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        76.82,
+        -20.38,
+        20.94
+      ],
+      "size_mm": [
+        91.65,
+        97.82,
+        274.78
+      ]
+    },
+    {
+      "atlas_id": "nerve.ilio_inguinal_nerve.R",
+      "name_pt": "Ilio-inguinal Nervo (D)",
+      "name_en": "Ilio-inguinal nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -76.82,
+        -20.38,
+        20.94
+      ],
+      "size_mm": [
+        91.65,
+        97.82,
+        274.78
+      ]
+    },
+    {
+      "atlas_id": "nerve.iliohypogastric_nerve.L",
+      "name_pt": "Iliohypogastric Nervo (E)",
+      "name_en": "Iliohypogastric nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        64.71,
+        -0.13,
+        107.35
+      ],
+      "size_mm": [
+        101.61,
+        57.74,
+        127.19
+      ]
+    },
+    {
+      "atlas_id": "nerve.iliohypogastric_nerve.R",
+      "name_pt": "Iliohypogastric Nervo (D)",
+      "name_en": "Iliohypogastric nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -64.71,
+        -0.13,
+        107.35
+      ],
+      "size_mm": [
+        101.61,
+        57.74,
+        127.19
+      ]
+    },
+    {
+      "atlas_id": "nerve.inferior_trunk_of_brachial_plexus.L",
+      "name_pt": "Inferior trunk of brachial plexus (E)",
+      "name_en": "Inferior trunk of brachial plexus.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        69.32,
+        -1.27,
+        464.56
+      ],
+      "size_mm": [
+        29.71,
+        7.75,
+        21.8
+      ]
+    },
+    {
+      "atlas_id": "nerve.inferior_trunk_of_brachial_plexus.R",
+      "name_pt": "Inferior trunk of brachial plexus (D)",
+      "name_en": "Inferior trunk of brachial plexus.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -69.32,
+        -1.27,
+        464.56
+      ],
+      "size_mm": [
+        29.71,
+        7.75,
+        21.8
+      ]
+    },
+    {
+      "atlas_id": "nerve.middle_trunk_of_brachial_plexus.L",
+      "name_pt": "Middle trunk of brachial plexus (E)",
+      "name_en": "Middle trunk of brachial plexus.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        68.26,
+        9.41,
+        468.83
+      ],
+      "size_mm": [
+        33.41,
+        5.46,
+        25.11
+      ]
+    },
+    {
+      "atlas_id": "nerve.middle_trunk_of_brachial_plexus.R",
+      "name_pt": "Middle trunk of brachial plexus (D)",
+      "name_en": "Middle trunk of brachial plexus.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -68.26,
+        9.41,
+        468.83
+      ],
+      "size_mm": [
+        33.41,
+        5.46,
+        25.11
+      ]
+    },
+    {
+      "atlas_id": "nerve.posterior_horn_of_spinal_cord.M",
+      "name_pt": "Posterior horn of spinal cord",
+      "name_en": "Posterior horn of spinal cord",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "M",
+      "center_mm": [
+        -0.23,
+        33.79,
+        338.06
+      ],
+      "size_mm": [
+        8.25,
+        52.94,
+        490.16
+      ]
+    },
+    {
+      "atlas_id": "nerve.posterior_root_of_spinal_nerve.L",
+      "name_pt": "Posterior root of spinal Nervo (E)",
+      "name_en": "Posterior root of spinal nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        9.1,
+        30.5,
+        339.95
+      ],
+      "size_mm": [
+        17.07,
+        60.75,
+        467.72
+      ]
+    },
+    {
+      "atlas_id": "nerve.posterior_root_of_spinal_nerve.R",
+      "name_pt": "Posterior root of spinal Nervo (D)",
+      "name_en": "Posterior root of spinal nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -9.1,
+        30.5,
+        339.95
+      ],
+      "size_mm": [
+        17.07,
+        60.75,
+        467.72
+      ]
+    },
+    {
+      "atlas_id": "nerve.pudendal_nerve.L",
+      "name_pt": "Pudendal Nervo (E)",
+      "name_en": "Pudendal nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        18.8,
+        14.37,
+        -89.94
+      ],
+      "size_mm": [
+        20.34,
+        105.05,
+        116.21
+      ]
+    },
+    {
+      "atlas_id": "nerve.pudendal_nerve.R",
+      "name_pt": "Pudendal Nervo (D)",
+      "name_en": "Pudendal nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -18.8,
+        14.37,
+        -89.94
+      ],
+      "size_mm": [
+        20.34,
+        105.05,
+        116.21
+      ]
+    },
+    {
+      "atlas_id": "nerve.roots_of_brachial_plexus.L",
+      "name_pt": "Roots of brachial plexus (E)",
+      "name_en": "Roots of brachial plexus.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        34.57,
+        5.15,
+        507.22
+      ],
+      "size_mm": [
+        42.94,
+        29.64,
+        71.69
+      ]
+    },
+    {
+      "atlas_id": "nerve.roots_of_brachial_plexus.R",
+      "name_pt": "Roots of brachial plexus (D)",
+      "name_en": "Roots of brachial plexus.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -34.57,
+        5.15,
+        507.22
+      ],
+      "size_mm": [
+        42.94,
+        29.64,
+        71.69
+      ]
+    },
+    {
+      "atlas_id": "nerve.spinal_dura.M",
+      "name_pt": "Dura-máter Espinal (Saco Dural)",
+      "name_en": "Spinal dura",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "M",
+      "center_mm": [
+        -0.0,
+        30.96,
+        338.26
+      ],
+      "size_mm": [
+        35.84,
+        62.71,
+        490.55
+      ],
+      "clinical_notes": "Envoltório fibroso mais externo da medula e cauda equina. Lesão incidental (durotomia) exige sutura hermética ou selante dural para prevenir fístula liquórica."
+    },
+    {
+      "atlas_id": "nerve.spinal_ganglion.L",
+      "name_pt": "Spinal ganglion (E)",
+      "name_en": "Spinal ganglion.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        14.42,
+        28.75,
+        337.24
+      ],
+      "size_mm": [
+        10.93,
+        61.04,
+        465.51
+      ]
+    },
+    {
+      "atlas_id": "nerve.spinal_ganglion.R",
+      "name_pt": "Spinal ganglion (D)",
+      "name_en": "Spinal ganglion.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -14.42,
+        28.75,
+        337.24
+      ],
+      "size_mm": [
+        10.93,
+        61.04,
+        465.51
+      ]
+    },
+    {
+      "atlas_id": "nerve.superior_gluteal_nerve.L",
+      "name_pt": "Superior gluteal Nervo (E)",
+      "name_en": "Superior gluteal nerve.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        73.5,
+        16.61,
+        -26.9
+      ],
+      "size_mm": [
+        88.35,
+        19.16,
+        60.78
+      ]
+    },
+    {
+      "atlas_id": "nerve.superior_gluteal_nerve.R",
+      "name_pt": "Superior gluteal Nervo (D)",
+      "name_en": "Superior gluteal nerve.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -73.5,
+        16.61,
+        -26.9
+      ],
+      "size_mm": [
+        88.35,
+        19.16,
+        60.78
+      ]
+    },
+    {
+      "atlas_id": "nerve.superior_trunk_of_brachial_plexus.L",
+      "name_pt": "Superior trunk of brachial plexus (E)",
+      "name_en": "Superior trunk of brachial plexus.l",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "L",
+      "center_mm": [
+        70.96,
+        5.01,
+        474.11
+      ],
+      "size_mm": [
+        35.75,
+        17.38,
+        36.77
+      ]
+    },
+    {
+      "atlas_id": "nerve.superior_trunk_of_brachial_plexus.R",
+      "name_pt": "Superior trunk of brachial plexus (D)",
+      "name_en": "Superior trunk of brachial plexus.r",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "R",
+      "center_mm": [
+        -70.96,
+        5.01,
+        474.11
+      ],
+      "size_mm": [
+        35.75,
+        17.38,
+        36.77
+      ]
+    },
+    {
+      "atlas_id": "nerve.white_matter_of_spinal_cord.M",
+      "name_pt": "Medula Espinal (Substância Branca)",
+      "name_en": "White matter of spinal cord",
+      "name_la": "",
+      "layer": "L7",
+      "group": "nerve",
+      "side": "M",
+      "center_mm": [
+        -0.11,
+        32.05,
+        338.23
+      ],
+      "size_mm": [
+        14.71,
+        59.91,
+        490.5
+      ],
+      "clinical_notes": "Estende-se do forame magno até o cone medular (L1–L2). Tratos principais: corticoespinhal lateral (motor ipsilateral), espinotalâmico (dor/temperatura contralateral) e colunas posteriores (propriocepção ipsilateral).",
+      "danger_alert": "Lesão crítica em abordagens cervicais/torácicas e fraturas com retropulsão."
+    },
+    {
+      "atlas_id": "fascia.anterior_layer_of_thoracolumbar_fascia.L",
+      "name_pt": "Anterior layer of thoracolumbar Fáscia (E)",
+      "name_en": "Anterior layer of thoracolumbar fascia.l",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "L",
+      "center_mm": [
+        48.78,
+        33.96,
+        79.08
+      ],
+      "size_mm": [
+        42.43,
+        20.33,
+        174.26
+      ]
+    },
+    {
+      "atlas_id": "fascia.anterior_layer_of_thoracolumbar_fascia.R",
+      "name_pt": "Anterior layer of thoracolumbar Fáscia (D)",
+      "name_en": "Anterior layer of thoracolumbar fascia.r",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "R",
+      "center_mm": [
+        -48.78,
+        33.96,
+        79.08
+      ],
+      "size_mm": [
+        42.43,
+        20.33,
+        174.26
+      ]
+    },
+    {
+      "atlas_id": "fascia.iliopsoas_fascia.L",
+      "name_pt": "Iliopsoas Fáscia (E)",
+      "name_en": "Iliopsoas fascia.l",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "L",
+      "center_mm": [
+        52.03,
+        -21.18,
+        -0.54
+      ],
+      "size_mm": [
+        97.12,
+        85.67,
+        337.02
+      ]
+    },
+    {
+      "atlas_id": "fascia.iliopsoas_fascia.R",
+      "name_pt": "Iliopsoas Fáscia (D)",
+      "name_en": "Iliopsoas fascia.r",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "R",
+      "center_mm": [
+        -68.06,
+        -21.18,
+        -11.29
+      ],
+      "size_mm": [
+        97.13,
+        85.67,
+        337.02
+      ]
+    },
+    {
+      "atlas_id": "fascia.middle_layer_of_thoracolumbar_fascia.L",
+      "name_pt": "Middle layer of thoracolumbar Fáscia (E)",
+      "name_en": "Middle layer of thoracolumbar fascia.l",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "L",
+      "center_mm": [
+        47.19,
+        45.49,
+        84.01
+      ],
+      "size_mm": [
+        45.6,
+        27.34,
+        182.03
+      ]
+    },
+    {
+      "atlas_id": "fascia.middle_layer_of_thoracolumbar_fascia.R",
+      "name_pt": "Middle layer of thoracolumbar Fáscia (D)",
+      "name_en": "Middle layer of thoracolumbar fascia.r",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "R",
+      "center_mm": [
+        -47.19,
+        45.49,
+        84.01
+      ],
+      "size_mm": [
+        45.6,
+        27.34,
+        182.03
+      ]
+    },
+    {
+      "atlas_id": "fascia.posterior_layer_of_thoracolumbar_fascia.L",
+      "name_pt": "Fáscia Toracolombar (Folheto Posterior, E)",
+      "name_en": "Posterior layer of thoracolumbar fascia.l",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "L",
+      "center_mm": [
+        35.9,
+        52.98,
+        83.45
+      ],
+      "size_mm": [
+        71.8,
+        43.81,
+        235.73
+      ],
+      "clinical_notes": "Envolve o compartimento posterior lombar e conecta o latíssimo do dorso ao eretor da espinha e glúteo máximo."
+    },
+    {
+      "atlas_id": "fascia.posterior_layer_of_thoracolumbar_fascia.R",
+      "name_pt": "Fáscia Toracolombar (Folheto Posterior, D)",
+      "name_en": "Posterior layer of thoracolumbar fascia.r",
+      "name_la": "",
+      "layer": "L8a",
+      "group": "fascia",
+      "side": "R",
+      "center_mm": [
+        -35.9,
+        52.98,
+        83.45
+      ],
+      "size_mm": [
+        71.8,
+        43.81,
+        235.73
+      ],
+      "clinical_notes": "Estrutura aponeurótica espessa que envolve o eretor da espinha; deve ser aberta longitudinalmente na linha média (ou paramediana no acesso de Wiltse) e fechada firmemente."
+    },
+    {
+      "atlas_id": "skin.spine_back.M",
+      "name_pt": "9: Regions of human body (back+neck+sacral)",
+      "name_en": "9: Regions of human body (back+neck+sacral)",
+      "name_la": "",
+      "layer": "L8b",
+      "group": "skin",
+      "side": "M",
+      "center_mm": [
+        0.0,
+        38.65,
+        203.61
+      ],
+      "size_mm": [
+        379.24,
+        188.25,
+        788.41
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "atlas_id": "lm.atlas_c1_canal_for_vertebral_artery.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Canal for vertebral artery",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -30.59,
+        22.46,
+        585.55
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_anterior_arch_of_atlas.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Anterior arch of atlas",
+      "category": "bone_landmark",
+      "pos_mm": [
+        4.57,
+        10.84,
+        589.06
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_anterior_tubercle_of_atlas.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Anterior tubercle of atlas",
+      "category": "bone_landmark",
+      "pos_mm": [
+        0.0,
+        6.23,
+        581.17
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_facet_for_dens.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Facet for dens",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.02,
+        11.95,
+        584.86
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_groove_for_vertebral_artery.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Groove for vertebral artery",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -19.78,
+        37.69,
+        585.69
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_inferior_articular_surface_of_atlas.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Inferior articular surface of atlas",
+      "category": "bone_landmark",
+      "pos_mm": [
+        16.25,
+        20.56,
+        578.89
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_lateral_mass.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Lateral mass",
+      "category": "bone_landmark",
+      "pos_mm": [
+        23.25,
+        24.38,
+        591.23
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_posterior_arch_of_atlas.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Posterior arch of atlas",
+      "category": "bone_landmark",
+      "pos_mm": [
+        12.81,
+        47.45,
+        579.27
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_posterior_tubercle_of_atlas.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Posterior tubercle of atlas",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.06,
+        54.95,
+        580.85
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_superior_articular_surface_of_atlas.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Superior articular surface of atlas",
+      "category": "bone_landmark",
+      "pos_mm": [
+        17.25,
+        21.5,
+        590.45
+      ]
+    },
+    {
+      "atlas_id": "lm.atlas_c1_transverse_ligament_tubercle.M",
+      "bone": "Atlas (C1)",
+      "label_en": "Transverse ligament tubercle",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -8.63,
+        18.51,
+        583.8
+      ]
+    },
+    {
+      "atlas_id": "lm.axis_c2_anterior_articular_facet_of_dens_axis.M",
+      "bone": "Axis (C2)",
+      "label_en": "Anterior articular facet of dens axis",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.09,
+        12.5,
+        586.81
+      ]
+    },
+    {
+      "atlas_id": "lm.axis_c2_apex_of_dens_axis.M",
+      "bone": "Axis (C2)",
+      "label_en": "Apex of dens axis",
+      "category": "bone_landmark",
+      "pos_mm": [
+        0.25,
+        20.04,
+        593.01
+      ]
+    },
+    {
+      "atlas_id": "lm.axis_c2_axis_c2.M",
+      "bone": "Axis (C2)",
+      "label_en": "Axis (C2",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -18.08,
+        13.38,
+        572.0
+      ]
+    },
+    {
+      "atlas_id": "lm.axis_c2_dens_axis.M",
+      "bone": "Axis (C2)",
+      "label_en": "Dens axis",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.32,
+        13.32,
+        590.17
+      ]
+    },
+    {
+      "atlas_id": "lm.axis_c2_posterior_articular_facet_of_dens_axis.M",
+      "bone": "Axis (C2)",
+      "label_en": "Posterior articular facet of dens axis",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.14,
+        23.44,
+        584.71
+      ]
+    },
+    {
+      "atlas_id": "lm.coccyx_apex_of_coccyx.M",
+      "bone": "Coccyx",
+      "label_en": "Apex of coccyx",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.29,
+        77.97,
+        -126.14
+      ]
+    },
+    {
+      "atlas_id": "lm.coccyx_base_of_coccyx.M",
+      "bone": "Coccyx",
+      "label_en": "Base of coccyx",
+      "category": "bone_landmark",
+      "pos_mm": [
+        0.04,
+        83.72,
+        -100.15
+      ]
+    },
+    {
+      "atlas_id": "lm.coccyx_coccygeal_horn.M",
+      "bone": "Coccyx",
+      "label_en": "Coccygeal horn",
+      "category": "bone_landmark",
+      "pos_mm": [
+        9.36,
+        94.89,
+        -100.63
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_ala_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Ala of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        40.46,
+        32.02,
+        -16.23
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_anterior_sacral_foramina.M",
+      "bone": "Sacrum",
+      "label_en": "Anterior sacral foramina",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -16.74,
+        83.22,
+        -51.39
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_apex_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Apex of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -12.29,
+        98.95,
+        -82.24
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_auricular_surface_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Auricular surface of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        55.97,
+        39.96,
+        -22.99
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_base_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Base of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -14.85,
+        25.87,
+        -16.31
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_dorsal_surface_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Dorsal surface of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        13.8,
+        72.34,
+        -15.09
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_intermediate_sacral_crest.M",
+      "bone": "Sacrum",
+      "label_en": "Intermediate sacral crest",
+      "category": "bone_landmark",
+      "pos_mm": [
+        9.92,
+        87.65,
+        -29.91
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_intervertebral_foramina.M",
+      "bone": "Sacrum",
+      "label_en": "Intervertebral foramina",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -10.8,
+        88.43,
+        -48.64
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_lateral_part_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Lateral part of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        57.25,
+        26.29,
+        -30.33
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_lateral_sacral_crest.M",
+      "bone": "Sacrum",
+      "label_en": "Lateral sacral crest",
+      "category": "bone_landmark",
+      "pos_mm": [
+        37.56,
+        85.63,
+        -39.81
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_median_sacral_crest.M",
+      "bone": "Sacrum",
+      "label_en": "Median sacral crest",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.05,
+        86.88,
+        -23.0
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_pelvic_surface_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Pelvic surface of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        3.68,
+        62.08,
+        -36.24
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_posterior_sacral_foramina.M",
+      "bone": "Sacrum",
+      "label_en": "Posterior sacral foramina",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -16.88,
+        90.06,
+        -48.9
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_promontory.M",
+      "bone": "Sacrum",
+      "label_en": "Promontory",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.09,
+        13.14,
+        -12.15
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_sacral_canal.M",
+      "bone": "Sacrum",
+      "label_en": "Sacral canal",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -1.1,
+        81.02,
+        -31.83
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_sacral_hiatus.M",
+      "bone": "Sacrum",
+      "label_en": "Sacral hiatus",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.05,
+        99.65,
+        -81.55
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_sacral_horn.M",
+      "bone": "Sacrum",
+      "label_en": "Sacral horn",
+      "category": "bone_landmark",
+      "pos_mm": [
+        10.62,
+        99.56,
+        -82.91
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_sacral_tuberosity.M",
+      "bone": "Sacrum",
+      "label_en": "Sacral tuberosity",
+      "category": "bone_landmark",
+      "pos_mm": [
+        46.52,
+        52.01,
+        16.5
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_superior_articular_process_of_sacrum.M",
+      "bone": "Sacrum",
+      "label_en": "Superior articular process of sacrum",
+      "category": "bone_landmark",
+      "pos_mm": [
+        23.21,
+        48.31,
+        21.87
+      ]
+    },
+    {
+      "atlas_id": "lm.sacrum_transverse_ridges.M",
+      "bone": "Sacrum",
+      "label_en": "Transverse ridges",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.1,
+        45.37,
+        -29.24
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_c4_anterior_tubercle_of_transverse_process.M",
+      "bone": "Vertebra C4",
+      "label_en": "Anterior tubercle of transverse process",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -19.4,
+        16.03,
+        541.32
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_c4_foramen_transversarium.M",
+      "bone": "Vertebra C4",
+      "label_en": "Foramen transversarium",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -17.9,
+        20.25,
+        537.95
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_c4_groove_for_spinal_nerve.M",
+      "bone": "Vertebra C4",
+      "label_en": "Groove for spinal nerve",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -25.33,
+        17.86,
+        533.63
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_c4_posterior_tubercle_of_transverse_process.M",
+      "bone": "Vertebra C4",
+      "label_en": "Posterior tubercle of transverse process",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -19.4,
+        16.03,
+        541.32
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_c4_uncinate_process_of_vertebra.M",
+      "bone": "Vertebra C4",
+      "label_en": "Uncinate process of vertebra",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -11.42,
+        20.77,
+        547.23
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_annular_epiphysis.M",
+      "bone": "Vertebra L3",
+      "label_en": "Annular epiphysis",
+      "category": "bone_landmark",
+      "pos_mm": [
+        19.29,
+        0.89,
+        105.26
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_costal_part_of_transverse_process.M",
+      "bone": "Vertebra L3",
+      "label_en": "Costal part of transverse process",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -33.08,
+        35.48,
+        95.18
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_inferior_articular_facet_of_vertebra.M",
+      "bone": "Vertebra L3",
+      "label_en": "Inferior articular facet of vertebra",
+      "category": "bone_landmark",
+      "pos_mm": [
+        16.26,
+        48.14,
+        65.81
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_inferior_vertebral_notch.M",
+      "bone": "Vertebra L3",
+      "label_en": "Inferior vertebral notch",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -17.17,
+        30.38,
+        86.81
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_intervertebral_foramen.M",
+      "bone": "Vertebra L3",
+      "label_en": "Intervertebral foramen",
+      "category": "bone_landmark",
+      "pos_mm": [
+        12.36,
+        31.92,
+        104.31
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_intervertebral_surface.M",
+      "bone": "Vertebra L3",
+      "label_en": "Intervertebral surface",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.52,
+        11.15,
+        103.35
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_lamina_of_vertebral_arch.M",
+      "bone": "Vertebra L3",
+      "label_en": "Lamina of vertebral arch",
+      "category": "bone_landmark",
+      "pos_mm": [
+        6.64,
+        46.39,
+        83.65
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_lateral_part_of_transverse_process.M",
+      "bone": "Vertebra L3",
+      "label_en": "Lateral part of transverse process",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -34.3,
+        40.72,
+        94.52
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_pars_interarticularis_of_vertebral_arch.M",
+      "bone": "Vertebra L3",
+      "label_en": "Pars interarticularis of vertebral arch",
+      "category": "bone_landmark",
+      "pos_mm": [
+        15.29,
+        44.06,
+        85.98
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_pedicle_of_vertebral_arch.M",
+      "bone": "Vertebra L3",
+      "label_en": "Pedicle of vertebral arch",
+      "category": "bone_landmark",
+      "pos_mm": [
+        22.29,
+        28.99,
+        94.72
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_spinous_process.M",
+      "bone": "Vertebra L3",
+      "label_en": "Spinous process",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.21,
+        73.91,
+        67.98
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_superior_articular_facet_of_vertebra.M",
+      "bone": "Vertebra L3",
+      "label_en": "Superior articular facet of vertebra",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -15.38,
+        42.17,
+        98.74
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_superior_articular_process_of_vertebra.M",
+      "bone": "Vertebra L3",
+      "label_en": "Superior articular process of vertebra",
+      "category": "bone_landmark",
+      "pos_mm": [
+        18.18,
+        43.96,
+        106.93
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_superior_vertebral_notch.M",
+      "bone": "Vertebra L3",
+      "label_en": "Superior vertebral notch",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -14.5,
+        31.11,
+        100.39
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_transverse_process.M",
+      "bone": "Vertebra L3",
+      "label_en": "Transverse process",
+      "category": "bone_landmark",
+      "pos_mm": [
+        40.3,
+        42.52,
+        96.47
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_vertebral_arch.M",
+      "bone": "Vertebra L3",
+      "label_en": "Vertebral arch",
+      "category": "bone_landmark",
+      "pos_mm": [
+        4.87,
+        46.5,
+        86.47
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_vertebral_body.M",
+      "bone": "Vertebra L3",
+      "label_en": "Vertebral body",
+      "category": "bone_landmark",
+      "pos_mm": [
+        16.75,
+        -1.89,
+        83.22
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_l3_vertebral_foramen.M",
+      "bone": "Vertebra L3",
+      "label_en": "Vertebral foramen",
+      "category": "bone_landmark",
+      "pos_mm": [
+        -0.04,
+        34.86,
+        91.87
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_t8_inferior_costal_facet.M",
+      "bone": "Vertebra T8",
+      "label_en": "Inferior costal facet",
+      "category": "bone_landmark",
+      "pos_mm": [
+        18.19,
+        66.77,
+        298.16
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_t8_superior_costal_facet.M",
+      "bone": "Vertebra T8",
+      "label_en": "Superior costal facet",
+      "category": "bone_landmark",
+      "pos_mm": [
+        14.77,
+        71.64,
+        315.6
+      ]
+    },
+    {
+      "atlas_id": "lm.vertebra_t8_transverse_costal_facet.M",
+      "bone": "Vertebra T8",
+      "label_en": "Transverse costal facet",
+      "category": "bone_landmark",
+      "pos_mm": [
+        29.06,
+        87.77,
+        312.14
+      ]
+    },
+    {
+      "atlas_id": "pivot.lumbosacral_l5_s1.M",
+      "bone": null,
+      "label_en": "Lumbosacral L5 S1",
+      "category": "joint_pivot",
+      "pos_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "atlas_id": "pivot.lumbar_l4_l5.M",
+      "bone": null,
+      "label_en": "Lumbar L4 L5",
+      "category": "joint_pivot",
+      "pos_mm": [
+        0.0,
+        -9.98,
+        34.58
+      ]
+    },
+    {
+      "atlas_id": "pivot.lumbar_l2_l3.M",
+      "bone": null,
+      "label_en": "Lumbar L2 L3",
+      "category": "joint_pivot",
+      "pos_mm": [
+        0.0,
+        -14.59,
+        104.63
+      ]
+    },
+    {
+      "atlas_id": "pivot.thoracolumbar_t12_l1.M",
+      "bone": null,
+      "label_en": "Thoracolumbar T12 L1",
+      "category": "joint_pivot",
+      "pos_mm": [
+        0.0,
+        -2.31,
+        170.68
+      ]
+    },
+    {
+      "atlas_id": "pivot.thoracic_t7.M",
+      "bone": null,
+      "label_en": "Thoracic T7",
+      "category": "joint_pivot",
+      "pos_mm": [
+        -0.0,
+        49.76,
+        324.28
+      ]
+    },
+    {
+      "atlas_id": "pivot.cervicothoracic_c7_t1.M",
+      "bone": null,
+      "label_en": "Cervicothoracic C7 T1",
+      "category": "joint_pivot",
+      "pos_mm": [
+        0.0,
+        4.23,
+        480.42
+      ]
+    },
+    {
+      "atlas_id": "pivot.cervical_c5.M",
+      "bone": null,
+      "label_en": "Cervical C5",
+      "category": "joint_pivot",
+      "pos_mm": [
+        -0.0,
+        14.59,
+        518.39
+      ]
+    },
+    {
+      "atlas_id": "pivot.cervical_c1_c2.M",
+      "bone": null,
+      "label_en": "Cervical C1 C2",
+      "category": "joint_pivot",
+      "pos_mm": [
+        0.02,
+        10.83,
+        568.22
+      ]
+    }
+  ],
+  "surgical_approaches": [
+    {
+      "id": "smith_robinson_cervical",
+      "title_pt": "Via Anterior Cervical (Smith-Robinson)",
+      "region_pt": "Coluna Cervical (C3–C7)",
+      "indications_pt": "ACDF, hérnia discal cervical, mielopatia espondilótica e corpectomia.",
+      "internervous_plane_pt": "Plano entre bainha carotídea (lateral) e eixo traqueoesofágico (medial).",
+      "danger_structures": [
+        "artery.right_common_carotid_artery.R",
+        "artery.vertebral_artery.R",
+        "nerve.white_matter_of_spinal_cord.M"
+      ],
+      "recommended_pose_id": "cervical_acdf_ext",
+      "incision_curve_m": [
+        [
+          -0.042,
+          -0.0574,
+          0.5234
+        ],
+        [
+          -0.015,
+          -0.0654,
+          0.5224
+        ],
+        [
+          0.008,
+          -0.0634,
+          0.5214
+        ]
+      ],
+      "camera_focus": {
+        "target_bl_m": [
+          -0.0,
+          0.0046,
+          0.5184
+        ],
+        "view_dir_bl": [
+          -0.32,
+          -0.94,
+          0.12
+        ],
+        "distance_m": 0.34
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title_pt": "Incisão Transversa Cervical",
+          "layer_badge": "Pele",
+          "description_pt": "Incisão transversa em prega cutânea anterior direita na projeção do nível alvo (C5–C6).",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L4a",
+            "L8b"
+          ],
+          "layer_opacities": {
+            "L8b": 0.72
+          },
+          "show_incision": true
+        },
+        {
+          "step": 2,
+          "title_pt": "Afastamento do ECM",
+          "layer_badge": "Superficial",
+          "description_pt": "Abertura do platisma e afastamento lateral do esternocleidomastóideo.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L4a",
+            "L5",
+            "L6"
+          ],
+          "layer_opacities": {
+            "L4a": 0.32
+          },
+          "show_incision": false
+        },
+        {
+          "step": 3,
+          "title_pt": "Plano Vasculonervoso",
+          "layer_badge": "Vascular",
+          "description_pt": "Dissecção romba medial à bainha carotídea e veia jugular interna, lateral à traqueia/esôfago.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L4b",
+            "L5",
+            "L6"
+          ],
+          "highlight_ids": [
+            "artery.right_common_carotid_artery.R"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 4,
+          "title_pt": "Músculo Longo do Pescoço & A. Vertebral",
+          "layer_badge": "Risco",
+          "description_pt": "Descolamento subperiosteal do longo do pescoço; manter afastadores estritamente mediais aos processos unciformes para proteger a a. vertebral.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L4b",
+            "L5",
+            "L7"
+          ],
+          "highlight_ids": [
+            "artery.vertebral_artery.R",
+            "nerve.white_matter_of_spinal_cord.M"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 5,
+          "title_pt": "Discectomia & Exposição do LLA/LLP",
+          "layer_badge": "Osso/Disco",
+          "description_pt": "Exposição do disco intervertebral, ressecção do ânulo/núcleo e descompressão até o LLP.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "highlight_ids": [
+            "disc.annulus_c5_c6.M",
+            "ligament.posterior_longitudinal_ligament.M"
+          ],
+          "show_incision": false
+        }
+      ]
+    },
+    {
+      "id": "posterior_cervical",
+      "title_pt": "Via Posterior Cervical (Mediana)",
+      "region_pt": "Coluna Cervical (C1–C7)",
+      "indications_pt": "Laminoplastia, laminectomia, fixação de massa lateral e artrodese C1–C2.",
+      "internervous_plane_pt": "Plano avascular pela linha média (ligamento nucal / rafe mediana).",
+      "danger_structures": [
+        "artery.vertebral_artery.R",
+        "artery.vertebral_artery.L",
+        "nerve.white_matter_of_spinal_cord.M"
+      ],
+      "recommended_pose_id": "cervical_post_flex",
+      "incision_curve_m": [
+        [
+          1e-05,
+          0.06274,
+          0.59564
+        ],
+        [
+          0.00022,
+          0.0746,
+          0.49567
+        ],
+        [
+          0.00456,
+          0.09305,
+          0.45652
+        ]
+      ],
+      "camera_focus": {
+        "target_bl_m": [
+          0.0,
+          0.0346,
+          0.5284
+        ],
+        "view_dir_bl": [
+          -0.22,
+          0.96,
+          0.14
+        ],
+        "distance_m": 0.34
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title_pt": "Incisão Mediana Posterior",
+          "layer_badge": "Pele",
+          "description_pt": "Incisão longitudinal mediana entre a protuberância occipital externa e o processo espinhoso de C7.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L8b"
+          ],
+          "layer_opacities": {
+            "L8b": 0.85
+          },
+          "show_incision": true
+        },
+        {
+          "step": 2,
+          "title_pt": "Ligamento Nucal & Trapézio",
+          "layer_badge": "Fáscia",
+          "description_pt": "Dissecção rigorosamente pela linha média avascular através do ligamento nucal.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L4a"
+          ],
+          "layer_opacities": {
+            "L4a": 0.4
+          },
+          "show_incision": false
+        },
+        {
+          "step": 3,
+          "title_pt": "Afastamento Paravertebral",
+          "layer_badge": "Profundo",
+          "description_pt": "Descolamento subperiosteal de esplênios, semiespinhal e multífidos expondo lâminas e massas laterais.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L4b"
+          ],
+          "layer_opacities": {
+            "L4b": 0.38
+          },
+          "show_incision": false
+        },
+        {
+          "step": 4,
+          "title_pt": "Proteção da Artéria Vertebral (V3)",
+          "layer_badge": "Risco",
+          "description_pt": "Cuidado extremo no sulco do arco posterior de C1 (~1,5–2 cm lateral à linha média) e forames transversários.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L5",
+            "L7"
+          ],
+          "highlight_ids": [
+            "artery.vertebral_artery.R",
+            "artery.vertebral_artery.L"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 5,
+          "title_pt": "Lâminas & Massas Laterais",
+          "layer_badge": "Osso",
+          "description_pt": "Exposição óssea completa para parafusos de massa lateral ou laminoplastia open-door.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "highlight_ids": [
+            "bone.atlas_c1.M",
+            "bone.axis_c2.M"
+          ],
+          "show_incision": false
+        }
+      ]
+    },
+    {
+      "id": "posterior_thoracic_pedicle",
+      "title_pt": "Via Posterior Torácica (Pedículos)",
+      "region_pt": "Coluna Torácica (T4–T12)",
+      "indications_pt": "Fraturas toracolombares (AO Spine), escoliose idiopática e parafusos pediculares.",
+      "internervous_plane_pt": "Linha média entre músculos paravertebrais inervados por ramos dorsais segmentares.",
+      "danger_structures": [
+        "nerve.white_matter_of_spinal_cord.M",
+        "artery.thoracic_aorta.M"
+      ],
+      "recommended_pose_id": "anatomical",
+      "incision_curve_m": [
+        [
+          0.01139,
+          0.1045,
+          0.41135
+        ],
+        [
+          0.0129,
+          0.11307,
+          0.3261
+        ],
+        [
+          0.01777,
+          0.10413,
+          0.24216
+        ]
+      ],
+      "camera_focus": {
+        "target_bl_m": [
+          0.0,
+          0.0598,
+          0.3243
+        ],
+        "view_dir_bl": [
+          -0.3,
+          0.94,
+          0.14
+        ],
+        "distance_m": 0.44
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title_pt": "Incisão Mediana Torácica",
+          "layer_badge": "Pele",
+          "description_pt": "Marcação longitudinal sobre os processos espinhosos torácicos guiada por radioscopia.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L8b"
+          ],
+          "layer_opacities": {
+            "L8b": 0.85
+          },
+          "show_incision": true
+        },
+        {
+          "step": 2,
+          "title_pt": "Trapézio, Romboides & Fáscia",
+          "layer_badge": "Superficial",
+          "description_pt": "Abertura longitudinal da fáscia superficial e inserções mediais de trapézio e romboides.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L4a",
+            "L8a"
+          ],
+          "layer_opacities": {
+            "L4a": 0.35
+          },
+          "show_incision": false
+        },
+        {
+          "step": 3,
+          "title_pt": "Eretor da Espinha & Multífidos",
+          "layer_badge": "Profundo",
+          "description_pt": "Elevação subperiosteal lateral até as pontas dos processos transversos torácicos.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L4b"
+          ],
+          "layer_opacities": {
+            "L4b": 0.32
+          },
+          "show_incision": false
+        },
+        {
+          "step": 4,
+          "title_pt": "Medula Espinal & Aorta Anterior",
+          "layer_badge": "Risco",
+          "description_pt": "Evitar violação medial do pedículo (medula torácica) e perfuração anterior (aorta torácica descendente).",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L5",
+            "L7"
+          ],
+          "highlight_ids": [
+            "nerve.white_matter_of_spinal_cord.M",
+            "artery.thoracic_aorta.M"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 5,
+          "title_pt": "Entrada Pedicular & Facetas",
+          "layer_badge": "Osso",
+          "description_pt": "Exposição óssea das articulações facetárias e junção processo transverso / pars para instrumentação.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "highlight_ids": [
+            "bone.vertebra_t7.M",
+            "bone.vertebra_t8.M"
+          ],
+          "show_incision": false
+        }
+      ]
+    },
+    {
+      "id": "lumbar_microdiscectomy",
+      "title_pt": "Microdiscectomia Lombar (L4–L5)",
+      "region_pt": "Coluna Lombar (L4–S1)",
+      "indications_pt": "Hérnia discal lombar sintomática, estenose de canal e síndrome da cauda equina.",
+      "internervous_plane_pt": "Elevação subperiosteal do multífido (ramos dorsais) / rafe da fáscia toracolombar.",
+      "danger_structures": [
+        "nerve.cauda_equina.M",
+        "nerve.spinal_dura.M",
+        "artery.abdominal_aorta.M"
+      ],
+      "recommended_pose_id": "lumbar_flexion",
+      "incision_curve_m": [
+        [
+          0.00083,
+          0.07612,
+          0.07855
+        ],
+        [
+          0.00067,
+          0.08258,
+          0.03351
+        ],
+        [
+          -0.00012,
+          0.0893,
+          -0.00919
+        ]
+      ],
+      "camera_focus": {
+        "target_bl_m": [
+          0.0,
+          0.0,
+          0.0346
+        ],
+        "view_dir_bl": [
+          -0.36,
+          0.92,
+          0.16
+        ],
+        "distance_m": 0.34
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title_pt": "Incisão Mediana Lombar (L4–L5)",
+          "layer_badge": "Pele",
+          "description_pt": "Incisão longitudinal curta (3–5 cm) centrada no espaço interlaminar L4–L5 confirmado por radioscopia.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L8b"
+          ],
+          "layer_opacities": {
+            "L8b": 0.82
+          },
+          "show_incision": true
+        },
+        {
+          "step": 2,
+          "title_pt": "Fáscia Toracolombar",
+          "layer_badge": "Fáscia",
+          "description_pt": "Abertura longitudinal do folheto posterior da fáscia toracolombar justa-espinhosa.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L8a"
+          ],
+          "layer_opacities": {
+            "L8a": 0.65
+          },
+          "show_incision": false
+        },
+        {
+          "step": 3,
+          "title_pt": "Descolamento dos Multífidos",
+          "layer_badge": "Profundo",
+          "description_pt": "Elevação subperiosteal lateral preservando a cápsula facetária L4–L5.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L4b"
+          ],
+          "layer_opacities": {
+            "L4b": 0.32
+          },
+          "show_incision": false
+        },
+        {
+          "step": 4,
+          "title_pt": "Ligamento Amarelo & Saco Dural",
+          "layer_badge": "Risco",
+          "description_pt": "Laminotomia inferior de L4 e abertura cuidadosa do ligamento amarelo protegendo dura-máter e cauda equina.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L7"
+          ],
+          "highlight_ids": [
+            "ligament.ligamenta_flava.M",
+            "nerve.cauda_equina.M",
+            "nerve.spinal_dura.M"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 5,
+          "title_pt": "Disco & Núcleo Pulposo L4–L5",
+          "layer_badge": "Osso/Disco",
+          "description_pt": "Retração medial suave da raiz/saco dural e remoção do fragmento extruso do núcleo pulposo L4–L5.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L7"
+          ],
+          "highlight_ids": [
+            "disc.annulus_l4_l5.M",
+            "disc.nucleus_l4_l5.M"
+          ],
+          "show_incision": false
+        }
+      ]
+    },
+    {
+      "id": "alif_anterior_lumbar",
+      "title_pt": "Via Anterior Lombar (ALIF L5–S1)",
+      "region_pt": "Transição Lombossacral (L4–S1)",
+      "indications_pt": "Artrodese intersomática anterior, restauração de lordose e espondilolistese.",
+      "internervous_plane_pt": "Acesso retroperitoneal medial ao músculo psoas maior, janela infra-bifurcação vascular.",
+      "danger_structures": [
+        "artery.abdominal_aorta.M",
+        "vein.inferior_vena_cava_abdominal_part.M",
+        "vein.common_iliac_vein.L"
+      ],
+      "recommended_pose_id": "lumbar_extension",
+      "incision_curve_m": [
+        [
+          0.025,
+          -0.145,
+          0.035
+        ],
+        [
+          0.0,
+          -0.15,
+          0.02
+        ],
+        [
+          -0.025,
+          -0.145,
+          0.005
+        ]
+      ],
+      "camera_focus": {
+        "target_bl_m": [
+          0.0,
+          -0.01,
+          0.03
+        ],
+        "view_dir_bl": [
+          0.24,
+          -0.96,
+          0.14
+        ],
+        "distance_m": 0.42
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title_pt": "Incisão Abdominal Anterior",
+          "layer_badge": "Pele/Plano",
+          "description_pt": "Acesso Pfannenstiel ou paramediano esquerdo retroperitoneal focado em L5–S1.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L1_contexto",
+            "L5",
+            "L6"
+          ],
+          "layer_opacities": {
+            "L1_contexto": 0.35
+          },
+          "show_incision": true
+        },
+        {
+          "step": 2,
+          "title_pt": "Plano Medial ao Psoas",
+          "layer_badge": "Profundo",
+          "description_pt": "Rebatimento peritoneal para direita e exposição anterior sobre o psoas e promontório.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L4b",
+            "L5",
+            "L6"
+          ],
+          "layer_opacities": {
+            "L4b": 0.42
+          },
+          "show_incision": false
+        },
+        {
+          "step": 3,
+          "title_pt": "Bifurcação Aorto-Ilíaca",
+          "layer_badge": "Vascular",
+          "description_pt": "Identificação da bifurcação aórtica e da veia ilíaca comum esquerda cruzando sobre L5–S1.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L5",
+            "L6"
+          ],
+          "highlight_ids": [
+            "artery.abdominal_aorta.M",
+            "vein.common_iliac_vein.L"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 4,
+          "title_pt": "Ligadura Vasos Sacrais Medianos",
+          "layer_badge": "Risco",
+          "description_pt": "Ligadura segura dos vasos sacrais medianos e afastamento lateral das estruturas ilíacas.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3",
+            "L5",
+            "L6"
+          ],
+          "highlight_ids": [
+            "artery.median_sacral_artery.M",
+            "vein.inferior_vena_cava_abdominal_part.M"
+          ],
+          "show_incision": false
+        },
+        {
+          "step": 5,
+          "title_pt": "Janela Discal L5–S1",
+          "layer_badge": "Osso/Disco",
+          "description_pt": "Incisão do LLA e discectomia ampla L5–S1 com preservação das placas terminais para cage lordótico.",
+          "visible_layers": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "highlight_ids": [
+            "disc.annulus_l5_s1.M",
+            "ligament.anterior_longitudinal_ligament.M"
+          ],
+          "show_incision": false
+        }
+      ]
+    }
+  ],
+  "rig_spec": {
+    "armature_name": "Atlas_Rig",
+    "bones": [
+      "root",
+      "lumbar_lower",
+      "lumbar_upper",
+      "thoracic",
+      "cervical"
+    ],
+    "primary_anim_joint": "lumbar_flex",
+    "joints": [
+      {
+        "id": "lumbar_flex",
+        "label_pt": "Lombar — Flexão / Extensão",
+        "bone": "lumbar_lower",
+        "axis_bl": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axis_three": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "min_deg": -25,
+        "max_deg": 50,
+        "default_deg": 0,
+        "coupled": [
+          {
+            "bone": "lumbar_upper",
+            "axis_bl": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "axis_three": [
+              1.0,
+              0.0,
+              -0.0
+            ],
+            "ratio": 0.85
+          }
+        ]
+      },
+      {
+        "id": "lumbar_lat",
+        "label_pt": "Lombar — Inclinação Lat. (D/E)",
+        "bone": "lumbar_lower",
+        "axis_bl": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "axis_three": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "min_deg": -25,
+        "max_deg": 25,
+        "default_deg": 0,
+        "coupled": [
+          {
+            "bone": "lumbar_upper",
+            "axis_bl": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "axis_three": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "ratio": 0.7
+          }
+        ]
+      },
+      {
+        "id": "thoracic_flex",
+        "label_pt": "Torácica — Flexão / Extensão",
+        "bone": "thoracic",
+        "axis_bl": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axis_three": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "min_deg": -15,
+        "max_deg": 35,
+        "default_deg": 0
+      },
+      {
+        "id": "thoracic_rot",
+        "label_pt": "Torácica — Rotação Axial (D/E)",
+        "bone": "thoracic",
+        "axis_bl": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "axis_three": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "min_deg": -35,
+        "max_deg": 35,
+        "default_deg": 0
+      },
+      {
+        "id": "cervical_flex",
+        "label_pt": "Cervical — Flexão / Extensão",
+        "bone": "cervical",
+        "axis_bl": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axis_three": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "min_deg": -45,
+        "max_deg": 50,
+        "default_deg": 0
+      },
+      {
+        "id": "cervical_rot",
+        "label_pt": "Cervical — Rotação Axial (D/E)",
+        "bone": "cervical",
+        "axis_bl": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "axis_three": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "min_deg": -60,
+        "max_deg": 60,
+        "default_deg": 0
+      }
+    ],
+    "pose_presets": [
+      {
+        "id": "anatomical",
+        "label_pt": "Posição Anatômica (0°)",
+        "angles_deg": {}
+      },
+      {
+        "id": "lumbar_flexion",
+        "label_pt": "Flexão Lombar (Abertura)",
+        "angles_deg": {
+          "lumbar_flex": 16,
+          "thoracic_flex": 5
+        }
+      },
+      {
+        "id": "lumbar_extension",
+        "label_pt": "Extensão Lombar (ALIF)",
+        "angles_deg": {
+          "lumbar_flex": -12,
+          "thoracic_flex": -4
+        }
+      },
+      {
+        "id": "cervical_acdf_ext",
+        "label_pt": "Extensão Cervical (ACDF)",
+        "angles_deg": {
+          "cervical_flex": -22
+        }
+      },
+      {
+        "id": "cervical_post_flex",
+        "label_pt": "Flexão Cervical (Posterior)",
+        "angles_deg": {
+          "cervical_flex": 32
+        }
+      },
+      {
+        "id": "axial_rotation_r",
+        "label_pt": "Rotação Axial Direita",
+        "angles_deg": {
+          "thoracic_rot": 22,
+          "cervical_rot": 40
+        }
+      }
+    ]
+  }
+}

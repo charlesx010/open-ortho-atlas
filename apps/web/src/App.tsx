@@ -93,12 +93,32 @@ const REGION_CONFIGS: Record<RegionKey, RegionConfig> = {
       ['ankle', 'Tornozelo/Pé'],
     ],
   },
+  spine: {
+    key: 'spine',
+    regionId: '03_coluna_vertebral',
+    shortLabel: 'Coluna',
+    label: 'Coluna Vertebral',
+    catalogUrl: './data/spine_catalog.json',
+    modelsBase: './models/spine',
+    fileSlug: 'spine',
+    blenderApproach: 'lumbar_microdiscectomy',
+    blenderBone: 'bone.vertebra_l4.M',
+    views: [
+      ['anterior', 'Anterior'],
+      ['posterior', 'Posterior'],
+      ['lateral', 'Lateral'],
+      ['oblique_3_4', '3/4 Oblíqua'],
+      ['cervical', 'Cervical'],
+      ['thoracic', 'Torácica'],
+      ['lumbar', 'Lombar'],
+    ],
+  },
 };
 
 function getInitialRegion(): RegionKey {
   try {
     const param = new URLSearchParams(window.location.search).get('region');
-    if (param === 'lower_limb' || param === 'upper_limb') return param;
+    if (param === 'lower_limb' || param === 'upper_limb' || param === 'spine') return param;
   } catch {
     // ignore URL parsing errors
   }
@@ -519,7 +539,7 @@ export default function App() {
         </div>
 
         <div className="region-switcher" role="group" aria-label="Selecionar região anatômica">
-          {(['upper_limb', 'lower_limb'] as RegionKey[]).map((rk) => (
+          {(['upper_limb', 'lower_limb', 'spine'] as RegionKey[]).map((rk) => (
             <button
               key={rk}
               className={`region-btn ${regionKey === rk ? 'active' : ''}`}
@@ -702,7 +722,7 @@ export default function App() {
           {activeTab === 'approaches' && catalog && (
             <>
               <div>
-                <div className="section-label">6 Acessos Cirúrgicos (Pele → Osso)</div>
+                <div className="section-label">{catalog.surgical_approaches.length} Acessos Cirúrgicos (Pele → Osso)</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {catalog.surgical_approaches.map((ap) => (
                     <button
@@ -839,6 +859,9 @@ export default function App() {
                     <RotateCcw size={13} /> Posição anatômica (0°)
                   </button>
                 </div>
+                <button className="action-btn" onClick={() => engineRef.current?.frameVisibleScene()}>
+                  <Focus size={13} /> Enquadrar pose
+                </button>
               </>
             ) : (
               <div className="layer-row" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -1122,7 +1145,7 @@ export default function App() {
             </p>
             <pre>{`import atlas_loader as atlas
 atlas.load_region("${activeRegionCfg.regionId}", side="R")
-atlas.set_pose_preset("${regionKey === 'upper_limb' ? 'kocher_pronation' : 'tka_flexion_90'}")
+atlas.set_pose_preset("${regionKey === 'upper_limb' ? 'kocher_pronation' : regionKey === 'lower_limb' ? 'tka_flexion_90' : 'lumbar_flexion'}")
 atlas.set_surgical_approach("${activeRegionCfg.blenderApproach}", step=4)
 atlas.cut_skin_window("${activeRegionCfg.blenderApproach}", width_mm=48)
 atlas.fracture_bone("${activeRegionCfg.blenderBone}", ...)`}</pre>

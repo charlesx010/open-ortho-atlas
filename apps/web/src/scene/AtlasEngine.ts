@@ -711,9 +711,64 @@ export class AtlasEngine {
       case 'ankle':
         this.tweenCamera(ankle.clone().add(new THREE.Vector3(-0.26, 0.02, 0.24)), ankle.clone().add(new THREE.Vector3(0, -0.02, 0.02)));
         break;
+      case 'oblique_3_4':
+        this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(-fullDist * 0.56, fullDist * 0.14, fullDist * 0.82)), fullCenter);
+        break;
+      case 'cervical': {
+        const c5 = blenderToThree([(piv.cervical_c5?.[0] ?? 0) / 1000, (piv.cervical_c5?.[1] ?? 0) / 1000, (piv.cervical_c5?.[2] ?? 520) / 1000]);
+        this.tweenCamera(c5.clone().add(new THREE.Vector3(-0.18, 0.04, 0.34)), c5);
+        break;
+      }
+      case 'thoracic': {
+        const t7 = blenderToThree([(piv.thoracic_t7?.[0] ?? 0) / 1000, (piv.thoracic_t7?.[1] ?? 0) / 1000, (piv.thoracic_t7?.[2] ?? 330) / 1000]);
+        this.tweenCamera(t7.clone().add(new THREE.Vector3(-0.42, 0.04, -0.34)), t7);
+        break;
+      }
+      case 'lumbar': {
+        const l45 = blenderToThree([(piv.lumbar_l4_l5?.[0] ?? 0) / 1000, (piv.lumbar_l4_l5?.[1] ?? 0) / 1000, (piv.lumbar_l4_l5?.[2] ?? 35) / 1000]);
+        this.tweenCamera(l45.clone().add(new THREE.Vector3(-0.28, 0.04, -0.26)), l45);
+        break;
+      }
+      case 'sacrum': {
+        const l5s1 = blenderToThree([(piv.lumbosacral_l5_s1?.[0] ?? 0) / 1000, (piv.lumbosacral_l5_s1?.[1] ?? 0) / 1000, (piv.lumbosacral_l5_s1?.[2] ?? 0) / 1000]);
+        this.tweenCamera(l5s1.clone().add(new THREE.Vector3(0.14, 0.04, 0.42)), l5s1);
+        break;
+      }
       default:
         this.tweenCamera(fullCenter.clone().add(new THREE.Vector3(0, 0.02, fullDist)), fullCenter);
     }
+  }
+
+  public frameVisibleScene() {
+    this.scene.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    for (const r of this.allRecords) {
+      if (!r.mesh.visible) continue;
+      if (r.mesh instanceof THREE.SkinnedMesh) {
+        r.mesh.computeBoundingBox();
+        if (r.mesh.boundingBox) {
+          const b = r.mesh.boundingBox.clone().applyMatrix4(r.mesh.matrixWorld);
+          box.union(b);
+        }
+      } else {
+        box.expandByObject(r.mesh);
+      }
+    }
+    if (box.isEmpty()) {
+      box.copy(this.globalBounds);
+    }
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(0.4, this.camera.aspect));
+    const maxDim = Math.max(size.x, size.y, size.z, 0.25);
+    const distH = (size.y * 0.65) / Math.max(0.1, Math.tan(vFov / 2));
+    const distW = (size.x * 0.65) / Math.max(0.1, Math.tan(hFov / 2));
+    const dist = Math.max(distH, distW, maxDim * 1.15) + size.z * 0.55;
+    const dir = this.camera.position.clone().sub(this.controls.target);
+    if (dir.lengthSq() < 1e-6) dir.set(0, 0.02, 1);
+    dir.normalize();
+    this.tweenCamera(center.clone().addScaledVector(dir, dist), center, 0.55);
   }
 
   private applyCurrentPoseToBones() {

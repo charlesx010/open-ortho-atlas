@@ -197,13 +197,80 @@ def test_lower_limb(side):
     print(f"  PASS reset_pose error: {err:.3f} mm")
 
 
+def test_spine():
+    print("\n=== Spine Articulation (M) ===")
+    ctx = atlas.load_region("03_coluna_vertebral", side="R")
+    assert ctx["has_rig"], "Expected has_rig=True for 03_coluna_vertebral"
+    arm = bpy.data.objects.get("Atlas_Rig")
+    assert arm and len(arm.pose.bones) == 5, f"Expected 5 bones, got {len(arm.pose.bones) if arm else 0}"
+
+    l1_name = "bone.vertebra_l1.M"
+    c1_name = "bone.atlas_c1.M"
+    sac_name = "bone.sacrum.M"
+
+    l1_rest = _mean_mm(_eval_world_pts(l1_name))
+    c1_rest = _mean_mm(_eval_world_pts(c1_name))
+    sac_rest = _mean_mm(_eval_world_pts(sac_name))
+
+    # 1) Lumbar flexion 40°: L1 moves anterior (-Y) > 25 mm while sacrum stays stable (< 2 mm)
+    atlas.set_pose({"lumbar_flex": 40})
+    l1_fl = _mean_mm(_eval_world_pts(l1_name))
+    sac_fl = _mean_mm(_eval_world_pts(sac_name))
+    dy_l1 = l1_fl.y - l1_rest.y
+    d_sac = (sac_fl - sac_rest).length
+    assert dy_l1 < -25.0 and d_sac < 2.0, f"lumbar_flex 40° failed: dy_l1={dy_l1:.1f}mm d_sac={d_sac:.2f}mm"
+    print(f"  PASS lumbar_flex 40°: L1 dy={dy_l1:.1f} mm, dz={l1_fl.z - l1_rest.z:.1f} mm, sacrum_shift={d_sac:.2f} mm")
+
+    # 2) Cervical flexion 35°: C1 moves anterior (-Y) > 20 mm
+    atlas.set_pose({"cervical_flex": 35})
+    c1_fl = _mean_mm(_eval_world_pts(c1_name))
+    dy_c1 = c1_fl.y - c1_rest.y
+    assert dy_c1 < -20.0, f"cervical_flex 35° failed: dy_c1={dy_c1:.1f}mm"
+    print(f"  PASS cervical_flex 35°: C1 dy={dy_c1:.1f} mm, dz={c1_fl.z - c1_rest.z:.1f} mm")
+
+    # 3) Cervical axial rotation 45°: anterior arch of C1 turns toward -X
+    c1_pts0 = _eval_world_pts(c1_name)
+    idx_c1_ant = _pick_anterior_band(c1_pts0, band_m=0.012)
+    c1_ant_rest = _mean_mm(c1_pts0, idx_c1_ant)
+    atlas.set_pose({"cervical_rot": 45})
+    c1_ant_rot = _mean_mm(_eval_world_pts(c1_name), idx_c1_ant)
+    dx_c1_rot = c1_ant_rot.x - c1_ant_rest.x
+    assert dx_c1_rot < -5.0, f"cervical_rot 45° failed: dx={dx_c1_rot:.1f}mm"
+    print(f"  PASS cervical_rot 45°: C1 anterior arch dx={dx_c1_rot:.1f} mm")
+
+    # 4) Pose presets + reset accuracy (< 0.5 mm)
+    atlas.set_pose_preset("lumbar_flexion")
+    atlas.set_pose_preset("cervical_acdf_ext")
+    atlas.set_pose_preset("axial_rotation_r")
+    atlas.reset_pose()
+    l1_rst = _mean_mm(_eval_world_pts(l1_name))
+    c1_rst = _mean_mm(_eval_world_pts(c1_name))
+    err = max((l1_rst - l1_rest).length, (c1_rst - c1_rest).length)
+    assert err < 0.5, f"spine reset_pose drift: {err:.3f}mm"
+    print(f"  PASS reset_pose max error: {err:.3f} mm")
+
+    # 5) V4.2 video bridge smoke checks: frame_camera, project_landmarks_2d, load_implant
+    atlas.frame_camera("oblique_3_4_ant", target=[l1_name, "bone.vertebra_l4.M", sac_name], aspect=(9, 16), resolution=(540, 960))
+    proj = atlas.project_landmarks_2d([l1_name, "bone.vertebra_l4.M", sac_name])
+    assert all(k in proj and proj[k]["in_frame"] for k in (l1_name, "bone.vertebra_l4.M", sac_name)), f"Projection failed: {proj}"
+    print(f"  PASS project_landmarks_2d: {proj}")
+
+    imp = atlas.load_implant("placa_lcp_bloqueada_6furos", location=(0.0, -0.05, 0.05), material="titanium")
+    assert len(imp) >= 1 and any(o.type == "MESH" for o in imp), "load_implant returned no meshes"
+    max_dim = max(imp[0].dimensions)
+    assert 0.09 < max_dim < 0.14, f"Expected implant normalized to meters (~0.112 m), got max_dim={max_dim:.4f} m"
+    print(f"  PASS load_implant(placa_lcp_bloqueada_6furos): loaded {len(imp)} objects, max_dim={max_dim:.4f} m")
+
+
 def main():
     test_upper_limb("R")
     test_upper_limb("L")
     test_lower_limb("R")
     test_lower_limb("L")
-    print("\nALL ARTICULATION V3 TESTS PASSED (UPPER + LOWER, R + L)!")
+    test_spine()
+    print("\nALL ARTICULATION V3 + VIDEO BRIDGE TESTS PASSED (UPPER + LOWER + SPINE)!")
 
 
 if __name__ == "__main__":
     main()
+

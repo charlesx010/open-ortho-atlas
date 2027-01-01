@@ -1,0 +1,58 @@
+{
+  "recipe_id": "03_quadril_kocher_langenbeck",
+  "title_pt": "Acetábulo / Quadril Posterior — Kocher-Langenbeck & Nervo Isquiático",
+  "region_id": "02_membro_inferior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_kl_ciatico_9x16",
+      "format": "9:16",
+      "approach_id": "kocher_langenbeck",
+      "step": 4,
+      "pose_preset": "kocher_langenbeck_safe",
+      "include_context": true,
+      "view": "posterolateral_hip",
+      "target": ["bone.hip_bone.R", "bone.femur.R"],
+      "margin": 1.25,
+      "callout_ids": ["nerve.sciatic.R", "bone.femur.R"]
+    },
+    {
+      "id": "02_colo_femur_parafusos_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L5"],
+      "fracture": {
+        "bone_id": "bone.femur.R",
+        "plane_co": [-0.025, 0.0, -0.015],
+        "plane_no": [0.75, 0.0, -0.66],
+        "displacement_mm": [0, 0, 4],
+        "rotation_deg": [0, 12, 0]
+      },
+      "implants": [
+        {
+          "name": "parafuso_canulado_stardrive_4mm",
+          "location": [-0.060, 0.008, -0.036],
+          "rotation_deg": [-32, 0, -86],
+          "scale": 1.45,
+          "material": "titanium"
+        }
+      ],
+      "highlights": [{"ids": "artery.medial_circumflex_femoral.R", "color": "artery", "strength": 0.65}],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.hip_bone.R", "bone.femur.R.proximal"],
+      "margin": 1.32,
+      "callout_ids": ["artery.medial_circumflex_femoral.R", "implant.parafuso_canulado_stardrive_4mm"]
+    },
+    {
+      "id": "03_kl_aula_16x9",
+      "format": "16:9",
+      "approach_id": "kocher_langenbeck",
+      "step": 4,
+      "pose_preset": "kocher_langenbeck_safe",
+      "view": "oblique_3_4_post",
+      "target": ["bone.hip_bone.R", "bone.femur.R"],
+      "margin": 1.35,
+      "callout_ids": ["nerve.sciatic.R"]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 {
   "region_id": "01_membro_superior",
   "title_pt": "Membro Superior Direito Completo",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 341,
-  "total_meshopt_mb": 4.4,
+  "total_meshopt_mb": 4.41,
   "joint_pivots_mm": {
     "shoulder_gh": [
       0.0,
@@ -56,7 +56,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 102,
-      "meshopt_kb": 803.8,
+      "meshopt_kb": 804.6,
       "description_pt": "Inclui as 12 polias flexoras reais (A1–A5, C1–C3, polegar) e membrana interóssea."
     },
     {

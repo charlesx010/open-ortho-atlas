@@ -1,0 +1,41 @@
+{
+  "recipe_id": "04_joelho_atj_parapatelar",
+  "title_pt": "Joelho — Via Parapatelar Medial & ATJ a 90°",
+  "region_id": "02_membro_inferior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_atj_flex90_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L3", "L4a", "L4b", "L5", "L7"],
+      "pose_preset": "tka_flexion_90",
+      "highlights": [{"ids": "ligament.patellar.R", "color": "alert", "strength": 0.55}],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.femur.R", "bone.patella.R", "bone.tibia.R"],
+      "margin": 1.25,
+      "callout_ids": ["bone.patella.R", "ligament.patellar.R", "ligament.anterior_cruciate.R"]
+    },
+    {
+      "id": "02_parapatelar_p4_9x16",
+      "format": "9:16",
+      "approach_id": "medial_parapatellar",
+      "step": 4,
+      "pose_preset": "tka_flexion_90",
+      "view": "knee_anterior",
+      "target": ["bone.femur.R", "bone.patella.R", "bone.tibia.R"],
+      "margin": 1.25,
+      "callout_ids": ["ligament.anterior_cruciate.R", "meniscus.medial.R"]
+    },
+    {
+      "id": "03_atj_aula_16x9",
+      "format": "16:9",
+      "layers": ["L1", "L2", "L3", "L5", "L7"],
+      "pose_preset": "tka_flexion_90",
+      "view": "lateral",
+      "target": ["bone.femur.R", "bone.patella.R", "bone.tibia.R"],
+      "margin": 1.32,
+      "callout_ids": ["bone.patella.R", "ligament.patellar.R"]
+    }
+  ]
+}

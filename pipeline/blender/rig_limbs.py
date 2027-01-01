@@ -68,7 +68,7 @@ LAYER_COLS_UPPER = {
     "L4a": "L4a_musculos_superficiais",
     "L4b": "L4b_musculos_profundos",
     "L5": "L5_arterias",
-    "L6": "L6_veins" if False else "L6_veias",
+    "L6": "L6_veias",
     "L7": "L7_nervos_plexos",
     "L8a": "L8a_fascias_retinculos",
     "L8b": "L8b_pele",
@@ -562,7 +562,7 @@ def rig_upper_limb():
     }
     thorax_locked_kw = (
         "clavicle", "sternoclavicular", "acromioclavicular", "coracoclavicular",
-        "conoid", "trapezoid", "coracoacromial", "transverse_scapular",
+        "conoid", "trapezoid_ligament", "coracoacromial", "transverse_scapular",
         "subclavius", "serratus", "rhomboid", "levator_scapulae", "trapezius",
         "pectoralis_minor", "brachiocephalic", "subclavian", "suprascapular",
         "long_thoracic", "dorsal_scapular", "accessory_xi",
@@ -616,6 +616,7 @@ def rig_upper_limb():
         lyr = obj.get("layer", "")
         al = aid.lower()
         count += 1
+        obj_zmax = max(((obj.matrix_world @ v.co).z for v in obj.data.vertices), default=-999.0)
 
         if lyr == "L1_contexto" or aid in root_rigid_ids:
             _assign_rigid(obj, arm_obj, bone_names, "root")
@@ -627,7 +628,7 @@ def rig_upper_limb():
             _assign_rigid(obj, arm_obj, bone_names, "forearm_radius")
         elif lyr == "L1" or aid == "nail.hand.R":
             _assign_rigid(obj, arm_obj, bone_names, "hand")
-        elif any(k in al for k in thorax_locked_kw):
+        elif obj_zmax > -0.15 and any(k in al for k in thorax_locked_kw):
             _assign_rigid(obj, arm_obj, bone_names, "root")
         elif any(k in al for k in elbow_anchor_kw):
             _assign_weights(obj, arm_obj, bone_names, weight_elbow_anchor)
@@ -846,6 +847,176 @@ def rig_lower_limb():
     return stats
 
 
+SPINE_GLB_FILES = {
+    "L1": "L1_bones.glb",
+    "L1_contexto": "L1_axial_context.glb",
+    "L2": "L2_cartilage.glb",
+    "L3": "L3_ligaments_bursas.glb",
+    "L4a": "L4a_muscles_superficial.glb",
+    "L4b": "L4b_muscles_deep.glb",
+    "L5": "L5_arteries.glb",
+    "L6": "L6_veins.glb",
+    "L7": "L7_nerves.glb",
+    "L8a": "L8a_fascia.glb",
+    "L8b": "L8b_skin.glb",
+}
+
+LAYER_COLS_SPINE = {
+    **LAYER_COLS_UPPER,
+    "L1_contexto": "L1_contexto_axial",
+}
+
+
+def rig_spine():
+    print("\n================ RIGGING 03_coluna_vertebral ================")
+    blend_path = os.path.join(ATLAS_ROOT, "regioes/03_coluna_vertebral/03_coluna_vertebral.blend")
+    cat_paths = [
+        os.path.join(REPO_ROOT, "data/spine/spine_catalog.json"),
+        os.path.join(REPO_ROOT, "apps/web/public/data/spine_catalog.json"),
+        os.path.join(ATLAS_ROOT, "regioes/03_coluna_vertebral/03_coluna_vertebral_catalog.json"),
+    ]
+    out_glb_dir = os.path.join(REPO_ROOT, "apps/web/public/models/spine")
+
+    with open(cat_paths[0], "r", encoding="utf-8") as f:
+        cat = json.load(f)
+
+    bpy.ops.wm.open_mainfile(filepath=blend_path)
+    _clean_existing_rig()
+
+    piv = cat["joint_pivots_mm"]
+    p_l5s1 = Vector(piv["lumbosacral_l5_s1"]) / 1000.0
+    p_l23 = Vector(piv["lumbar_l2_l3"]) / 1000.0
+    p_t12l1 = Vector(piv["thoracolumbar_t12_l1"]) / 1000.0
+    p_c7t1 = Vector(piv["cervicothoracic_c7_t1"]) / 1000.0
+    p_c1 = _mesh_center("bone.atlas_c1.M", p_c7t1 + Vector((0.0, 0.0, 0.12)))
+
+    # Verified Blender Z-up right-hand axes (vertebrae stack UP +Z):
+    # +X x +Z = -Y (anterior flexion); -Y x +Z = -X (right lateral bend); -Z x -Y = -X (right axial rotation)
+    ax_flex = Vector((1.0, 0.0, 0.0))
+    ax_lat_r = Vector((0.0, -1.0, 0.0))
+    ax_rot_r = Vector((0.0, 0.0, -1.0))
+
+    bone_defs = [
+        ("root", None, Vector((0.0, p_l5s1.y, p_l5s1.z - 0.08)), p_l5s1),
+        ("lumbar_lower", "root", p_l5s1, p_l23),
+        ("lumbar_upper", "lumbar_lower", p_l23, p_t12l1),
+        ("thoracic", "lumbar_upper", p_t12l1, p_c7t1),
+        ("cervical", "thoracic", p_c7t1, p_c1 + Vector((0.0, 0.0, 0.02))),
+    ]
+    bone_names = [b[0] for b in bone_defs]
+    arm_obj = _create_armature(bone_defs)
+
+    pelvis_rigid = {
+        "bone.sacrum.M", "bone.coccyx.M", "cartilage.sacrococcygeal_symphysis.M",
+    }
+    pelvic_lig_kw = ("sacroiliac", "sacrospinous", "sacrotuberous", "iliolumbar", "intercornual")
+    lumbar_lower_bones = {"bone.vertebra_l5.M", "bone.vertebra_l4.M"}
+    lumbar_upper_bones = {"bone.vertebra_l3.M", "bone.vertebra_l2.M", "bone.vertebra_l1.M"}
+    thoracic_bones = {f"bone.vertebra_t{i}.M" for i in range(1, 13)}
+    cervical_bones = {"bone.atlas_c1.M", "bone.axis_c2.M"} | {f"bone.vertebra_c{i}.M" for i in range(3, 8)}
+
+    def weight_spine_soft(v, band=0.032):
+        z = v.z
+        s1 = smoothstep(p_l5s1.z - band, p_l5s1.z + band, z)
+        s2 = smoothstep(p_l23.z - band, p_l23.z + band, z)
+        s3 = smoothstep(p_t12l1.z - band, p_t12l1.z + band, z)
+        s4 = smoothstep(p_c7t1.z - band, p_c7t1.z + band, z)
+        return {
+            "root": 1.0 - s1,
+            "lumbar_lower": s1 * (1.0 - s2),
+            "lumbar_upper": s1 * s2 * (1.0 - s3),
+            "thoracic": s1 * s2 * s3 * (1.0 - s4),
+            "cervical": s1 * s2 * s3 * s4,
+        }
+
+    count = 0
+    for obj in sorted(bpy.data.objects, key=lambda o: o.name):
+        if obj.type != "MESH" or obj.get("layer") not in SPINE_GLB_FILES:
+            continue
+        aid = str(obj.get("atlas_id", obj.name))
+        lyr = obj.get("layer", "")
+        al = aid.lower()
+        count += 1
+
+        if lyr == "L1_contexto" or aid in pelvis_rigid:
+            _assign_rigid(obj, arm_obj, bone_names, "root")
+        elif aid in lumbar_lower_bones:
+            _assign_rigid(obj, arm_obj, bone_names, "lumbar_lower")
+        elif aid in lumbar_upper_bones:
+            _assign_rigid(obj, arm_obj, bone_names, "lumbar_upper")
+        elif aid in thoracic_bones:
+            _assign_rigid(obj, arm_obj, bone_names, "thoracic")
+        elif aid in cervical_bones:
+            _assign_rigid(obj, arm_obj, bone_names, "cervical")
+        elif any(k in al for k in pelvic_lig_kw) and "lumbar_branch" not in al:
+            _assign_rigid(obj, arm_obj, bone_names, "root")
+        elif lyr == "L2":
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_spine_soft(v, band=0.015))
+        else:
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_spine_soft(v, band=0.032))
+
+    print(f"  Skinned {count} spine meshes to Atlas_Rig (5 bones).")
+    bpy.ops.wm.save_as_mainfile(filepath=blend_path, compress=True)
+    print(f"  Saved rigged spine master blend -> {blend_path} ({os.path.getsize(blend_path)/1024/1024:.2f} MB)")
+
+    rig_spec = {
+        "armature_name": RIG_OBJ_NAME,
+        "bones": bone_names,
+        "primary_anim_joint": "lumbar_flex",
+        "joints": [
+            {
+                "id": "lumbar_flex",
+                "label_pt": "Lombar — Flexão / Extensão",
+                "bone": "lumbar_lower",
+                "axis_bl": bl_vec(ax_flex),
+                "axis_three": bl_to_three_dir(ax_flex),
+                "min_deg": -25,
+                "max_deg": 50,
+                "default_deg": 0,
+                "coupled": [{"bone": "lumbar_upper", "axis_bl": bl_vec(ax_flex), "axis_three": bl_to_three_dir(ax_flex), "ratio": 0.85}],
+            },
+            {
+                "id": "lumbar_lat",
+                "label_pt": "Lombar — Inclinação Lat. (D/E)",
+                "bone": "lumbar_lower",
+                "axis_bl": bl_vec(ax_lat_r),
+                "axis_three": bl_to_three_dir(ax_lat_r),
+                "min_deg": -25,
+                "max_deg": 25,
+                "default_deg": 0,
+                "coupled": [{"bone": "lumbar_upper", "axis_bl": bl_vec(ax_lat_r), "axis_three": bl_to_three_dir(ax_lat_r), "ratio": 0.70}],
+            },
+            {"id": "thoracic_flex", "label_pt": "Torácica — Flexão / Extensão", "bone": "thoracic", "axis_bl": bl_vec(ax_flex), "axis_three": bl_to_three_dir(ax_flex), "min_deg": -15, "max_deg": 35, "default_deg": 0},
+            {"id": "thoracic_rot", "label_pt": "Torácica — Rotação Axial (D/E)", "bone": "thoracic", "axis_bl": bl_vec(ax_rot_r), "axis_three": bl_to_three_dir(ax_rot_r), "min_deg": -35, "max_deg": 35, "default_deg": 0},
+            {"id": "cervical_flex", "label_pt": "Cervical — Flexão / Extensão", "bone": "cervical", "axis_bl": bl_vec(ax_flex), "axis_three": bl_to_three_dir(ax_flex), "min_deg": -45, "max_deg": 50, "default_deg": 0},
+            {"id": "cervical_rot", "label_pt": "Cervical — Rotação Axial (D/E)", "bone": "cervical", "axis_bl": bl_vec(ax_rot_r), "axis_three": bl_to_three_dir(ax_rot_r), "min_deg": -60, "max_deg": 60, "default_deg": 0},
+        ],
+        "pose_presets": [
+            {"id": "anatomical", "label_pt": "Posição Anatômica (0°)", "angles_deg": {}},
+            {"id": "lumbar_flexion", "label_pt": "Flexão Lombar (Abertura)", "angles_deg": {"lumbar_flex": 16, "thoracic_flex": 5}},
+            {"id": "lumbar_extension", "label_pt": "Extensão Lombar (ALIF)", "angles_deg": {"lumbar_flex": -12, "thoracic_flex": -4}},
+            {"id": "cervical_acdf_ext", "label_pt": "Extensão Cervical (ACDF)", "angles_deg": {"cervical_flex": -22}},
+            {"id": "cervical_post_flex", "label_pt": "Flexão Cervical (Posterior)", "angles_deg": {"cervical_flex": 32}},
+            {"id": "axial_rotation_r", "label_pt": "Rotação Axial Direita", "angles_deg": {"thoracic_rot": 22, "cervical_rot": 40}},
+        ],
+    }
+    rec_poses = {
+        "smith_robinson_cervical": "cervical_acdf_ext",
+        "posterior_cervical": "cervical_post_flex",
+        "lumbar_microdiscectomy": "lumbar_flexion",
+        "alif_anterior_lumbar": "lumbar_extension",
+    }
+
+    stats = export_skinned_layer_glbs(arm_obj, LAYER_COLS_SPINE, SPINE_GLB_FILES, out_glb_dir, "spine")
+    update_catalogs(cat_paths, rig_spec, rec_poses, stats)
+    for p in cat_paths:
+        if os.path.exists(p):
+            c = json.load(open(p, "r", encoding="utf-8"))
+            c["version"] = "3.0.0"
+            json.dump(c, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    return stats
+
+
 def main():
     only = None
     if "--" in sys.argv:
@@ -856,6 +1027,8 @@ def main():
         rig_upper_limb()
     if only in (None, "lower_limb"):
         rig_lower_limb()
+    if only in (None, "spine"):
+        rig_spine()
     print("\nRIGGING + SKINNED MESHOPT EXPORT COMPLETE!")
 
 

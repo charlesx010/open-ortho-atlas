@@ -1,0 +1,74 @@
+{
+  "recipe_id": "01_umero_proximal_deltopeitoral",
+  "title_pt": "Fratura do Úmero Proximal — Via Deltopeitoral & Placa LCP",
+  "region_id": "01_membro_superior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_fratura_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2"],
+      "fracture": {
+        "bone_id": "bone.humerus.R",
+        "plane_co": [-0.015, 0.0, -0.048],
+        "plane_no": [0.12, 0.0, 1.0],
+        "displacement_mm": [-9, 4, 2],
+        "rotation_deg": [0, 18, 0]
+      },
+      "highlights": [{"ids": "bone.humerus.R.proximal", "color": "danger", "strength": 0.35}],
+      "view": "deltopectoral",
+      "target": ["bone.humerus.R.proximal", "bone.humerus.R.distal", "bone.scapula.R", "bone.clavicle.R"],
+      "margin": 1.28,
+      "callout_ids": ["bone.humerus.R.proximal", "bone.humerus.R.distal", "bone.clavicle.R"]
+    },
+    {
+      "id": "02_deltopeitoral_risco_9x16",
+      "format": "9:16",
+      "approach_id": "deltopectoral",
+      "step": 4,
+      "pose_preset": "beach_chair",
+      "view": "deltopectoral",
+      "target": ["bone.humerus.R", "bone.scapula.R", "bone.clavicle.R"],
+      "margin": 1.32,
+      "callout_ids": ["nerve.axillary.R", "vein.cephalic.R", "bone.humerus.R"]
+    },
+    {
+      "id": "03_placa_lcp_obliqua_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L7"],
+      "fracture": {
+        "bone_id": "bone.humerus.R",
+        "plane_co": [-0.015, 0.0, -0.048],
+        "plane_no": [0.12, 0.0, 1.0],
+        "displacement_mm": [-2, 0, 0],
+        "rotation_deg": [0, 4, 0]
+      },
+      "implants": [
+        {
+          "name": "placa_lcp_bloqueada_6furos",
+          "location": [-0.044, -0.001, -0.068],
+          "rotation_deg": [90, -76, 0],
+          "scale": 1.0,
+          "material": "titanium"
+        }
+      ],
+      "highlights": [{"ids": "nerve.axillary.R", "color": "nerve", "strength": 0.65}],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.humerus.R.proximal", "bone.humerus.R.distal", "implant.placa_lcp_bloqueada_6furos"],
+      "margin": 1.35,
+      "callout_ids": ["implant.placa_lcp_bloqueada_6furos", "nerve.axillary.R"]
+    },
+    {
+      "id": "04_aula_deltopeitoral_16x9",
+      "format": "16:9",
+      "approach_id": "deltopectoral",
+      "step": 3,
+      "pose_preset": "beach_chair",
+      "view": "oblique_3_4_ant",
+      "target": ["bone.humerus.R", "bone.scapula.R", "bone.clavicle.R"],
+      "margin": 1.36,
+      "callout_ids": ["vein.cephalic.R", "nerve.musculocutaneous.R"]
+    }
+  ]
+}

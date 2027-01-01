@@ -1,33 +1,45 @@
-"""Reusable Python API v3 for loading, editing & posing Open Ortho Atlas modules (Blender 4.2 LTS).
+"""Reusable Python API v3.1 for loading, editing, posing & rendering Open Ortho Atlas modules (Blender 4.2 LTS).
 
-Supports:
+Supports ALL 3 Orthopedic Pillars + V4.2 Video Bridge:
 - `01_membro_superior` (12 collections: L0..L8b + `Rig_Articulacao`, 5-bone armature)
 - `02_membro_inferior` (12 collections: L0..L8b + `Rig_Articulacao`, 6-bone armature w/ coupled patella)
+- `03_coluna_vertebral` (12 collections: L0..L8b + `Rig_Articulacao`, 5-bone axial armature)
 - `01_ombro_cintura_escapular` (legacy Pilot v1 module)
 
-Key editable features:
-- Mix-and-match any subset of layers (`L1`, `L1_contexto`, `L2`, `L3`, `L4a`, `L4b`, `L5`, `L6`, `L7`, `L8a`, `L8b`)
-  with layer aliases `"L4"` -> `["L4a", "L4b"]` and `"L8"` -> `["L8a", "L8b"]`.
-- `side="R"|"L"` automatic mirroring with flipped triangle winding AND mirrored armature/pseudovector axes.
-- `set_pose(angles_deg, reset=True)`, `set_pose_preset(preset_id)`, and `reset_pose()` for live biomechanical articulation.
-- `set_surgical_approach(approach_id, step=None)` supporting 5-step progression (1=Skin .. 5=Bone).
-- `cut_skin_window(approach_id, width_mm=46.0, depth_mm=42.0)` opening real 3D Boolean surgical windows on skin/fascia.
-- `fracture_bone(bone_id, plane_co, plane_no, displacement_mm, rotation_deg)` splitting any L1 bone into proximal/distal
-  fragments with cancellous bone material (`Netter_Bone_Cancellous`) and preserved `ARMATURE` modifier.
-- `import_implant(glb_path, ...)` inserting external plates, screws, nails, or surgical instruments.
+V3.1 Production Video Bridge helpers for `@ortop.residentes`:
+- Depsgraph-evaluated `_combined_bbox()`, `frame_camera()`, and `export_scene_metrics()` (pose-aware!)
+- `set_transparent_background(enabled=True)` (RGBA PNG + Cycles OIDN `ACCURATE`)
+- `project_landmarks_2d(target_ids)` (2D pixel & UV projection for Remotion arrows/callouts)
+- `load_implant(name, ...)` (loads/caches the 5 real `@ortop.residentes` orthopedic implants)
+- `render_plate(out_path, resolution, samples, transparent, callout_ids)`
 """
 import json
 import math
 import os
+import subprocess
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 import bmesh
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
 
+try:
+    from bpy_extras.object_utils import world_to_camera_view
+except ImportError:
+    world_to_camera_view = None
+
 DEFAULT_ATLAS_ROOT = "/home/antigravity/atlas-ortopedico-3d"
+DEFAULT_IMPLANT_CACHE = os.path.join(DEFAULT_ATLAS_ROOT, "shared", "implantes_3d")
 RIG_COL_NAME = "Rig_Articulacao"
 RIG_OBJ_NAME = "Atlas_Rig"
+
+IMPLANT_DRIVE_IDS = {
+    "fio_kirschner_2mm_trocar": "1Ne-c1ybggEb1s5BSMp6uJ7sy5EEXnUNZ",
+    "placa_lcp_bloqueada_6furos": "1rVBFeVRd6-s2CggBkKAyJ4bLw1kawTf-",
+    "parafuso_canulado_stardrive_4mm": "1kZFa3F9JQA-4WIpyidUrmzjt-Mbmbeym",
+    "dhs_placa_parafuso_deslizante": "10usmf6ZgDRES4l7-5ryspVKZoy5PLmWE",
+    "haste_cefalomedular_pfna": "1DLbIxyjEqaMynPsh-fW9ZTg9GvhF6odC",
+}
 
 LAYER_COLLECTIONS = {
     "L0": "L0_landmarks_planos",
@@ -96,7 +108,7 @@ def _expand_layers(layers: Sequence[str]) -> List[str]:
 
 def _find_layer_collection(layer: str) -> Optional[bpy.types.Collection]:
     if layer == "L1_contexto":
-        for cand in ("L1_contexto_toracico", "L1_contexto_pelvico"):
+        for cand in ("L1_contexto_toracico", "L1_contexto_pelvico", "L1_contexto_axial"):
             col = bpy.data.collections.get(cand)
             if col:
                 return col
@@ -812,6 +824,7 @@ def import_implant(
             col.objects.unlink(obj)
         imp_col.objects.link(obj)
         obj.location = Vector(location)
+        obj.rotation_mode = "XYZ"
         obj.rotation_euler = Euler([math.radians(a) for a in rotation_deg], "XYZ")
         obj.scale = (scale, scale, scale)
         if name and len(added) == 1:
@@ -820,14 +833,16 @@ def import_implant(
 
 
 def _combined_bbox(objs: Iterable[bpy.types.Object]) -> Tuple[Vector, Vector]:
+    dg = bpy.context.evaluated_depsgraph_get()
     mins = Vector((1e9, 1e9, 1e9))
     maxs = Vector((-1e9, -1e9, -1e9))
     found = False
     for o in objs:
         if o.type != "MESH" or o.hide_render:
             continue
-        for corner in o.bound_box:
-            p = o.matrix_world @ Vector(corner)
+        ev = o.evaluated_get(dg)
+        for corner in ev.bound_box:
+            p = ev.matrix_world @ Vector(corner)
             mins.x = min(mins.x, p.x)
             mins.y = min(mins.y, p.y)
             mins.z = min(mins.z, p.z)
@@ -865,6 +880,13 @@ def frame_camera(
         "knee_anterior": Vector((0.08 * lat_sign, -0.99, 0.08)).normalized(),
         "ankle_lateral": Vector((0.96 * lat_sign, -0.26, 0.08)).normalized(),
         "plantar": Vector((0.0, 0.08, -0.99)).normalized(),
+        "cervical_ant": Vector((0.28 * lat_sign, -0.95, 0.08)).normalized(),
+        "cervical_post": Vector((0.22 * lat_sign, 0.96, 0.12)).normalized(),
+        "lumbar_post": Vector((0.24 * lat_sign, 0.96, 0.12)).normalized(),
+        "lumbar_lat": Vector((0.98 * lat_sign, -0.14, 0.06)).normalized(),
+        "alif_ant": Vector((-0.24 * lat_sign, -0.96, 0.14)).normalized(),
+        "oblique_3_4_ant": Vector((0.58 * lat_sign, -0.78, 0.22)).normalized(),
+        "oblique_3_4_post": Vector((0.58 * lat_sign, 0.78, 0.22)).normalized(),
     }
     cam_dir = view_dirs.get(view, view_dirs["anterior"])
 
@@ -914,7 +936,152 @@ def frame_camera(
         bpy.context.scene.render.resolution_x = resolution[0]
         bpy.context.scene.render.resolution_y = resolution[1]
         bpy.context.scene.render.resolution_percentage = 100
+    bpy.context.view_layer.update()
     return cam_obj
+
+
+def set_transparent_background(enabled: bool = True) -> None:
+    """Configure RGBA transparent Cycles output with OIDN `ACCURATE` denoising for V4.2 video plates."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.render.film_transparent = bool(enabled)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA" if enabled else "RGB"
+    scene.render.image_settings.color_depth = "8"
+    scene.cycles.use_denoising = True
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    if hasattr(scene.cycles, "denoising_input_passes"):
+        scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+
+
+def project_landmarks_2d(target_ids: Optional[Sequence[str]] = None) -> Dict[str, dict]:
+    """Project evaluated world centroids of `target_ids` into active camera pixels & UV (Remotion-ready)."""
+    scene = bpy.context.scene
+    cam = scene.camera
+    if cam is None or world_to_camera_view is None:
+        return {}
+    res_x = int(scene.render.resolution_x)
+    res_y = int(scene.render.resolution_y)
+    dg = bpy.context.evaluated_depsgraph_get()
+    ids = list(target_ids) if target_ids is not None else [
+        o.get("atlas_id", o.name)
+        for o in bpy.data.objects
+        if o.type == "EMPTY" and o.get("category") in ("joint_pivot", "danger_zone")
+    ]
+    out: Dict[str, dict] = {}
+    for tid in ids:
+        matches = _resolve_targets(tid)
+        if not matches:
+            continue
+        obj = matches[0]
+        if obj.type == "MESH":
+            mn, mx = _combined_bbox([obj])
+            wp = (mn + mx) * 0.5
+        else:
+            ev = obj.evaluated_get(dg)
+            wp = ev.matrix_world.translation.copy()
+        ndc = world_to_camera_view(scene, cam, wp)
+        u = float(ndc.x)
+        v_top = float(1.0 - ndc.y)
+        in_frame = (0.0 <= u <= 1.0) and (0.0 <= v_top <= 1.0) and (float(ndc.z) > 0.0)
+        out[tid] = {
+            "u": round(u, 4),
+            "v": round(v_top, 4),
+            "px": round(u * res_x, 1),
+            "py": round(v_top * res_y, 1),
+            "in_frame": bool(in_frame),
+            "depth_m": round(float(ndc.z), 4),
+        }
+    return out
+
+
+def _get_or_create_implant_material(kind: str = "titanium") -> bpy.types.Material:
+    name = "Netter_Implant_Steel" if kind == "steel" else "Netter_Implant_Titanium"
+    mat = bpy.data.materials.get(name)
+    if mat is None:
+        mat = bpy.data.materials.new(name=name)
+        mat.use_nodes = True
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf:
+            hex_col = "#CFD5DC" if kind == "steel" else "#B6BEC6"
+            bsdf.inputs["Base Color"].default_value = _hex_to_rgba(hex_col, 1.0)
+            bsdf.inputs["Metallic"].default_value = 0.98 if kind == "steel" else 0.94
+            bsdf.inputs["Roughness"].default_value = 0.16 if kind == "steel" else 0.22
+            if "Coat Weight" in bsdf.inputs:
+                bsdf.inputs["Coat Weight"].default_value = 0.20
+    return mat
+
+
+def load_implant(
+    implant_name: str,
+    location: Sequence[float] = (0.0, 0.0, 0.0),
+    rotation_deg: Sequence[float] = (0.0, 0.0, 0.0),
+    scale: float = 1.0,
+    material: str = "titanium",
+    parent_to: Optional[str] = None,
+    cache_dir: str = DEFAULT_IMPLANT_CACHE,
+) -> List[bpy.types.Object]:
+    """Load one of the 5 `@ortop.residentes` real orthopedic implants from local cache (or Drive fallback)."""
+    key = implant_name[:-4] if implant_name.endswith(".glb") else implant_name
+    os.makedirs(cache_dir, exist_ok=True)
+    glb_path = os.path.join(cache_dir, f"{key}.glb")
+    if not os.path.exists(glb_path):
+        did = IMPLANT_DRIVE_IDS.get(key)
+        if not did:
+            raise FileNotFoundError(f"Unknown implant {implant_name!r}. Available: {list(IMPLANT_DRIVE_IDS.keys())}")
+        subprocess.run(["gdrive", "readonly", "download", did, "--out", glb_path], check=True)
+
+    added = import_implant(glb_path, location=location, rotation_deg=rotation_deg, scale=scale, name=key)
+    mat = _get_or_create_implant_material(material)
+    parent_obj = _resolve_targets(parent_to)[0] if parent_to and _resolve_targets(parent_to) else None
+    for obj in added:
+        if obj.type == "MESH" and obj.data:
+            if obj.data.vertices:
+                max_extent = max(
+                    max(v.co[i] for v in obj.data.vertices) - min(v.co[i] for v in obj.data.vertices)
+                    for i in range(3)
+                )
+                if max_extent > 2.0:
+                    obj.data.transform(Matrix.Scale(0.001, 4))
+                    obj.data.update()
+            obj.data.materials.clear()
+            obj.data.materials.append(mat)
+            obj["atlas_id"] = f"implant.{key}"
+            obj["layer"] = "implants"
+        if parent_obj is not None:
+            mw = obj.matrix_world.copy()
+            obj.parent = parent_obj
+            obj.matrix_world = mw
+    bpy.context.view_layer.update()
+    return added
+
+
+def render_plate(
+    out_path: str,
+    resolution: Tuple[int, int] = (1080, 1920),
+    samples: int = 32,
+    transparent: bool = True,
+    callout_ids: Optional[Sequence[str]] = None,
+) -> dict:
+    """Render a V4.2-ready Cycles OIDN plate and optionally project 2D callout coordinates."""
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    set_transparent_background(transparent)
+    scene = bpy.context.scene
+    scene.render.resolution_x = int(resolution[0])
+    scene.render.resolution_y = int(resolution[1])
+    scene.render.resolution_percentage = 100
+    scene.cycles.samples = int(samples)
+    scene.render.filepath = out_path
+    bpy.ops.render.render(write_still=True)
+    callouts = project_landmarks_2d(callout_ids) if callout_ids else {}
+    return {
+        "path": out_path,
+        "resolution": [int(resolution[0]), int(resolution[1])],
+        "samples": int(samples),
+        "transparent": bool(transparent),
+        "projected_callouts": callouts,
+    }
 
 
 def export_scene_metrics(out_path: str) -> dict:
@@ -963,6 +1130,17 @@ def export_scene_metrics(out_path: str) -> dict:
                 if side == "R"
                 else bones[fib_k]["center_mm"][0] > bones[tib_k]["center_mm"][0]
             )
+
+    # Spine axis checks
+    if "bone.atlas_c1.M" in bones and "bone.sacrum.M" in bones:
+        if "bone.vertebra_t6.M" in bones:
+            axis_checks["superior_Z_c1_above_t6"] = bones["bone.atlas_c1.M"]["center_mm"][2] > bones["bone.vertebra_t6.M"]["center_mm"][2]
+        if "bone.vertebra_l4.M" in bones and "bone.vertebra_t6.M" in bones:
+            axis_checks["superior_Z_t6_above_l4"] = bones["bone.vertebra_t6.M"]["center_mm"][2] > bones["bone.vertebra_l4.M"]["center_mm"][2]
+        if "bone.vertebra_l4.M" in bones:
+            axis_checks["superior_Z_l4_above_sacrum"] = bones["bone.vertebra_l4.M"]["center_mm"][2] > bones["bone.sacrum.M"]["center_mm"][2]
+        if "bone.coccyx.M" in bones:
+            axis_checks["superior_Z_sacrum_above_coccyx"] = bones["bone.sacrum.M"]["center_mm"][2] > bones["bone.coccyx.M"]["center_mm"][2]
 
     metrics = {
         "region_id": _STATE.get("region_id"),

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { TissueMaterialLibrary, ensureBoxUVs } from './TissueMaterials';
 import type { AtlasCatalog, ClipAxis, LayerId, ThemeMode } from '../types';
 
 export function blenderToThree(xyz: [number, number, number]): THREE.Vector3 {
@@ -13,7 +15,7 @@ interface MeshRecord {
   mesh: THREE.Mesh;
   atlasId: string;
   layer: LayerId;
-  baseMat: THREE.MeshStandardMaterial;
+  baseMat: THREE.MeshPhysicalMaterial;
   baseOpacity: number;
   baseColor: THREE.Color;
   baseDepthWrite: boolean;
@@ -42,6 +44,12 @@ export class AtlasEngine {
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
   private loader: GLTFLoader;
+  private tissueLib: TissueMaterialLibrary;
+  private pmremGenerator: THREE.PMREMGenerator;
+  private envRT: THREE.WebGLRenderTarget;
+  private keyLight: THREE.DirectionalLight | null = null;
+  private themeMode: ThemeMode = 'light';
+  private dockInsetPx = 0;
   private catalog: AtlasCatalog | null = null;
   private callbacks: EngineCallbacks;
 
@@ -118,6 +126,7 @@ export class AtlasEngine {
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
+      alpha: true,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
@@ -125,9 +134,22 @@ export class AtlasEngine {
     this.renderer.setSize(w, h);
     this.renderer.localClippingEnabled = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 1.04;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(this.renderer.domElement);
+
+    // Photorealistic procedural studio IBL environment (0 KB download)
+    this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    this.pmremGenerator.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    this.envRT = this.pmremGenerator.fromScene(roomEnv, 0.04);
+    roomEnv.dispose();
+    this.scene.environment = this.envRT.texture;
+    this.scene.environmentIntensity = 0.82;
+
+    this.tissueLib = new TissueMaterialLibrary();
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -155,31 +177,60 @@ export class AtlasEngine {
     this.animate();
   }
 
+  private fitShadowFrustum() {
+    if (!this.keyLight) return;
+    const ctr = this.globalBounds.getCenter(new THREE.Vector3());
+    const size = this.globalBounds.getSize(new THREE.Vector3());
+    const r = Math.max(0.35, size.length() * 0.62);
+    this.keyLight.target.position.copy(ctr);
+    this.keyLight.target.updateMatrixWorld();
+    this.keyLight.position.copy(ctr).add(new THREE.Vector3(-1.35, 1.45, 1.85).normalize().multiplyScalar(Math.max(1.8, r * 3.0)));
+    const cam = this.keyLight.shadow.camera;
+    cam.left = -r;
+    cam.right = r;
+    cam.top = r;
+    cam.bottom = -r;
+    cam.near = 0.2;
+    cam.far = Math.max(6.0, r * 8.0);
+    cam.updateProjectionMatrix();
+  }
+
   private setupLights(theme: ThemeMode) {
+    this.themeMode = theme;
     const oldLights = this.scene.children.filter((c) => c.userData.__isAtlasLight);
     oldLights.forEach((l) => this.scene.remove(l));
 
     const isDark = theme === 'dark';
+    this.scene.environmentIntensity = isDark ? 0.68 : 0.84;
+
     const hemi = new THREE.HemisphereLight(
-      isDark ? 0xcbd5e1 : 0xfff9f0,
-      isDark ? 0x1e293b : 0xb8a993,
-      isDark ? 1.15 : 1.35,
+      isDark ? 0xdbeafe : 0xfffaf2,
+      isDark ? 0x1e293b : 0xc0b29e,
+      isDark ? 0.90 : 1.05,
     );
     hemi.userData.__isAtlasLight = true;
     this.scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff6ea, isDark ? 2.15 : 1.95);
-    key.position.set(-1.4, 1.5, 1.8);
+    const key = new THREE.DirectionalLight(0xfff5e8, isDark ? 2.10 : 1.95);
+    key.position.set(-1.35, 1.45, 1.85);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.0035;
     key.userData.__isAtlasLight = true;
+    key.target.userData.__isAtlasLight = true;
     this.scene.add(key);
+    this.scene.add(key.target);
+    this.keyLight = key;
+    this.fitShadowFrustum();
 
-    const fill = new THREE.DirectionalLight(isDark ? 0x93c5fd : 0xdbeafe, isDark ? 0.85 : 0.72);
-    fill.position.set(1.8, 0.4, 1.0);
+    const fill = new THREE.DirectionalLight(isDark ? 0x93c5fd : 0xdbeafe, isDark ? 0.62 : 0.56);
+    fill.position.set(1.8, 0.35, 0.9);
     fill.userData.__isAtlasLight = true;
     this.scene.add(fill);
 
-    const rim = new THREE.DirectionalLight(isDark ? 0xa5f3fc : 0xfff7ed, isDark ? 1.45 : 1.05);
-    rim.position.set(-0.6, 1.0, -2.0);
+    const rim = new THREE.DirectionalLight(isDark ? 0xa5f3fc : 0xfff4e0, isDark ? 1.55 : 1.10);
+    rim.position.set(-0.5, 0.95, -2.0);
     rim.userData.__isAtlasLight = true;
     this.scene.add(rim);
   }
@@ -332,22 +383,18 @@ export class AtlasEngine {
               }
 
               const origMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-              const std =
-                origMat instanceof THREE.MeshStandardMaterial
-                  ? origMat.clone()
-                  : new THREE.MeshStandardMaterial({ color: 0xdcc79e, roughness: 0.5 });
+              const hasVCol = Boolean(obj.geometry.attributes.color);
+              ensureBoxUVs(obj.geometry, this.tissueLib.getUvScale(layerId, cleanAid));
+              const phys = this.tissueLib.upgradeToPhotorealMaterial(origMat, layerId, cleanAid, hasVCol);
+              phys.clippingPlanes = this.clipAxis === 'none' ? [] : [this.clipPlane];
+              phys.clipShadows = false;
+              phys.needsUpdate = true;
 
-              // Activate baked self-occlusion Vertex AO (`COLOR_0`) if present
-              if (obj.geometry.attributes.color) {
-                std.vertexColors = true;
-              }
-              // Double-sided rendering helps thin fasciae, capsules, and open skin edges
-              std.side = THREE.DoubleSide;
-              std.clippingPlanes = this.clipAxis === 'none' ? [] : [this.clipPlane];
-              std.clipShadows = false;
-              std.needsUpdate = true;
+              const casts = layerId !== 'L1_contexto' && layerId !== 'L8a' && layerId !== 'L8b' && !phys.transparent;
+              obj.castShadow = casts;
+              obj.receiveShadow = layerId !== 'L1_contexto' && layerId !== 'L8a';
 
-              obj.material = std;
+              obj.material = phys;
               obj.userData.atlasId = cleanAid;
               obj.userData.layerId = layerId;
 
@@ -355,10 +402,10 @@ export class AtlasEngine {
                 mesh: obj,
                 atlasId: cleanAid,
                 layer: layerId,
-                baseMat: std,
-                baseOpacity: std.opacity,
-                baseColor: std.color.clone(),
-                baseDepthWrite: std.opacity >= 0.96,
+                baseMat: phys,
+                baseOpacity: phys.opacity,
+                baseColor: phys.color.clone(),
+                baseDepthWrite: phys.opacity >= 0.94,
                 userHidden: false,
                 userGhost: null,
                 alertMode: this.dangerIds.has(cleanAid) ? 'danger' : cleanAid === this.selectedId ? 'selected' : 'none',
@@ -374,6 +421,7 @@ export class AtlasEngine {
             this.applyCurrentPoseToBones();
             if (layerId === 'L1') {
               this.globalBounds.setFromObject(root);
+              this.fitShadowFrustum();
               this.updateClipPlane();
             }
             this.applyAllVisualStates();
@@ -888,9 +936,37 @@ export class AtlasEngine {
     };
   }
 
-  public captureSnapshotPng(): string {
+  public setDockInset(px: number) {
+    this.dockInsetPx = Math.max(0, px);
+    this.applyViewOffset();
+  }
+
+  private applyViewOffset() {
+    const w = Math.max(1, this.container.clientWidth);
+    const h = Math.max(1, this.container.clientHeight);
+    if (this.dockInsetPx > 0 && w > 768) {
+      this.camera.setViewOffset(w, h, -this.dockInsetPx * 0.5, 0, w, h);
+    } else {
+      this.camera.clearViewOffset();
+    }
+    this.camera.updateProjectionMatrix();
+  }
+
+  public captureSnapshotPng(transparent = false): string {
+    const prevBg = this.scene.background;
+    const prevClearAlpha = this.renderer.getClearAlpha();
+    if (transparent) {
+      this.scene.background = null;
+      this.renderer.setClearAlpha(0);
+    }
     this.renderer.render(this.scene, this.camera);
-    return this.renderer.domElement.toDataURL('image/png');
+    const url = this.renderer.domElement.toDataURL('image/png');
+    if (transparent) {
+      this.scene.background = prevBg ?? new THREE.Color(this.themeMode === 'dark' ? '#0f141d' : '#f3ede2');
+      this.renderer.setClearAlpha(prevClearAlpha);
+      this.renderer.render(this.scene, this.camera);
+    }
+    return url;
   }
 
   public getCanvas(): HTMLCanvasElement {
@@ -902,7 +978,7 @@ export class AtlasEngine {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this.applyViewOffset();
     this.renderer.setSize(w, h);
   }
 
@@ -1017,6 +1093,9 @@ export class AtlasEngine {
     this.resizeObserver.disconnect();
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     this.renderer.domElement.removeEventListener('pointerup', this.handlePointerUp);
+    this.tissueLib.dispose();
+    this.envRT.dispose();
+    this.pmremGenerator.dispose();
     this.controls.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement === this.container) {

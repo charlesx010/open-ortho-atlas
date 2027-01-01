@@ -1,10 +1,10 @@
 {
   "region_id": "02_membro_inferior",
   "title_pt": "Membro Inferior Direito Completo",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 366,
-  "total_meshopt_mb": 4.89,
+  "total_meshopt_mb": 4.98,
   "joint_pivots_mm": {
     "hip_center": [
       0.0,
@@ -37,7 +37,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 32,
-      "meshopt_kb": 220.2,
+      "meshopt_kb": 231.0,
       "description_pt": "Ilíaco, fêmur, patela, tíbia, fíbula, tarso, metatarsos e falanges selados para fratura."
     },
     {
@@ -49,7 +49,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 8,
-      "meshopt_kb": 138.1,
+      "meshopt_kb": 144.0,
       "description_pt": "Lábio acetabular, cartilagem da cabeça femoral e meniscos medial e lateral."
     },
     {
@@ -61,7 +61,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 123,
-      "meshopt_kb": 1206.7,
+      "meshopt_kb": 1210.1,
       "description_pt": "LCA, LCP, LCM/LCL, ligamento patelar, tendão quadricipital, LTFA/LCF, sindesmose e bursas."
     },
     {
@@ -73,7 +73,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 21,
-      "meshopt_kb": 350.7,
+      "meshopt_kb": 366.1,
       "description_pt": "Glúteo máximo, TFL, sartório, reto femoral, vastos, isquiotibiais, tibial anterior, fibulares e tríceps sural."
     },
     {
@@ -85,7 +85,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 37,
-      "meshopt_kb": 484.6,
+      "meshopt_kb": 509.9,
       "description_pt": "Glúteo médio/mínimo, piriforme, rotadores externos curtos, poplíteo, tibial posterior, FHL e intrínsecos do pé."
     },
     {
@@ -97,7 +97,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 46,
-      "meshopt_kb": 732.2,
+      "meshopt_kb": 793.2,
       "description_pt": "Ilíacas, glúteas, femoral, profunda, circunflexas (MCFA/LCFA), genicular descendente, poplítea, tibiais e pediosa."
     },
     {
@@ -109,7 +109,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 29,
-      "meshopt_kb": 559.5,
+      "meshopt_kb": 600.1,
       "description_pt": "Ilíacas, femoral, poplítea, safena magna, safena parva (corrigida) e arcos venosos."
     },
     {
@@ -121,7 +121,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 39,
-      "meshopt_kb": 569.8,
+      "meshopt_kb": 602.8,
       "description_pt": "Isquiático, femoral, LFCN, glúteo superior, obturador, tibial, fibular comum/prof./sup. e sural."
     },
     {
@@ -133,7 +133,7 @@
       "default_visible": false,
       "default_opacity": 0.72,
       "mesh_count": 20,
-      "meshopt_kb": 394.7,
+      "meshopt_kb": 281.8,
       "description_pt": "Fáscia lata, trato iliotibial, retináculos patelares/extensores/fibulares, fáscia crural e aponeurose plantar."
     },
     {
@@ -145,7 +145,7 @@
       "default_visible": false,
       "default_opacity": 0.65,
       "mesh_count": 2,
-      "meshopt_kb": 129.1,
+      "meshopt_kb": 130.5,
       "description_pt": "Envelope cutâneo contínuo soldado de 32 regiões da hemipelve e membro inferior."
     },
     {
@@ -157,7 +157,7 @@
       "default_visible": false,
       "default_opacity": 0.45,
       "mesh_count": 9,
-      "meshopt_kb": 225.8,
+      "meshopt_kb": 226.4,
       "description_pt": "Sacro, cóccix, L4–L5, discos, sínfise púbica e ilíaco contralateral."
     }
   ],

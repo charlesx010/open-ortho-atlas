@@ -8,6 +8,13 @@ export default defineConfig({
     outDir: 'dist',
     assetsInlineLimit: 0,
     target: 'es2020',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'three-vendor': ['three'],
+        },
+      },
+    },
   },
   server: {
     fs: {

@@ -252,7 +252,7 @@ def _assign_rigid(obj, arm_obj, bone_names, target_bone):
     mod.use_deform_preserve_volume = True
 
 
-def compute_bvh_vertex_ao(objs, ray_count=16, max_dist=0.055):
+def compute_bvh_vertex_ao(objs, ray_count=24, max_dist=0.060):
     dirs = []
     golden = math.pi * (3.0 - math.sqrt(5.0))
     for i in range(ray_count):
@@ -261,46 +261,78 @@ def compute_bvh_vertex_ao(objs, ray_count=16, max_dist=0.055):
         theta = golden * i
         dirs.append(Vector((math.cos(theta) * r, math.sin(theta) * r, z)).normalized())
 
+    def _build_combined_bvh(group_objs):
+        verts = []
+        polys = []
+        offset = 0
+        for go in group_objs:
+            if go.type != "MESH" or not go.data or not go.data.polygons:
+                continue
+            mw = go.matrix_world
+            verts.extend([mw @ v.co for v in go.data.vertices])
+            for p in go.data.polygons:
+                polys.append(tuple(idx + offset for idx in p.vertices))
+            offset += len(go.data.vertices)
+        return BVHTree.FromPolygons(verts, polys, epsilon=1e-5) if polys else None
+
+    l12_objs = [o for o in objs if o.type == "MESH" and o.get("layer") in ("L1", "L2")]
+    l4_objs = [o for o in objs if o.type == "MESH" and o.get("layer") in ("L4a", "L4b")]
+    bvh_l12 = _build_combined_bvh(l12_objs) if l12_objs else None
+    bvh_l4 = _build_combined_bvh(l4_objs) if l4_objs else None
+
     for obj in objs:
         if obj.type != "MESH" or not obj.data or len(obj.data.vertices) == 0:
             continue
         me = obj.data
         layer = obj.get("layer", "")
         dist = max_dist
-        if layer in ("L5", "L6", "L7"):
-            dist = 0.022
+        use_world = False
+        bvh = None
+        if layer in ("L1", "L2") and bvh_l12 is not None:
+            bvh = bvh_l12
+            use_world = True
+            dist = 0.048
+        elif layer in ("L4a", "L4b") and bvh_l4 is not None:
+            bvh = bvh_l4
+            use_world = True
+            dist = 0.052
+        elif layer in ("L5", "L6", "L7"):
+            dist = 0.024
         elif layer == "L8b":
-            dist = 0.080
+            dist = 0.085
         elif layer in ("L3", "L8a"):
-            dist = 0.032
+            dist = 0.036
 
-        verts = [v.co for v in me.vertices]
-        polys = [p.vertices[:] for p in me.polygons]
-        if not polys:
-            continue
+        if bvh is None:
+            verts = [v.co for v in me.vertices]
+            polys = [p.vertices[:] for p in me.polygons]
+            if not polys:
+                continue
+            bvh = BVHTree.FromPolygons(verts, polys, epsilon=1e-5)
 
-        bvh = BVHTree.FromPolygons(verts, polys, epsilon=1e-5)
+        mw = obj.matrix_world
+        rot_3x3 = mw.to_3x3()
         n_verts = len(me.vertices)
         vert_ao = np.ones(n_verts, dtype=np.float32)
 
         for vi, v in enumerate(me.vertices):
-            p = v.co
-            n = v.normal
+            p = (mw @ v.co) if use_world else v.co
+            n = (rot_3x3 @ v.normal) if use_world else v.normal
             if n.length < 1e-6:
                 continue
             n = n.normalized()
             ref = Vector((0.0, 0.0, 1.0)) if abs(n.z) < 0.9 else Vector((1.0, 0.0, 0.0))
             t = ref.cross(n).normalized()
             b = n.cross(t).normalized()
-            origin = p + n * 0.0006
+            origin = p + n * 0.0008
             hits = 0.0
             for d in dirs:
                 wd = t * d.x + b * d.y + n * d.z
                 loc, _norm, _idx, hdist = bvh.ray_cast(origin, wd, dist)
                 if loc is not None and hdist is not None:
-                    hits += 1.0 - (hdist / dist) * 0.55
+                    hits += 1.0 - (hdist / dist) * 0.58
             occ = min(1.0, hits / ray_count)
-            vert_ao[vi] = 1.0 - occ * 0.85
+            vert_ao[vi] = 1.0 - occ * 0.90
 
         ca = me.color_attributes.get("Color")
         if ca is None:
@@ -308,9 +340,10 @@ def compute_bvh_vertex_ao(objs, ray_count=16, max_dist=0.055):
         me.color_attributes.active_color = ca
         me.color_attributes.render_color_index = list(me.color_attributes).index(ca)
 
-        ao_r = 0.46 + 0.54 * vert_ao
-        ao_g = 0.42 + 0.58 * vert_ao
-        ao_b = 0.36 + 0.64 * vert_ao
+        # Richer warm anatomical crevice occlusion (foramina, sulci, joint recesses)
+        ao_r = 0.38 + 0.62 * vert_ao
+        ao_g = 0.34 + 0.66 * vert_ao
+        ao_b = 0.28 + 0.72 * vert_ao
 
         loop_vids = np.empty(len(me.loops), dtype=np.int32)
         me.loops.foreach_get("vertex_index", loop_vids)
@@ -385,6 +418,8 @@ def export_skinned_layer_glbs(arm_obj, layer_cols, glb_files, out_dir, tag):
         ratio = None
         if lc == "L8b" and npoly > 18000:
             ratio = max(0.32, 14000.0 / npoly)
+        elif lc == "L8a" and npoly > 12000:
+            ratio = max(0.18, 8000.0 / npoly)
         elif lc in ("L4a", "L4b") and npoly > 3500:
             ratio = max(0.38, 2200.0 / npoly)
         elif lc == "L1" and npoly > 7000:
@@ -394,8 +429,8 @@ def export_skinned_layer_glbs(arm_obj, layer_cols, glb_files, out_dir, tag):
         if ratio is not None and ratio < 0.97:
             _bake_decimate_keeping_weights(obj, ratio)
 
-    print(f"[{tag}] Baking BVH self-occlusion Vertex AO for {len(all_meshes)} skinned meshes...")
-    compute_bvh_vertex_ao(all_meshes, ray_count=16, max_dist=0.055)
+    print(f"[{tag}] Baking 24-ray multi-object Contact AO for {len(all_meshes)} skinned meshes...")
+    compute_bvh_vertex_ao(all_meshes, ray_count=24, max_dist=0.060)
 
     raw_dir = f"/tmp/ooa_raw_skinned_{tag}"
     os.makedirs(raw_dir, exist_ok=True)
@@ -486,7 +521,7 @@ def update_catalogs(paths, rig_spec, rec_poses, layer_stats):
             continue
         with open(p, "r", encoding="utf-8") as f:
             cat = json.load(f)
-        cat["version"] = "2.2.0"
+        cat["version"] = "3.1.0"
         cat["total_meshopt_mb"] = total_mb
         cat["rig_spec"] = rig_spec
         cat["attribution"] = (
@@ -569,20 +604,34 @@ def rig_upper_limb():
         "brachial_plexus_roots", "brachial_plexus_superior_trunk",
         "brachial_plexus_middle_trunk", "brachial_plexus_inferior_trunk",
         "bp_ant_div_", "bp_post_div_", "fascia.clavipectoral", "fascia.pectoral",
+        "thoracodorsal", "circumflex_scapular", "lateral_thoracic", "thoracoacromial",
+    )
+    upper_arm_hugging_kw = (
+        "anterior_circumflex_humeral", "posterior_circumflex_humeral",
+        "deep_brachial", "middle_collateral", "radial_collateral",
+        "superior_ulnar_collateral", "inferior_ulnar_collateral",
+    )
+    bridge_soft_kw = (
+        "muscle.latissimus_dorsi", "muscle.pectoralis_major", "muscle.teres_major",
+        "artery.axillary", "vein.axillary", "artery.subscapular",
+        "nerve.axillary", "nerve.musculocutaneous", "nerve.medial_cord",
+        "nerve.lateral_cord", "nerve.posterior_cord",
+    )
+    neurovasc_elbow_kw = (
+        "artery.brachial", "vein.brachial", "nerve.median", "nerve.ulnar", "nerve.radial",
+        "vein.basilic", "vein.cephalic",
     )
     elbow_anchor_kw = ("ligament.annular", "capsule.articular_capsule_of_elbow", "bursa.subtendinous_bursa_of_triceps", "bursa.olecranon")
 
-    def weight_soft(v, allow_pronate=True):
-        # Smooth thorax -> upper_arm across glenoid plane (lock medial hemithorax to root!)
+    def weight_soft(v, allow_pronate=True, gh_lo=-0.048, gh_hi=0.052, el_half=0.038, lock_x_hi=0.055, lock_x_lo=-0.025):
+        # C1-continuous thorax -> upper_arm modulation (eliminates discontinuous tear cliffs)
         d_gh = (v - p_gh).dot(n_gh)
-        s_gh = smoothstep(-0.042, 0.048, d_gh)
-        if v.x > 0.025 and v.z > -0.14:
-            s_gh = 0.0
+        s_gh = smoothstep(gh_lo, gh_hi, d_gh) * smoothstep(lock_x_hi, lock_x_lo, v.x)
 
         d_el = (v - p_el).dot(u_fa)
-        s_el = smoothstep(-0.038, 0.038, d_el) if (s_gh > 0.35 or v.z < p_el.z + 0.06) else 0.0
+        s_el = smoothstep(-el_half, el_half, d_el) * smoothstep(0.10, 0.45, s_gh)
         d_wr = (v - p_wr).dot(u_fa)
-        s_wr = smoothstep(-0.022, 0.022, d_wr) if s_el > 0.25 else 0.0
+        s_wr = smoothstep(-0.024, 0.024, d_wr) * smoothstep(0.10, 0.40, s_el)
 
         w_root = 1.0 - s_gh
         w_arm = s_gh * (1.0 - s_el)
@@ -603,9 +652,21 @@ def rig_upper_limb():
             "hand": w_hand,
         }
 
+    def weight_humeral_hugging(v):
+        # Follow humerus rigidly above elbow crease so circumflex/profunda brachii never slice humerus
+        d_el = (v - p_el).dot(u_fa)
+        s_el = smoothstep(-0.020, 0.055, d_el)
+        d_wr = (v - p_wr).dot(u_fa)
+        s_wr = smoothstep(-0.022, 0.022, d_wr) * s_el
+        return {
+            "upper_arm": 1.0 - s_el,
+            "forearm_ulna": s_el * (1.0 - s_wr),
+            "hand": s_el * s_wr,
+        }
+
     def weight_elbow_anchor(v):
         d_el = (v - p_el).dot(u_fa)
-        s_el = smoothstep(-0.025, 0.025, d_el)
+        s_el = smoothstep(-0.026, 0.026, d_el)
         return {"upper_arm": 1.0 - s_el, "forearm_ulna": s_el}
 
     count = 0
@@ -630,10 +691,16 @@ def rig_upper_limb():
             _assign_rigid(obj, arm_obj, bone_names, "hand")
         elif obj_zmax > -0.15 and any(k in al for k in thorax_locked_kw):
             _assign_rigid(obj, arm_obj, bone_names, "root")
+        elif any(k in al for k in upper_arm_hugging_kw):
+            _assign_weights(obj, arm_obj, bone_names, weight_humeral_hugging)
         elif any(k in al for k in elbow_anchor_kw):
             _assign_weights(obj, arm_obj, bone_names, weight_elbow_anchor)
+        elif any(k in al for k in bridge_soft_kw):
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, allow_pronate=False, gh_lo=-0.088, gh_hi=0.058, el_half=0.048, lock_x_hi=0.068, lock_x_lo=-0.032))
+        elif any(k in al for k in neurovasc_elbow_kw):
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, allow_pronate=True, el_half=0.052))
         elif aid.startswith(("muscle.biceps_", "muscle.brachialis", "muscle.triceps_", "muscle.coracobrachialis")):
-            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, allow_pronate=False))
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, allow_pronate=False, el_half=0.044))
         else:
             _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, allow_pronate=True))
 
@@ -724,7 +791,7 @@ def rig_lower_limb():
     arm_obj = _create_armature(bone_defs)
 
     n_hip = Vector((-0.36, -0.05, -0.93)).normalized()
-    hip_plane_o = p_hip + Vector((-0.015, 0.0, -0.025))
+    hip_plane_o = p_hip + Vector((-0.008, 0.0, -0.010))
 
     root_rigid_ids = {"bone.hip_bone.R", "labrum.acetabular.R"}
     pelvis_locked_kw = (
@@ -733,28 +800,40 @@ def rig_lower_limb():
         "internal_iliac", "superior_gluteal", "inferior_gluteal", "pudendal",
         "genitofemoral", "ilio_inguinal", "fascia.iliopsoas", "fascia.piriformis",
     )
+    thigh_hugging_kw = (
+        "lateral_circumflex_femoral",
+        "deep_femoral", "perforating", "superior_lateral_genicular",
+        "superior_medial_genicular", "descending_genicular",
+    )
+    shin_hugging_kw = (
+        "anterior_tibial_recurrent",
+    )
+    knee_soft_kw = (
+        "popliteal", "genicular_veins", "common_fibular", "tibial",
+        "sciatic", "small_saphenous", "great_saphenous",
+        "inferior_medial_genicular", "inferior_lateral_genicular",
+    )
 
     pat_obj = bpy.data.objects.get("bone.patella.R")
     pat_zs = [(pat_obj.matrix_world @ v.co).z for v in pat_obj.data.vertices] if pat_obj else [p_knee.z - 0.01, p_knee.z + 0.03]
     pat_inf_z, pat_sup_z = min(pat_zs), max(pat_zs)
 
     def weight_patellar_lig(v):
-        t = smoothstep(pat_inf_z + 0.005, pat_inf_z - 0.032, v.z)
+        t = smoothstep(pat_inf_z + 0.010, pat_inf_z - 0.044, v.z)
         return {"patella": 1.0 - t, "shin": t}
 
     def weight_quad_tendon(v):
-        t = smoothstep(pat_sup_z - 0.006, pat_sup_z + 0.040, v.z)
+        t = smoothstep(pat_sup_z - 0.012, pat_sup_z + 0.056, v.z)
         return {"patella": 1.0 - t, "thigh": t}
 
-    def weight_soft(v, knee_half=0.045):
+    def weight_soft(v, knee_half=0.045, hip_lo=-0.052, hip_hi=0.055):
+        # C1-continuous hip modulation (eliminates discontinuous z>0.045 cliff)
         d_hip = (v - hip_plane_o).dot(n_hip)
-        s_hip = smoothstep(-0.050, 0.060, d_hip)
-        if v.z > 0.045:
-            s_hip = 0.0
+        s_hip = smoothstep(hip_lo, hip_hi, d_hip) * smoothstep(0.075, 0.015, v.z)
 
         s_knee = smoothstep(-knee_half, knee_half, p_knee.z - v.z)
         s_ankle = smoothstep(-0.032, 0.032, p_ankle.z - v.z)
-        s_sub = smoothstep(-0.016, 0.016, p_subtalar.z - v.z) if v.y < p_ankle.y + 0.06 else 0.0
+        s_sub = smoothstep(-0.016, 0.016, p_subtalar.z - v.z) * smoothstep(p_ankle.y + 0.075, p_ankle.y + 0.025, v.y)
 
         w_root = 1.0 - s_hip
         w_thigh = s_hip * (1.0 - s_knee)
@@ -792,14 +871,20 @@ def rig_lower_limb():
             _assign_rigid(obj, arm_obj, bone_names, "subtalar")
         elif any(k in al for k in pelvis_locked_kw):
             _assign_rigid(obj, arm_obj, bone_names, "root")
+        elif any(k in al for k in thigh_hugging_kw):
+            _assign_rigid(obj, arm_obj, bone_names, "thigh")
+        elif any(k in al for k in shin_hugging_kw):
+            _assign_rigid(obj, arm_obj, bone_names, "shin")
         elif aid == "ligament.patellar.R":
             _assign_weights(obj, arm_obj, bone_names, weight_patellar_lig)
         elif aid == "tendon.quadriceps.R":
             _assign_weights(obj, arm_obj, bone_names, weight_quad_tendon)
         elif aid in ("ligament.anterior_cruciate.R", "ligament.posterior_cruciate.R"):
-            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, knee_half=0.018))
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, knee_half=0.022))
+        elif any(k in al for k in knee_soft_kw):
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, knee_half=0.058))
         else:
-            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, knee_half=0.045))
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_soft(v, knee_half=0.048))
 
     print(f"  Skinned {count} lower-limb meshes to Atlas_Rig (6 bones).")
     bpy.ops.wm.save_as_mainfile(filepath=blend_path, compress=True)
@@ -938,7 +1023,9 @@ def rig_spine():
         al = aid.lower()
         count += 1
 
-        if lyr == "L1_contexto" or aid in pelvis_rigid:
+        if aid in ("bone.first_rib_context.R", "bone.first_rib_context.L", "bone.twelfth_rib_context.R", "bone.twelfth_rib_context.L"):
+            _assign_rigid(obj, arm_obj, bone_names, "thoracic")
+        elif lyr == "L1_contexto" or aid in pelvis_rigid:
             _assign_rigid(obj, arm_obj, bone_names, "root")
         elif aid in lumbar_lower_bones:
             _assign_rigid(obj, arm_obj, bone_names, "lumbar_lower")
@@ -950,6 +1037,10 @@ def rig_spine():
             _assign_rigid(obj, arm_obj, bone_names, "cervical")
         elif any(k in al for k in pelvic_lig_kw) and "lumbar_branch" not in al:
             _assign_rigid(obj, arm_obj, bone_names, "root")
+        elif "roots_of_brachial_plexus" in al:
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_spine_soft(v, band=0.042))
+        elif "cauda_equina" in al or "spinal_dura" in al:
+            _assign_weights(obj, arm_obj, bone_names, lambda v: weight_spine_soft(v, band=0.024))
         elif lyr == "L2":
             _assign_weights(obj, arm_obj, bone_names, lambda v: weight_spine_soft(v, band=0.015))
         else:
@@ -1009,11 +1100,6 @@ def rig_spine():
 
     stats = export_skinned_layer_glbs(arm_obj, LAYER_COLS_SPINE, SPINE_GLB_FILES, out_glb_dir, "spine")
     update_catalogs(cat_paths, rig_spec, rec_poses, stats)
-    for p in cat_paths:
-        if os.path.exists(p):
-            c = json.load(open(p, "r", encoding="utf-8"))
-            c["version"] = "3.0.0"
-            json.dump(c, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     return stats
 
 

@@ -285,6 +285,11 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [aspect]);
 
+  useEffect(() => {
+    const inset = dockOpen && aspect === 'free' && window.innerWidth > 768 ? 356 : 0;
+    engineRef.current?.setDockInset(inset);
+  }, [dockOpen, aspect]);
+
   const structureById = useMemo(() => {
     const map = new Map<string, AtlasCatalog['structures'][number]>();
     if (catalog) {
@@ -428,12 +433,13 @@ export default function App() {
     }, 2600);
   };
 
-  const handleSnapshot = () => {
-    const dataUrl = engineRef.current?.captureSnapshotPng();
+  const handleSnapshot = (transparent = false) => {
+    const dataUrl = engineRef.current?.captureSnapshotPng(transparent);
     if (!dataUrl) return;
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `open-ortho-atlas-${activeApproachId || activeRegionCfg.fileSlug}.png`;
+    const suffix = transparent ? '-rgba' : '';
+    a.download = `open-ortho-atlas-${activeApproachId || activeRegionCfg.fileSlug}${suffix}.png`;
     a.click();
   };
 
@@ -947,8 +953,11 @@ export default function App() {
                   <button className="action-btn" onClick={() => setTurntable((t) => !t)}>
                     <RotateCcw size={14} /> {turntable ? 'Parar rotação 360°' : 'Ativar rotação 360°'}
                   </button>
-                  <button className="action-btn" onClick={handleSnapshot}>
+                  <button className="action-btn" onClick={() => handleSnapshot(false)}>
                     <Camera size={14} /> Baixar imagem PNG
+                  </button>
+                  <button className="action-btn" onClick={() => handleSnapshot(true)}>
+                    <Download size={14} /> Baixar PNG transparente (Vídeo)
                   </button>
                   {!isRecording ? (
                     <>

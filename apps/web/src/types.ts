@@ -29,6 +29,7 @@ export interface StructureEntry {
   name_pt: string;
   name_en: string;
   name_la: string;
+  ta2_id?: string;
   layer: LayerId;
   group: string;
   side: 'R' | 'L' | 'M';

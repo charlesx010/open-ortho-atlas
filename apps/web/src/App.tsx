@@ -125,6 +125,13 @@ function getInitialRegion(): RegionKey {
   return 'upper_limb';
 }
 
+function normSearch(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<AtlasEngine | null>(null);
@@ -308,16 +315,23 @@ export default function App() {
 
   const searchResults = useMemo(() => {
     if (!catalog) return [];
-    const q = searchQuery.trim().toLowerCase();
+    const q = normSearch(searchQuery.trim());
     if (!q) return [];
     return catalog.structures
       .filter(
         (s) =>
-          s.name_pt.toLowerCase().includes(q) ||
-          s.name_en.toLowerCase().includes(q) ||
-          s.name_la.toLowerCase().includes(q) ||
-          s.atlas_id.toLowerCase().includes(q),
+          normSearch(s.name_pt).includes(q) ||
+          normSearch(s.name_en).includes(q) ||
+          normSearch(s.name_la).includes(q) ||
+          normSearch(s.atlas_id).includes(q) ||
+          normSearch(s.ta2_id || '').includes(q),
       )
+      .sort((a, b) => {
+        const aStarts = normSearch(a.name_pt).startsWith(q) ? 0 : 1;
+        const bStarts = normSearch(b.name_pt).startsWith(q) ? 0 : 1;
+        if (aStarts !== bStarts) return aStarts - bStarts;
+        return a.name_pt.localeCompare(b.name_pt, 'pt-BR');
+      })
       .slice(0, 18);
   }, [catalog, searchQuery]);
 
@@ -467,10 +481,12 @@ export default function App() {
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       setIsRecording(false);
       setCleanRecordUi(false);
+      engineRef.current?.setRecordingActive(false);
     };
     recorderRef.current = rec;
     setIsRecording(true);
     setCleanRecordUi(true);
+    engineRef.current?.setRecordingActive(true);
     rec.start();
 
     if (autoPlayApproach && activeApproach) {
@@ -490,6 +506,7 @@ export default function App() {
 
   const stopRecording = () => {
     stopApproachPlayback();
+    engineRef.current?.setRecordingActive(false);
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       recorderRef.current.stop();
     } else {
@@ -1005,7 +1022,8 @@ export default function App() {
             <div>
               <div className="inspector-title">{selectedEntry.name_pt}</div>
               <div className="inspector-latin">
-                {selectedEntry.name_la || selectedEntry.name_en} · {selectedEntry.layer}
+                {selectedEntry.name_la || selectedEntry.name_en}
+                {selectedEntry.ta2_id ? ` · ${selectedEntry.ta2_id}` : ''} · {selectedEntry.layer}
               </div>
             </div>
             <button
@@ -1047,7 +1065,11 @@ export default function App() {
             </button>
           </div>
 
-          {(selectedEntry.origin || selectedEntry.insertion || selectedEntry.innervation || selectedEntry.action) && (
+          {(selectedEntry.origin ||
+            selectedEntry.insertion ||
+            selectedEntry.innervation ||
+            selectedEntry.vascularization ||
+            selectedEntry.action) && (
             <div className="inspector-block inspector-kv">
               {selectedEntry.origin && (
                 <div>

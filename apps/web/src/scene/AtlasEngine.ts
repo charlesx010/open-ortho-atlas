@@ -93,7 +93,7 @@ export class AtlasEngine {
     new THREE.Vector3(0.28, 0.16, 0.22),
   );
 
-  private animId = 0;
+  private rafId = 0;
   private resizeObserver: ResizeObserver;
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
@@ -109,7 +109,10 @@ export class AtlasEngine {
   } | null = null;
 
   private turntable = false;
-  private clock = new THREE.Clock();
+  private recordingActive = false;
+  private lastFrameMs = 0;
+  private prevCamPos = new THREE.Vector3();
+  private prevCamTarget = new THREE.Vector3();
   private disposed = false;
 
   constructor(container: HTMLElement, callbacks: EngineCallbacks) {
@@ -138,6 +141,8 @@ export class AtlasEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     container.appendChild(this.renderer.domElement);
 
     // Photorealistic procedural studio IBL environment (0 KB download)
@@ -157,6 +162,8 @@ export class AtlasEngine {
     this.controls.minDistance = 0.14;
     this.controls.maxDistance = 3.2;
     this.controls.target.set(-0.08, -0.29, 0);
+    this.controls.addEventListener('change', this.handleControlsChange);
+    this.controls.addEventListener('start', this.handleControlsChange);
     this.controls.update();
 
     this.setupLights('light');
@@ -174,7 +181,26 @@ export class AtlasEngine {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
 
-    this.animate();
+    this.markShadowsDirty();
+  }
+
+  private handleControlsChange = () => {
+    this.requestRender();
+  };
+
+  public requestRender() {
+    if (this.disposed || this.rafId !== 0) return;
+    this.rafId = requestAnimationFrame(this.renderFrame);
+  }
+
+  private markShadowsDirty() {
+    this.renderer.shadowMap.needsUpdate = true;
+    this.requestRender();
+  }
+
+  public setRecordingActive(active: boolean) {
+    this.recordingActive = active;
+    if (active) this.requestRender();
   }
 
   private fitShadowFrustum() {
@@ -193,6 +219,7 @@ export class AtlasEngine {
     cam.near = 0.2;
     cam.far = Math.max(6.0, r * 8.0);
     cam.updateProjectionMatrix();
+    this.markShadowsDirty();
   }
 
   private setupLights(theme: ThemeMode) {
@@ -238,6 +265,7 @@ export class AtlasEngine {
   public setTheme(theme: ThemeMode) {
     this.scene.background = new THREE.Color(theme === 'dark' ? '#0f141d' : '#f3ede2');
     this.setupLights(theme);
+    this.requestRender();
   }
 
   public loadRegionCatalog(catalog: AtlasCatalog, modelsBasePath: string) {
@@ -282,6 +310,7 @@ export class AtlasEngine {
     this.callbacks.onSelect(null);
     this.callbacks.onPoseChange?.({});
     this.setCatalog(catalog);
+    this.markShadowsDirty();
   }
 
   public setCatalog(catalog: AtlasCatalog) {
@@ -318,6 +347,7 @@ export class AtlasEngine {
   public setShowLandmarks(show: boolean) {
     this.showLandmarks = show;
     this.landmarkGroup.visible = show;
+    this.markShadowsDirty();
   }
 
   public async ensureLayerLoaded(layerId: LayerId): Promise<void> {
@@ -571,6 +601,7 @@ export class AtlasEngine {
     const tube = new THREE.Mesh(tubeGeo, tubeMat);
     tube.renderOrder = 998;
     this.incisionGroup.add(tube);
+    this.markShadowsDirty();
   }
 
   public clearIncision() {
@@ -580,6 +611,7 @@ export class AtlasEngine {
       (c.material as THREE.Material)?.dispose();
       this.incisionGroup.remove(c);
     }
+    this.markShadowsDirty();
   }
 
   public setSelected(atlasId: string | null) {
@@ -590,6 +622,7 @@ export class AtlasEngine {
       else r.alertMode = 'none';
     }
     this.applyAllVisualStates();
+    this.requestRender();
   }
 
   public toggleIsolate(atlasId: string) {
@@ -685,6 +718,7 @@ export class AtlasEngine {
         r.baseMat.emissiveIntensity = 0.45;
       }
     }
+    this.markShadowsDirty();
   }
 
   public setClip(axis: ClipAxis, normPos: number, flip: boolean) {
@@ -714,6 +748,7 @@ export class AtlasEngine {
       r.baseMat.clippingPlanes = planes;
       r.baseMat.needsUpdate = true;
     }
+    this.markShadowsDirty();
   }
 
   public setViewPreset(preset: string) {
@@ -865,6 +900,7 @@ export class AtlasEngine {
         }
       }
     }
+    this.markShadowsDirty();
   }
 
   public setJointAngle(jointId: string, deg: number) {
@@ -903,6 +939,7 @@ export class AtlasEngine {
       start[k] = this.currentPoseDeg[k] ?? 0;
     }
     this.poseTween = { start, end: target, t: 0, duration: 0.45 };
+    this.requestRender();
   }
 
   public resetPose(tween = true) {
@@ -914,6 +951,7 @@ export class AtlasEngine {
     if (enabled) {
       this.poseTween = null;
       this.poseAnimTime = 0;
+      this.requestRender();
     }
   }
 
@@ -923,6 +961,7 @@ export class AtlasEngine {
 
   public setTurntable(enabled: boolean) {
     this.turntable = enabled;
+    if (enabled) this.requestRender();
   }
 
   public tweenCamera(endPos: THREE.Vector3, endTarget: THREE.Vector3, duration = 0.65) {
@@ -934,11 +973,13 @@ export class AtlasEngine {
       t: 0,
       duration,
     };
+    this.requestRender();
   }
 
   public setDockInset(px: number) {
     this.dockInsetPx = Math.max(0, px);
     this.applyViewOffset();
+    this.requestRender();
   }
 
   private applyViewOffset() {
@@ -980,6 +1021,7 @@ export class AtlasEngine {
     this.camera.aspect = w / h;
     this.applyViewOffset();
     this.renderer.setSize(w, h);
+    this.markShadowsDirty();
   }
 
   private handlePointerDown = (e: PointerEvent) => {
@@ -1015,11 +1057,13 @@ export class AtlasEngine {
     }
   };
 
-  private animate = () => {
+  private renderFrame = (nowMs: number) => {
+    this.rafId = 0;
     if (this.disposed) return;
-    this.animId = requestAnimationFrame(this.animate);
-    const dt = Math.min(0.05, this.clock.getDelta());
-    const elapsed = this.clock.elapsedTime;
+
+    const dt = this.lastFrameMs > 0 ? Math.min(0.05, Math.max(0, (nowMs - this.lastFrameMs) / 1000)) : 0.016;
+    this.lastFrameMs = nowMs;
+    const elapsed = nowMs / 1000;
 
     if (this.camTween) {
       this.camTween.t += dt / this.camTween.duration;
@@ -1083,14 +1127,38 @@ export class AtlasEngine {
       }
     }
 
+    this.prevCamPos.copy(this.camera.position);
+    this.prevCamTarget.copy(this.controls.target);
     this.controls.update();
+    const dampingActive =
+      this.prevCamPos.distanceToSquared(this.camera.position) > 1e-10 ||
+      this.prevCamTarget.distanceToSquared(this.controls.target) > 1e-10;
+
     this.renderer.render(this.scene, this.camera);
+
+    const keepRunning = Boolean(
+      this.camTween ||
+        this.poseTween ||
+        this.poseAnimating ||
+        this.turntable ||
+        this.recordingActive ||
+        this.dangerIds.size > 0 ||
+        dampingActive,
+    );
+    if (keepRunning) {
+      this.requestRender();
+    } else {
+      this.lastFrameMs = 0;
+    }
   };
 
   public dispose() {
     this.disposed = true;
-    cancelAnimationFrame(this.animId);
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
     this.resizeObserver.disconnect();
+    this.controls.removeEventListener('change', this.handleControlsChange);
+    this.controls.removeEventListener('start', this.handleControlsChange);
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     this.renderer.domElement.removeEventListener('pointerup', this.handlePointerUp);
     this.tissueLib.dispose();

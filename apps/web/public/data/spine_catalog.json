@@ -4340,7 +4340,7 @@
     },
     {
       "atlas_id": "artery.anterior_spinal_artery.L",
-      "name_pt": "Anterior spinal Artéria (E)",
+      "name_pt": "Artéria espinhal anterior (E)",
       "name_en": "Anterior spinal artery",
       "name_la": "Arteria spinalis anterior",
       "layer": "L5",
@@ -4363,7 +4363,7 @@
     },
     {
       "atlas_id": "artery.anterior_spinal_artery.R",
-      "name_pt": "Anterior spinal Artéria (D)",
+      "name_pt": "Artéria espinhal anterior (D)",
       "name_en": "Anterior spinal artery",
       "name_la": "Arteria spinalis anterior",
       "layer": "L5",
@@ -4406,7 +4406,7 @@
     },
     {
       "atlas_id": "artery.basilar_artery.M",
-      "name_pt": "Basilar Artéria",
+      "name_pt": "Artéria basilar",
       "name_en": "Basilar artery",
       "name_la": "Arteria basilaris",
       "layer": "L5",
@@ -4426,7 +4426,7 @@
     },
     {
       "atlas_id": "artery.common_carotid_artery.L",
-      "name_pt": "Common carotid Artéria (E)",
+      "name_pt": "Artéria carótida comum (E)",
       "name_en": "Left common carotid artery",
       "name_la": "Carotis communis sinistra",
       "layer": "L5",
@@ -4449,7 +4449,7 @@
     },
     {
       "atlas_id": "artery.common_carotid_artery.R",
-      "name_pt": "Common carotid Artéria (D)",
+      "name_pt": "Artéria carótida comum (D)",
       "name_en": "Right common carotid artery",
       "name_la": "Carotis communis dextra",
       "layer": "L5",
@@ -4472,7 +4472,7 @@
     },
     {
       "atlas_id": "artery.common_iliac_artery.L",
-      "name_pt": "Common iliac Artéria (E)",
+      "name_pt": "Artéria ilíaca comum (E)",
       "name_en": "Common iliac artery",
       "name_la": "Arteria iliaca communis",
       "layer": "L5",
@@ -4495,7 +4495,7 @@
     },
     {
       "atlas_id": "artery.common_iliac_artery.R",
-      "name_pt": "Common iliac Artéria (D)",
+      "name_pt": "Artéria ilíaca comum (D)",
       "name_en": "Common iliac artery",
       "name_la": "Arteria iliaca communis",
       "layer": "L5",
@@ -4518,7 +4518,7 @@
     },
     {
       "atlas_id": "artery.external_carotid_artery.L",
-      "name_pt": "External carotid Artéria (E)",
+      "name_pt": "Artéria carótida externa (E)",
       "name_en": "External carotid artery",
       "name_la": "Carotis externa",
       "layer": "L5",
@@ -4538,7 +4538,7 @@
     },
     {
       "atlas_id": "artery.external_carotid_artery.R",
-      "name_pt": "External carotid Artéria (D)",
+      "name_pt": "Artéria carótida externa (D)",
       "name_en": "External carotid artery",
       "name_la": "Carotis externa",
       "layer": "L5",
@@ -4558,7 +4558,7 @@
     },
     {
       "atlas_id": "artery.external_iliac_artery.L",
-      "name_pt": "External iliac Artéria (E)",
+      "name_pt": "Artéria externa / ilíaca (E)",
       "name_en": "External iliac artery",
       "name_la": "Arteria iliaca externa",
       "layer": "L5",
@@ -4578,7 +4578,7 @@
     },
     {
       "atlas_id": "artery.external_iliac_artery.R",
-      "name_pt": "External iliac Artéria (D)",
+      "name_pt": "Artéria externa / ilíaca (D)",
       "name_en": "External iliac artery",
       "name_la": "Arteria iliaca externa",
       "layer": "L5",
@@ -4638,7 +4638,7 @@
     },
     {
       "atlas_id": "artery.iliolumbar_artery.L",
-      "name_pt": "Iliolumbar Artéria (E)",
+      "name_pt": "Artéria iliolombar (E)",
       "name_en": "Iliolumbar artery",
       "name_la": "Arteria iliolumbalis",
       "layer": "L5",
@@ -4658,7 +4658,7 @@
     },
     {
       "atlas_id": "artery.iliolumbar_artery.R",
-      "name_pt": "Iliolumbar Artéria (D)",
+      "name_pt": "Artéria iliolombar (D)",
       "name_en": "Iliolumbar artery",
       "name_la": "Arteria iliolumbalis",
       "layer": "L5",
@@ -4678,7 +4678,7 @@
     },
     {
       "atlas_id": "artery.internal_carotid_artery.L",
-      "name_pt": "Internal carotid Artéria (E)",
+      "name_pt": "Artéria carótida interna (E)",
       "name_en": "Internal carotid artery",
       "name_la": "Carotis interna",
       "layer": "L5",
@@ -4698,7 +4698,7 @@
     },
     {
       "atlas_id": "artery.internal_carotid_artery.R",
-      "name_pt": "Internal carotid Artéria (D)",
+      "name_pt": "Artéria carótida interna (D)",
       "name_en": "Internal carotid artery",
       "name_la": "Carotis interna",
       "layer": "L5",
@@ -4718,7 +4718,7 @@
     },
     {
       "atlas_id": "artery.internal_iliac_artery.L",
-      "name_pt": "Internal iliac Artéria (E)",
+      "name_pt": "Artéria ilíaca interna (E)",
       "name_en": "Internal iliac artery",
       "name_la": "Arteria iliaca interna",
       "layer": "L5",
@@ -4738,7 +4738,7 @@
     },
     {
       "atlas_id": "artery.internal_iliac_artery.R",
-      "name_pt": "Internal iliac Artéria (D)",
+      "name_pt": "Artéria ilíaca interna (D)",
       "name_en": "Internal iliac artery",
       "name_la": "Arteria iliaca interna",
       "layer": "L5",
@@ -4844,7 +4844,7 @@
     },
     {
       "atlas_id": "artery.median_sacral_artery.M",
-      "name_pt": "Median sacral Artéria",
+      "name_pt": "Artéria sacral mediana",
       "name_en": "Median sacral artery",
       "name_la": "Arteria sacralis mediana",
       "layer": "L5",
@@ -4991,7 +4991,7 @@
     },
     {
       "atlas_id": "artery.subclavian_artery.L",
-      "name_pt": "Subclavian Artéria (E)",
+      "name_pt": "Artéria subclávia (E)",
       "name_en": "Left subclavian artery",
       "name_la": "Arteria subclavia sinistra",
       "layer": "L5",
@@ -5013,7 +5013,7 @@
     },
     {
       "atlas_id": "artery.subclavian_artery.R",
-      "name_pt": "Subclavian Artéria (D)",
+      "name_pt": "Artéria subclávia (D)",
       "name_en": "Right subclavian artery",
       "name_la": "Arteria subclavia dextra",
       "layer": "L5",
@@ -5035,7 +5035,7 @@
     },
     {
       "atlas_id": "artery.subcostal_artery.L",
-      "name_pt": "Subcostal Artéria (E)",
+      "name_pt": "Artéria subcostal (E)",
       "name_en": "Subcostal artery",
       "name_la": "Arteria subcostalis",
       "layer": "L5",
@@ -5055,7 +5055,7 @@
     },
     {
       "atlas_id": "artery.subcostal_artery.R",
-      "name_pt": "Subcostal Artéria (D)",
+      "name_pt": "Artéria subcostal (D)",
       "name_en": "Subcostal artery",
       "name_la": "Arteria subcostalis",
       "layer": "L5",
@@ -5075,7 +5075,7 @@
     },
     {
       "atlas_id": "artery.supreme_intercostal_artery.L",
-      "name_pt": "Supreme intercostal Artéria (E)",
+      "name_pt": "Artéria intercostal suprema (E)",
       "name_en": "Supreme intercostal artery",
       "name_la": "Arteria intercostalis suprema",
       "layer": "L5",
@@ -5095,7 +5095,7 @@
     },
     {
       "atlas_id": "artery.supreme_intercostal_artery.R",
-      "name_pt": "Supreme intercostal Artéria (D)",
+      "name_pt": "Artéria intercostal suprema (D)",
       "name_en": "Supreme intercostal artery",
       "name_la": "Arteria intercostalis suprema",
       "layer": "L5",
@@ -5186,7 +5186,7 @@
     },
     {
       "atlas_id": "vein.accessory_hemi_azygos_vein.M",
-      "name_pt": "Accessory hemi-azygos Veia",
+      "name_pt": "Veia hemi-ázigos acessória",
       "name_en": "Accessory hemi-azygos vein",
       "name_la": "Vena hemiazyga accessoria",
       "layer": "L6",
@@ -5206,7 +5206,7 @@
     },
     {
       "atlas_id": "vein.anterior_jugular_vein.L",
-      "name_pt": "Anterior jugular Veia (E)",
+      "name_pt": "Veia jugular anterior (E)",
       "name_en": "Anterior jugular vein",
       "name_la": "Vena iugularis anterior",
       "layer": "L6",
@@ -5226,7 +5226,7 @@
     },
     {
       "atlas_id": "vein.anterior_jugular_vein.R",
-      "name_pt": "Anterior jugular Veia (D)",
+      "name_pt": "Veia jugular anterior (D)",
       "name_en": "Anterior jugular vein",
       "name_la": "Vena iugularis anterior",
       "layer": "L6",
@@ -5246,7 +5246,7 @@
     },
     {
       "atlas_id": "vein.ascending_lumbar_vein.L",
-      "name_pt": "Veia lombar ascendente esquerda (E)",
+      "name_pt": "Veia lombar ascendente (E)",
       "name_en": "Left ascending lumbar vein",
       "name_la": "Vena lumbalis ascendens sinistra",
       "layer": "L6",
@@ -5266,7 +5266,7 @@
     },
     {
       "atlas_id": "vein.ascending_lumbar_vein.R",
-      "name_pt": "Veia lombar ascendente direita (D)",
+      "name_pt": "Veia lombar ascendente (D)",
       "name_en": "Right ascending lumbar vein",
       "name_la": "Vena lumbalis ascendens dextra",
       "layer": "L6",
@@ -5286,7 +5286,7 @@
     },
     {
       "atlas_id": "vein.azygos_vein.M",
-      "name_pt": "Azygos Veia",
+      "name_pt": "Veia ázigos",
       "name_en": "Azygos vein",
       "name_la": "Vena azyga",
       "layer": "L6",
@@ -5328,7 +5328,7 @@
     },
     {
       "atlas_id": "vein.common_iliac_vein.R",
-      "name_pt": "Common iliac Veia (D)",
+      "name_pt": "Veia ilíaca comum (D)",
       "name_en": "Common iliac vein",
       "name_la": "Vena iliaca communis",
       "layer": "L6",
@@ -5348,7 +5348,7 @@
     },
     {
       "atlas_id": "vein.external_iliac_vein.L",
-      "name_pt": "External iliac Veia (E)",
+      "name_pt": "Veia ilíaca externa (E)",
       "name_en": "External iliac vein",
       "name_la": "Vena iliaca externa",
       "layer": "L6",
@@ -5368,7 +5368,7 @@
     },
     {
       "atlas_id": "vein.external_iliac_vein.R",
-      "name_pt": "External iliac Veia (D)",
+      "name_pt": "Veia ilíaca externa (D)",
       "name_en": "External iliac vein",
       "name_la": "Vena iliaca externa",
       "layer": "L6",
@@ -5388,7 +5388,7 @@
     },
     {
       "atlas_id": "vein.external_jugular_vein.L",
-      "name_pt": "External jugular Veia (E)",
+      "name_pt": "Veia jugular externa (E)",
       "name_en": "External jugular vein",
       "name_la": "Vena iugularis externa",
       "layer": "L6",
@@ -5408,7 +5408,7 @@
     },
     {
       "atlas_id": "vein.external_jugular_vein.R",
-      "name_pt": "External jugular Veia (D)",
+      "name_pt": "Veia jugular externa (D)",
       "name_en": "External jugular vein",
       "name_la": "Vena iugularis externa",
       "layer": "L6",
@@ -5428,7 +5428,7 @@
     },
     {
       "atlas_id": "vein.hemi_azygos_vein.M",
-      "name_pt": "Hemi-azygos Veia",
+      "name_pt": "Veia hemi-ázigos",
       "name_en": "Hemi-azygos vein",
       "name_la": "Vena hemiazyga",
       "layer": "L6",
@@ -5448,7 +5448,7 @@
     },
     {
       "atlas_id": "vein.iliolumbar_vein.L",
-      "name_pt": "Iliolumbar Veia (E)",
+      "name_pt": "Veia iliolombar (E)",
       "name_en": "Iliolumbar vein",
       "name_la": "Vena iliolumbalis",
       "layer": "L6",
@@ -5468,7 +5468,7 @@
     },
     {
       "atlas_id": "vein.iliolumbar_vein.R",
-      "name_pt": "Iliolumbar Veia (D)",
+      "name_pt": "Veia iliolombar (D)",
       "name_en": "Iliolumbar vein",
       "name_la": "Vena iliolumbalis",
       "layer": "L6",
@@ -5530,7 +5530,7 @@
     },
     {
       "atlas_id": "vein.internal_iliac_vein.L",
-      "name_pt": "Internal iliac Veia (E)",
+      "name_pt": "Veia ilíaca interna (E)",
       "name_en": "Internal iliac vein",
       "name_la": "Vena iliaca interna",
       "layer": "L6",
@@ -5550,7 +5550,7 @@
     },
     {
       "atlas_id": "vein.internal_iliac_vein.R",
-      "name_pt": "Internal iliac Veia (D)",
+      "name_pt": "Veia ilíaca interna (D)",
       "name_en": "Internal iliac vein",
       "name_la": "Vena iliaca interna",
       "layer": "L6",
@@ -5570,7 +5570,7 @@
     },
     {
       "atlas_id": "vein.internal_jugular_vein.L",
-      "name_pt": "Internal jugular Veia (E)",
+      "name_pt": "Veia jugular interna (E)",
       "name_en": "Internal jugular vein",
       "name_la": "Vena jugularis interna",
       "layer": "L6",
@@ -5590,7 +5590,7 @@
     },
     {
       "atlas_id": "vein.internal_jugular_vein.R",
-      "name_pt": "Internal jugular Veia (D)",
+      "name_pt": "Veia jugular interna (D)",
       "name_en": "Internal jugular vein",
       "name_la": "Vena jugularis interna",
       "layer": "L6",
@@ -5610,7 +5610,7 @@
     },
     {
       "atlas_id": "vein.lateral_sacral_veins.L",
-      "name_pt": "Lateral sacral Veias (E)",
+      "name_pt": "Veias sacrais laterais (E)",
       "name_en": "Lateral sacral veins",
       "name_la": "Venae sacrales latérales",
       "layer": "L6",
@@ -5630,7 +5630,7 @@
     },
     {
       "atlas_id": "vein.lateral_sacral_veins.R",
-      "name_pt": "Lateral sacral Veias (D)",
+      "name_pt": "Veias sacrais laterais (D)",
       "name_en": "Lateral sacral veins",
       "name_la": "Venae sacrales latérales",
       "layer": "L6",
@@ -5650,7 +5650,7 @@
     },
     {
       "atlas_id": "vein.lumbar_veins.L",
-      "name_pt": "Lumbar Veias (E)",
+      "name_pt": "Veias lombares (E)",
       "name_en": "Lumbar veins",
       "name_la": "Venae lumbales",
       "layer": "L6",
@@ -5670,7 +5670,7 @@
     },
     {
       "atlas_id": "vein.lumbar_veins.R",
-      "name_pt": "Lumbar Veias (D)",
+      "name_pt": "Veias lombares (D)",
       "name_en": "Lumbar veins",
       "name_la": "Venae lumbales",
       "layer": "L6",
@@ -5690,7 +5690,7 @@
     },
     {
       "atlas_id": "vein.subclavian_vein.L",
-      "name_pt": "Subclavian Veia (E)",
+      "name_pt": "Veia subclávia (E)",
       "name_en": "Left subclavian vein",
       "name_la": "Vena subclavia sinistra",
       "layer": "L6",
@@ -5710,7 +5710,7 @@
     },
     {
       "atlas_id": "vein.subclavian_vein.R",
-      "name_pt": "Subclavian Veia (D)",
+      "name_pt": "Veia subclávia (D)",
       "name_en": "Right subclavian vein",
       "name_la": "Vena subclavia dextra",
       "layer": "L6",
@@ -5730,7 +5730,7 @@
     },
     {
       "atlas_id": "vein.subcostal_vein.L",
-      "name_pt": "Subcostal Veia (E)",
+      "name_pt": "Veia subcostal (E)",
       "name_en": "Left subcostal vein",
       "name_la": "Vena subcostalis sinistra",
       "layer": "L6",
@@ -5750,7 +5750,7 @@
     },
     {
       "atlas_id": "vein.subcostal_vein.R",
-      "name_pt": "Subcostal Veia (D)",
+      "name_pt": "Veia subcostal (D)",
       "name_en": "Right subcostal vein",
       "name_la": "Vena subcostalis dextra",
       "layer": "L6",
@@ -5790,7 +5790,7 @@
     },
     {
       "atlas_id": "vein.vertebral_vein.L",
-      "name_pt": "Vertebral Veia (E)",
+      "name_pt": "Veia vertebral (E)",
       "name_en": "Vertebral vein",
       "name_la": "Vena vertebralis",
       "layer": "L6",
@@ -5810,7 +5810,7 @@
     },
     {
       "atlas_id": "vein.vertebral_vein.R",
-      "name_pt": "Vertebral Veia (D)",
+      "name_pt": "Veia vertebral (D)",
       "name_en": "Vertebral vein",
       "name_la": "Vena vertebralis",
       "layer": "L6",
@@ -5964,7 +5964,7 @@
     },
     {
       "atlas_id": "nerve.genitofemoral_nerve.L",
-      "name_pt": "Genitofemoral Nervo (E)",
+      "name_pt": "Nervo genitofemoral (E)",
       "name_en": "Genitofemoral nerve",
       "name_la": "Nervus genitofemoralis",
       "layer": "L7",
@@ -5984,7 +5984,7 @@
     },
     {
       "atlas_id": "nerve.genitofemoral_nerve.R",
-      "name_pt": "Genitofemoral Nervo (D)",
+      "name_pt": "Nervo genitofemoral (D)",
       "name_en": "Genitofemoral nerve",
       "name_la": "Nervus genitofemoralis",
       "layer": "L7",
@@ -6004,7 +6004,7 @@
     },
     {
       "atlas_id": "nerve.ilio_inguinal_nerve.L",
-      "name_pt": "Ilio-inguinal Nervo (E)",
+      "name_pt": "Nervo ílio-inguinal (E)",
       "name_en": "Ilio-inguinal nerve",
       "name_la": "Nervus ilioinguinalis",
       "layer": "L7",
@@ -6024,7 +6024,7 @@
     },
     {
       "atlas_id": "nerve.ilio_inguinal_nerve.R",
-      "name_pt": "Ilio-inguinal Nervo (D)",
+      "name_pt": "Nervo ílio-inguinal (D)",
       "name_en": "Ilio-inguinal nerve",
       "name_la": "Nervus ilioinguinalis",
       "layer": "L7",
@@ -6044,7 +6044,7 @@
     },
     {
       "atlas_id": "nerve.iliohypogastric_nerve.L",
-      "name_pt": "Iliohypogastric Nervo (E)",
+      "name_pt": "Nervo iliohipogástrico (E)",
       "name_en": "Iliohypogastric nerve",
       "name_la": "Nervus iliohypogastricus",
       "layer": "L7",
@@ -6064,7 +6064,7 @@
     },
     {
       "atlas_id": "nerve.iliohypogastric_nerve.R",
-      "name_pt": "Iliohypogastric Nervo (D)",
+      "name_pt": "Nervo iliohipogástrico (D)",
       "name_en": "Iliohypogastric nerve",
       "name_la": "Nervus iliohypogastricus",
       "layer": "L7",
@@ -6228,7 +6228,7 @@
     },
     {
       "atlas_id": "nerve.pudendal_nerve.L",
-      "name_pt": "Pudendal Nervo (E)",
+      "name_pt": "Nervo pudendo (E)",
       "name_en": "Pudendal nerve",
       "name_la": "Nervus pudendalis",
       "layer": "L7",
@@ -6248,7 +6248,7 @@
     },
     {
       "atlas_id": "nerve.pudendal_nerve.R",
-      "name_pt": "Pudendal Nervo (D)",
+      "name_pt": "Nervo pudendo (D)",
       "name_en": "Pudendal nerve",
       "name_la": "Nervus pudendalis",
       "layer": "L7",
@@ -6381,7 +6381,7 @@
     },
     {
       "atlas_id": "nerve.superior_gluteal_nerve.L",
-      "name_pt": "Superior gluteal Nervo (E)",
+      "name_pt": "Nervo glúteo superior (E)",
       "name_en": "Superior gluteal nerve",
       "name_la": "Nervus gluteus superior",
       "layer": "L7",
@@ -6401,7 +6401,7 @@
     },
     {
       "atlas_id": "nerve.superior_gluteal_nerve.R",
-      "name_pt": "Superior gluteal Nervo (D)",
+      "name_pt": "Nervo glúteo superior (D)",
       "name_en": "Superior gluteal nerve",
       "name_la": "Nervus gluteus superior",
       "layer": "L7",
@@ -6523,7 +6523,7 @@
     },
     {
       "atlas_id": "fascia.iliopsoas_fascia.L",
-      "name_pt": "Iliopsoas Fáscia (E)",
+      "name_pt": "Fáscia de iliopsoas (E)",
       "name_en": "Iliopsoas fascia",
       "name_la": "Fascia iliopsoae",
       "layer": "L8a",
@@ -6543,7 +6543,7 @@
     },
     {
       "atlas_id": "fascia.iliopsoas_fascia.R",
-      "name_pt": "Iliopsoas Fáscia (D)",
+      "name_pt": "Fáscia de iliopsoas (D)",
       "name_en": "Iliopsoas fascia",
       "name_la": "Fascia iliopsoae",
       "layer": "L8a",

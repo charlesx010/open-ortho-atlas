@@ -436,7 +436,11 @@ BAD_PT_RE = re.compile(
 OLD_ORTHO_RE = re.compile(
     r"(óide|éia|fémur|cóndilo|epicóndilo|perónio|perôneo|gémeo|húmero|Vertebra |Fascia )",
 )
-HYBRID_MUSCLE_RE = re.compile(r"\s+Músculos?(?:\s|\(|$)")
+INVERTED_HYBRID_RE = re.compile(
+    r"\S+\s+(?:Fáscia|Ligamento|Ligamentos|Artéria|Artérias|Veia|Veias|"
+    r"Nervo|Nervos|Músculo|Músculos|Tendão|Bursa|Bolsa|Cápsula|Cartilagem|"
+    r"Disco|Osso|Ossos|Bainha|Polia)(?:\s*\([ED]\))?$"
+)
 
 LEGIT_SAME_AS_EN = {
     "ulna",
@@ -518,7 +522,7 @@ def is_clean_existing_pt(pt_raw: str, en_clean: str) -> bool:
         return False
     if pt.count("(") != pt.count(")"):
         return False
-    if HYBRID_MUSCLE_RE.search(pt):
+    if INVERTED_HYBRID_RE.search(pt):
         return False
     if OLD_ORTHO_RE.search(pt):
         return False
@@ -614,10 +618,12 @@ def main() -> None:
                 all_errors.append(f"[{region_key}] name_pt inválido para {aid}: cur={cur_pt!r}, ta2={tpt!r}")
                 pt_final = normalize_pt_br(tpt or strip_pt_side(cur_pt))
 
-            # Uniformiza lateralidade (E)/(D) na coluna vertebral
+            # Uniformiza lateralidade (E)/(D) na coluna vertebral sem duplicar "esquerda/direita"
             if region_key == "spine" and s.get("side") in ("L", "R"):
                 suf = " (E)" if s["side"] == "L" else " (D)"
-                pt_final = strip_pt_side(pt_final) + suf
+                pt_clean = strip_pt_side(pt_final)
+                pt_clean = re.sub(r"\s+(?:esquerd[ao]|direit[ao])$", "", pt_clean, flags=re.I).strip()
+                pt_final = pt_clean + suf
 
             s["name_pt"] = pt_final
 
@@ -655,8 +661,8 @@ def main() -> None:
                 all_errors.append(f"[{region_key}] unclosed paren name_pt: {aid} -> {s['name_pt']!r}")
             if OLD_ORTHO_RE.search(s["name_pt"]):
                 all_errors.append(f"[{region_key}] old ortho name_pt: {aid} -> {s['name_pt']!r}")
-            if HYBRID_MUSCLE_RE.search(s["name_pt"]):
-                all_errors.append(f"[{region_key}] hybrid Músculo name_pt: {aid} -> {s['name_pt']!r}")
+            if INVERTED_HYBRID_RE.search(s["name_pt"]):
+                all_errors.append(f"[{region_key}] inverted hybrid name_pt: {aid} -> {s['name_pt']!r}")
             if BAD_PT_RE.search(s["name_pt"]):
                 all_errors.append(f"[{region_key}] EN/Latin leak name_pt: {aid} -> {s['name_pt']!r}")
 

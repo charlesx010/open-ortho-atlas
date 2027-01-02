@@ -1,0 +1,44 @@
+{
+  "recipe_id": "07_punho_tunel_carpo",
+  "title_pt": "Síndrome do Túnel do Carpo — Nervo Mediano & Retináculo Flexor",
+  "region_id": "01_membro_superior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_tunel_carpo_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L3", "L7", "L8a"],
+      "highlights": [
+        {"ids": "nerve.median.R", "color": "danger", "strength": 0.70},
+        {"ids": "fascia.flexor_retinaculum_wrist.R", "color": "tendon", "strength": 0.35}
+      ],
+      "view": "palmar",
+      "target": ["bone.scaphoid.R", "bone.pisiform.R", "bone.hamate.R", "bone.lunate.R", "fascia.flexor_retinaculum_wrist.R"],
+      "margin": 1.45,
+      "callout_ids": ["nerve.median.R", "fascia.flexor_retinaculum_wrist.R", "bone.scaphoid.R", "bone.hamate.R"]
+    },
+    {
+      "id": "02_acesso_carpal_9x16",
+      "format": "9:16",
+      "approach_id": "carpal_tunnel",
+      "step": 4,
+      "pose_preset": "henry_supine",
+      "view": "palmar",
+      "target": ["bone.scaphoid.R", "bone.pisiform.R", "bone.hamate.R", "nerve.median.R"],
+      "margin": 1.42,
+      "callout_ids": ["nerve.median.R", "fascia.flexor_retinaculum_wrist.R", "bone.pisiform.R"]
+    },
+    {
+      "id": "03_aula_palmar_16x9",
+      "format": "16:9",
+      "approach_id": "carpal_tunnel",
+      "step": 3,
+      "pose_preset": "henry_supine",
+      "view": "palmar",
+      "target": ["bone.scaphoid.R", "bone.lunate.R", "bone.pisiform.R", "bone.hamate.R", "nerve.median.R"],
+      "margin": 1.48,
+      "callout_ids": ["nerve.median.R", "fascia.flexor_retinaculum_wrist.R", "bone.scaphoid.R", "bone.lunate.R"]
+    }
+  ]
+}

@@ -245,18 +245,18 @@ export class AtlasEngine {
     const oldLights = this.scene.children.filter((c) => c.userData.__isAtlasLight);
     oldLights.forEach((l) => this.scene.remove(l));
 
-    const isDark = theme === 'dark';
-    this.scene.environmentIntensity = isDark ? 0.68 : 0.84;
+    const isDark = theme === 'dark' || theme === 'pitch_black';
+    this.scene.environmentIntensity = theme === 'pitch_black' ? 0.72 : isDark ? 0.68 : 0.84;
 
     const hemi = new THREE.HemisphereLight(
       isDark ? 0xdbeafe : 0xfffaf2,
       isDark ? 0x1e293b : 0xc0b29e,
-      isDark ? 0.90 : 1.05,
+      isDark ? 0.88 : 1.05,
     );
     hemi.userData.__isAtlasLight = true;
     this.scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff5e8, isDark ? 2.10 : 1.95);
+    const key = new THREE.DirectionalLight(0xfff5e8, isDark ? 2.15 : 1.95);
     key.position.set(-1.35, 1.45, 1.85);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -280,9 +280,23 @@ export class AtlasEngine {
     this.scene.add(rim);
   }
 
+  private updateSceneBackground() {
+    if (this.visualStyle === 'xray') {
+      this.scene.background = new THREE.Color('#050910');
+      return;
+    }
+    const bg =
+      this.themeMode === 'pitch_black'
+        ? '#000000'
+        : this.themeMode === 'dark'
+        ? '#0f141d'
+        : '#f3ede2';
+    this.scene.background = new THREE.Color(bg);
+  }
+
   public setTheme(theme: ThemeMode) {
-    this.scene.background = new THREE.Color(theme === 'dark' ? '#0f141d' : '#f3ede2');
     this.setupLights(theme);
+    this.updateSceneBackground();
     this.requestRender();
   }
 
@@ -344,6 +358,7 @@ export class AtlasEngine {
   public setVisualStyle(style: VisualStyle) {
     if (this.visualStyle === style) return;
     this.visualStyle = style;
+    this.updateSceneBackground();
     const cachedHero = this.catalog ? this.heroAtlasCache.get(this.catalog.region_id) ?? null : null;
     for (const r of this.allRecords) {
       const canBake = this.heroIdsSet.has(r.atlasId) && Boolean(r.mesh.geometry.attributes.uv);
@@ -850,10 +865,12 @@ export class AtlasEngine {
         continue;
       }
       r.mesh.visible = true;
+      const isXray = this.visualStyle === 'xray';
       const effOp = r.userGhost !== null ? r.userGhost : lOp * r.baseOpacity;
       r.baseMat.opacity = effOp;
-      r.baseMat.transparent = effOp < 0.985;
-      r.baseMat.depthWrite = effOp >= 0.94 && r.baseDepthWrite;
+      r.baseMat.blending = isXray ? THREE.AdditiveBlending : THREE.NormalBlending;
+      r.baseMat.transparent = isXray || effOp < 0.985;
+      r.baseMat.depthWrite = isXray ? false : effOp >= 0.94 && r.baseDepthWrite;
       if (r.alertMode === 'none') {
         r.baseMat.emissive.setHex(0x000000);
         r.baseMat.emissiveIntensity = 0;

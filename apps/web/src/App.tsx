@@ -285,9 +285,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const uiTheme = theme === 'light' && visualStyle !== 'xray' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', uiTheme);
     engineRef.current?.setTheme(theme);
-  }, [theme]);
+  }, [theme, visualStyle]);
 
   useEffect(() => {
     engineRef.current?.setVisualStyle(visualStyle);
@@ -646,21 +647,22 @@ export default function App() {
               <Square size={13} fill="currentColor" /> Parar
             </button>
           )}
-          <button
-            className={`region-btn ${visualStyle === 'photoreal' ? 'active' : ''}`}
-            style={{
-              border: '1px solid var(--panel-border)',
-              background: visualStyle === 'photoreal' ? 'var(--accent)' : 'var(--panel-bg)',
-              color: visualStyle === 'photoreal' ? '#fff' : 'var(--text)',
-              padding: '7px 10px',
-              borderRadius: 10,
-              boxShadow: 'var(--shadow)',
-            }}
-            onClick={() => setVisualStyle((s) => (s === 'photoreal' ? 'didactic' : 'photoreal'))}
-            title="Alternar acabamento Realista Cirúrgico / Didático"
-          >
-            {visualStyle === 'photoreal' ? 'Realista' : 'Didático'}
-          </button>
+          <div className="region-switcher" role="group" aria-label="Estilo visual">
+            {([
+              ['photoreal', 'Realista'],
+              ['didactic', 'Didático'],
+              ['xray', 'Raio-X'],
+            ] as [VisualStyle, string][]).map(([st, lbl]) => (
+              <button
+                key={st}
+                className={`region-btn ${visualStyle === st ? 'active' : ''}`}
+                onClick={() => setVisualStyle(st)}
+                title={`Acabamento ${lbl}`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
           <button
             className="icon-btn"
             onClick={() => setDockOpen((v) => !v)}
@@ -670,8 +672,16 @@ export default function App() {
           </button>
           <button
             className="icon-btn"
-            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-            title="Alternar tema claro/escuro"
+            onClick={() =>
+              setTheme((t) => (t === 'light' ? 'dark' : t === 'dark' ? 'pitch_black' : 'light'))
+            }
+            title={
+              theme === 'light'
+                ? 'Tema: Claro (clique p/ Escuro)'
+                : theme === 'dark'
+                ? 'Tema: Escuro (clique p/ Preto #000)'
+                : 'Tema: Preto #000 Cinema V5 (clique p/ Claro)'
+            }
           >
             {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </button>
@@ -1000,18 +1010,24 @@ export default function App() {
             <>
               <div>
                 <div className="section-label">Acabamento &amp; Texturas</div>
-                <div className="combo-grid" style={{ marginBottom: 7 }}>
+                <div className="combo-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 7 }}>
                   <button
                     className={`pill-btn ${visualStyle === 'photoreal' ? 'active' : ''}`}
                     onClick={() => setVisualStyle('photoreal')}
                   >
-                    Realista Cirúrgico
+                    Realista
                   </button>
                   <button
                     className={`pill-btn ${visualStyle === 'didactic' ? 'active' : ''}`}
                     onClick={() => setVisualStyle('didactic')}
                   >
                     Didático
+                  </button>
+                  <button
+                    className={`pill-btn ${visualStyle === 'xray' ? 'active' : ''}`}
+                    onClick={() => setVisualStyle('xray')}
+                  >
+                    Raio-X (RX)
                   </button>
                 </div>
                 <div className="combo-grid">
@@ -1031,6 +1047,30 @@ export default function App() {
                       : catalog?.hero_atlas
                       ? `Ultra HD 2K (${catalog.hero_atlas.size_mb.toFixed(1)} MB)`
                       : 'Ultra HD (2K)'}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div className="section-label">Fundo de Estúdio (Vídeo)</div>
+                <div className="combo-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <button
+                    className={`pill-btn ${theme === 'light' ? 'active' : ''}`}
+                    onClick={() => setTheme('light')}
+                  >
+                    Claro
+                  </button>
+                  <button
+                    className={`pill-btn ${theme === 'dark' ? 'active' : ''}`}
+                    onClick={() => setTheme('dark')}
+                  >
+                    Escuro
+                  </button>
+                  <button
+                    className={`pill-btn ${theme === 'pitch_black' ? 'active' : ''}`}
+                    onClick={() => setTheme('pitch_black')}
+                  >
+                    Preto #000
                   </button>
                 </div>
               </div>

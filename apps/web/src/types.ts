@@ -149,8 +149,8 @@ export interface AtlasCatalog {
 }
 
 export type RegionKey = 'upper_limb' | 'lower_limb' | 'spine';
-export type ThemeMode = 'light' | 'dark';
-export type VisualStyle = 'photoreal' | 'didactic';
+export type ThemeMode = 'light' | 'dark' | 'pitch_black';
+export type VisualStyle = 'photoreal' | 'didactic' | 'xray';
 export type TextureQuality = 'standard' | 'ultra_hd';
 export type AspectMode = 'free' | '9:16' | '16:9';
 export type ClipAxis = 'none' | 'axial' | 'coronal' | 'sagittal';

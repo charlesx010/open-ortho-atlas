@@ -1,0 +1,46 @@
+{
+  "recipe_id": "06_ombro_manguito_rotador",
+  "title_pt": "Manguito Rotador — Via Transdeltoidea Lateral & Supraespinal",
+  "region_id": "01_membro_superior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_manguito_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L4b"],
+      "highlights": [
+        {"ids": "muscle.supraspinatus.R", "color": "muscle", "strength": 0.45},
+        {"ids": "muscle.infraspinatus.R", "color": "tendon", "strength": 0.25}
+      ],
+      "view": "anterolateral",
+      "target": ["bone.humerus.R", "bone.scapula.R", "bone.clavicle.R", "muscle.supraspinatus.R"],
+      "margin": 1.28,
+      "callout_ids": ["muscle.supraspinatus.R", "muscle.infraspinatus.R", "muscle.subscapularis.R", "bone.humerus.R"]
+    },
+    {
+      "id": "02_acesso_transdeltoideo_9x16",
+      "format": "9:16",
+      "approach_id": "lateral_transdeltoid",
+      "step": 4,
+      "pose_preset": "abduction_90",
+      "view": "anterolateral",
+      "target": ["bone.humerus.R", "bone.scapula.R", "muscle.supraspinatus.R", "nerve.axillary.R"],
+      "margin": 1.30,
+      "callout_ids": ["muscle.supraspinatus.R", "nerve.axillary.R", "nerve.suprascapular.R"]
+    },
+    {
+      "id": "03_aula_manguito_16x9",
+      "format": "16:9",
+      "layers": ["L1", "L2", "L3", "L4b", "L7"],
+      "highlights": [
+        {"ids": "nerve.axillary.R", "color": "danger", "strength": 0.65},
+        {"ids": "nerve.suprascapular.R", "color": "nerve", "strength": 0.55}
+      ],
+      "view": "oblique_3_4_post",
+      "target": ["bone.scapula.R", "bone.humerus.R", "muscle.supraspinatus.R", "muscle.teres_minor.R"],
+      "margin": 1.34,
+      "callout_ids": ["muscle.supraspinatus.R", "muscle.teres_minor.R", "nerve.suprascapular.R", "nerve.axillary.R"]
+    }
+  ]
+}

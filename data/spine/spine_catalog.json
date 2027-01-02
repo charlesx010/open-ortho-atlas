@@ -1,10 +1,10 @@
 {
   "region_id": "03_coluna_vertebral",
   "title_pt": "Coluna Vertebral Completa (C1–Cóccix)",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 296,
-  "total_meshopt_mb": 5.35,
+  "total_meshopt_mb": 5.27,
   "joint_pivots_mm": {
     "lumbosacral_l5_s1": [
       0.0,
@@ -57,7 +57,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 26,
-      "meshopt_kb": 714.8,
+      "meshopt_kb": 677.2,
       "description_pt": "26 ossos axiais (C1–C7, T1–T12, L1–L5, sacro e cóccix) selados para corte e fratura."
     },
     {
@@ -69,7 +69,7 @@
       "default_visible": false,
       "default_opacity": 0.38,
       "mesh_count": 6,
-      "meshopt_kb": 114.7,
+      "meshopt_kb": 111.8,
       "description_pt": "Referência óssea adjacente opcional: ilíacos bilaterais e costelas 1 e 12."
     },
     {
@@ -81,7 +81,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 47,
-      "meshopt_kb": 558.7,
+      "meshopt_kb": 549.9,
       "description_pt": "Todos os 23 discos intervertebrais (ânulo fibroso + núcleo pulposo) e sínfise sacrococcígea."
     },
     {
@@ -93,7 +93,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 26,
-      "meshopt_kb": 292.0,
+      "meshopt_kb": 290.3,
       "description_pt": "LLA, LLP, ligamento amarelo, interespinhoso, supraespinhoso, nucal, iliolombar e sacroilíacos."
     },
     {
@@ -105,7 +105,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 24,
-      "meshopt_kb": 598.2,
+      "meshopt_kb": 589.9,
       "description_pt": "Trapézio, latíssimo do dorso, romboides, levantador da escápula, esplênios e ECM."
     },
     {
@@ -117,7 +117,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 54,
-      "meshopt_kb": 798.1,
+      "meshopt_kb": 791.2,
       "description_pt": "Eretor da espinha, multífidos, semiespinhal, rotadores, escalenos, longo do pescoço, psoas e quadrado lombar."
     },
     {
@@ -129,7 +129,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 41,
-      "meshopt_kb": 943.3,
+      "meshopt_kb": 931.0,
       "description_pt": "Artérias vertebrais, carótidas, aorta torácica/abdominal, lombares, intercostais e ilíacas."
     },
     {
@@ -141,7 +141,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 32,
-      "meshopt_kb": 764.1,
+      "meshopt_kb": 768.5,
       "description_pt": "Jugulares, cava superior/inferior, ázigo/hemiázigo, lombares ascendentes e ilíacas."
     },
     {
@@ -153,7 +153,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 31,
-      "meshopt_kb": 571.8,
+      "meshopt_kb": 561.8,
       "description_pt": "Medula espinal, dura-máter, cauda equina, raízes espinais, gânglios e plexos proximais."
     },
     {
@@ -165,7 +165,7 @@
       "default_visible": false,
       "default_opacity": 0.72,
       "mesh_count": 8,
-      "meshopt_kb": 53.6,
+      "meshopt_kb": 53.1,
       "description_pt": "Folhetos anterior, médio e posterior da fáscia toracolombar e fáscia iliopsoas."
     },
     {
@@ -177,7 +177,7 @@
       "default_visible": false,
       "default_opacity": 0.55,
       "mesh_count": 1,
-      "meshopt_kb": 73.3,
+      "meshopt_kb": 72.7,
       "description_pt": "Envelope cutâneo contínuo posterior (pescoço, dorso, lombar, sacro e glúteo)."
     }
   ],
@@ -8381,7 +8381,7 @@
     "albedo": "./textures/spine/hero_albedo.webp",
     "normal": "./textures/spine/hero_normal.webp",
     "roughness": "./textures/spine/hero_roughness.webp",
-    "size_mb": 0.89,
+    "size_mb": 0.33,
     "hero_ids": [
       "bone.atlas_c1.M",
       "bone.axis_c2.M",
@@ -8400,6 +8400,8 @@
       "artery.abdominal_aorta.M",
       "artery.common_iliac_artery.L",
       "artery.common_iliac_artery.R",
+      "vein.inferior_vena_cava_abdominal_part.M",
+      "vein.inferior_vena_cava_thoracic_part.M",
       "vein.superior_vena_cava.M"
     ]
   }

@@ -1,25 +1,26 @@
-# Open Ortho Atlas v3.3 — Atlas 3D Aberto e Articulável de Anatomia Ortopédica
+# Open Ortho Atlas v3.4 — Atlas 3D Aberto e Articulável de Anatomia Ortopédica
 
 Atlas modular 3D de anatomia ortopédica cirúrgica **100% editável e articulável**, construído com malhas anatômicas reais (sem geração difusa de ossos/tecidos), dividido em **10 camadas independentes** (do osso à pele) e pronto para dois fluxos integrados:
 
-1. **Web / Mobile 60 FPS (PWA via GitHub Pages):** https://charlesx010.github.io/open-ortho-atlas/ — visualização interativa fotorrealista (`MeshPhysicalMaterial` + **shader Triplanar em object-space pré-skinning** + **8 pares PBR procedurais `512×512`** + `RoomEnvironment` PMREM + `PCFSoftShadowMap` 2048px + **SSS backlit** + rim de adventícia) com **render-on-demand**, seletor **`Realista | Didático`** na barra superior, atlas **Ultra HD 2K WebP sob demanda** (`3,06 MB` totais) em `Estúdio`, *lazy loading* em **Meshopt** + **`COLOR_0` linear de 3 canais** (`R=Contact AO 24 raios`, `G=Curvatura/Cavidade`, `B=Espessura 12 raios`), busca sem acentos em **PT-BR / Latim / TA2**, seletor **`Superior | Inferior | Coluna`**, **17 acessos cirúrgicos × 5 passos**, aba **`Movimento`**, plano de corte 3-eixos e **Modo Estúdio de Vídeo** (`9:16 Reels` / `16:9 YouTube` / PNG transparente RGBA / WebM).
-2. **Blender 4.2 LTS + Bridge V4.2 (`atlas_loader.py` v3.1 + `render_video_pack.py`):** mestres `.blend` completos, despenetrados, com **vasos orgânicos subdivididos e fechados** (`713` aberturas fechadas, `97` troncos subdivididos), **shaders 3-oitavas** (`Noise + Wave + Voronoi`) e articuláveis com rig C¹ dos 3 pilares ortopédicos (espelháveis `R ↔ L`), abertura booleana de janela cirúrgica (`cut_skin_window`), fraturas editáveis preservando `ARMATURE` (`fracture_bone`), implantes ortopédicos reais (`load_implant`), fundo transparente RGBA OIDN `ACCURATE` e projeção 2D de *callouts* para Remotion (`project_landmarks_2d`).
+1. **Web / Mobile 60 FPS (PWA via GitHub Pages):** https://charlesx010.github.io/open-ortho-atlas/ — visualização interativa fotorrealista (`MeshPhysicalMaterial` + **shader Triplanar NormalMap Sobel 3×3 pré-skinning** + **8 pares PBR procedurais suaves sem Voronoi** + `RoomEnvironment` PMREM + `PCFSoftShadowMap` 2048px + **SSS backlit** + rim de adventícia) com **render-on-demand**, seletor **`Realista | Didático | Raio-X`** na barra superior (com **Modo Raio-X / Fluoroscopia C-Arm** e contraste angiográfico/neurográfico), **Fundo Preto `#000000`** para captura Cinema V5, atlas **Ultra HD 2K WebP sob demanda** (`1,29 MB` totais, `0%` fundo preto) em `Estúdio`, *lazy loading* em **Meshopt** + **`COLOR_0` linear `VEC4`** com curvatura laplaciana suavizada, busca sem acentos em **PT-BR / Latim / TA2**, seletor **`Superior | Inferior | Coluna`**, **17 acessos cirúrgicos × 5 passos**, aba **`Movimento`**, plano de corte 3-eixos e **Modo Estúdio de Vídeo** (`9:16 Reels` / `16:9 YouTube` / PNG transparente RGBA / WebM).
+2. **Blender 4.2 LTS + Bridge V4.2 (`atlas_loader.py` v3.1 + `render_video_pack.py`):** mestres `.blend` completos, despenetrados, com **vasos orgânicos subdivididos e fechados** (`713` aberturas fechadas, `97` troncos subdivididos), **shaders orgânicos suaves** (sem Voronoi escamoso) e articuláveis com rig C¹ dos 3 pilares ortopédicos (espelháveis `R ↔ L`), abertura booleana de janela cirúrgica (`cut_skin_window`), fraturas editáveis preservando `ARMATURE` (`fracture_bone`), implantes ortopédicos reais (`load_implant`), fundo transparente RGBA OIDN `ACCURATE` e projeção 2D de *callouts* para Remotion (`project_landmarks_2d`).
 
 ---
 
-## Os 3 Pilares Publicados (`v3.3.0`)
+## Os 3 Pilares Publicados (`v3.4.0`)
 
 | Módulo | Link direto no Web App | Malhas | Ossos do Rig | Acessos × 5 Passos | Meshopt Skinned | Atlas 2K WebP (sob demanda) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`01_membro_superior`** | `?region=upper_limb` | `341` | `5` | `6` | **`4,89 MB`** | **`1,09 MB`** |
-| **`02_membro_inferior`** | `?region=lower_limb` | `366` | `6` (patela acoplada) | `6` | **`5,13 MB`** | **`1,08 MB`** |
-| **`03_coluna_vertebral`** | `?region=spine` | `296` | `5` (axial C1–Cóccix) | `5` | **`5,35 MB`** | **`0,89 MB`** |
+| **`01_membro_superior`** | `?region=upper_limb` | `341` | `5` | `6` | **`4,79 MB`** | **`0,50 MB`** |
+| **`02_membro_inferior`** | `?region=lower_limb` | `366` | `6` (patela acoplada) | `6` | **`5,03 MB`** | **`0,47 MB`** |
+| **`03_coluna_vertebral`** | `?region=spine` | `296` | `5` (axial C1–Cóccix) | `5` | **`5,27 MB`** | **`0,33 MB`** |
 
-### Novidades da `v3.3.0`
-- **Geometria vascular orgânica (anti-PVC):** `713` loops vasculares abertos fechados organicamente com propagação de pesos do rig e `97` troncos principais subdivididos (Catmull-Clark), `0` loops abertos remanescentes e `0` vértices sem peso; clipping profundo reduzido (`4→2` superior, `7→1` inferior, `4→0` coluna).
-- **Tendões e dura-máter restaurados:** classificação por material (`GLTF_Tissue_*`) restaura os **`198` tendões musculares + calcâneo** em marfim fibroso e a **dura-máter espinal** perolada separadamente de ventres musculares e medula.
-- **PBR Fotorrealista Híbrido (Triplanar + `COLOR_0` + Ultra HD 2K):** 8 pares PBR procedurais (com *vasa vasorum*, miofibrilas, bandas de Fontana e poros), `COLOR_0` físico `VEC4` linear (`AO + Curvatura + Espessura`), SSS translúcido, rim de adventícia, alternância **`Realista | Didático`** em 1 clique e texturas **Ultra HD 2K WebP** baked no Cycles carregadas sob demanda (`3,06 MB` totais).
-- **Base `v3.2.0` preservada:** `1.003/1.003` estruturas PT-BR + TA2 (`968` TA2 + `35` manuais), `403/403` landmarks traduzidos, `200/200` músculos/tendões com 5 campos anatômicos, `86` malhas neurovasculares enriquecidas (`148` notas clínicas, `36` alertas de perigo) e renderização sob demanda (`0%` em repouso).
+### Novidades da `v3.4.0`
+- **Texturas 100% lisas (zero escamas):** remoção completa de Voronoi (`DISTANCE_TO_EDGE` no Blender e `voronoiEdge` no Web App) e de `dFdx`/`dFdy`; novo pipeline procedural com **fBm anisotrópico + filtro Gaussiano 3×3 + NormalMap Sobel 3×3 tangent-space skinnado**, curvatura laplaciana suavizada (3 passagens) em `COLOR_0` (`curvStrength=0` em vasos/cartilagem/pele) e dilatação de borda WebP (`0,000%` fundo preto, **`1,29 MB`** totais).
+- **Modo Raio-X / Fluoroscopia (C-Arm) & Fundo Preto `#000000`:** seletor 3-vias **`Realista | Didático | Raio-X`** com negatoscópio `#050910`, corticais radiopacas, angiografia/venografia/neurografia contrastadas e tema **`Preto #000`** em `Estúdio` pronto para Cinema V5.
+- **Fix de rig no pé em `90°`:** `artery.perforating_branches_of_plantar_metatarsal_arteries.R` reatribuída de `thigh` para `subtalar` (`rig_limbs.py` ajustado), eliminando fragmentos arteriais deslocados abaixo do pé em `tka_flexion_90`.
+- **10 receitas JSON de vídeo TEOT (`pipeline/video_recipes/`):** adicionadas 5 novas receitas validadas (manguito rotador, túnel do carpo, LCA/meniscos, tornozelo Weber B e ACDF C5–C6).
+- **Base `v3.3.0` / `v3.2.0` preservada:** vasos orgânicos fechados/subdivididos, `198` tendões + dura-máter restaurados via `GLTF_Tissue_*`, `1.003/1.003` estruturas PT-BR + TA2 (`968` TA2 + `35` manuais), `403/403` landmarks, `200` músculos com 5 campos, `86` neurovasculares enriquecidos e render-on-demand (`0%` em repouso).
 
 ### Contrato das 10 Camadas Independentes
 `L0` (landmarks, pivôs, zonas de perigo) · `L1` (ossos selados) · `L1_contexto` (tórax/pelve/ilíacos/costelas opcionais) · `L2` (cartilagem, meniscos, lábio, 23 discos + núcleos pulposos) · `L3` (ligamentos, cápsulas, bursas e polias A1–A5/C1–C3) · `L4a` (músculos superficiais) · `L4b` (músculos profundos) · `L5` (artérias) · `L6` (veias) · `L7` (nervos, plexos, medula espinal, dura-máter e cauda equina) · `L8a` (fáscias e retináculos) · `L8b` (pele e unhas).
@@ -53,7 +54,7 @@ blender -b --factory-startup --python pipeline/blender/render_video_pack.py -- \
   --out /tmp/pack_umero --preview
 ```
 
-Receitas incluídas: `01_umero_proximal_deltopeitoral.json`, `02_radio_distal_henry.json`, `03_quadril_kocher_langenbeck.json`, `04_joelho_atj_parapatelar.json`, `05_coluna_hernia_discal_L4L5.json`.
+Receitas incluídas (**10**): `01_umero_proximal_deltopeitoral.json`, `02_radio_distal_henry.json`, `03_quadril_kocher_langenbeck.json`, `04_joelho_atj_parapatelar.json`, `05_coluna_hernia_discal_L4L5.json`, `06_ombro_manguito_rotador.json`, `07_punho_tunel_carpo.json`, `08_joelho_lca_meniscos.json`, `09_tornozelo_weber_b.json`, `10_coluna_cervical_acdf_c5c6.json`.
 
 ---
 

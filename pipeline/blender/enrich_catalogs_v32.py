@@ -567,7 +567,7 @@ def main() -> None:
 
     for region_key, canon_path, web_path, drive_path in REGIONS:
         data = json.loads(canon_path.read_text(encoding="utf-8"))
-        data["version"] = "3.3.0"
+        data["version"] = "3.4.0"
 
         reg_clin_b = sum(1 for s in data["structures"] if s.get("clinical_notes"))
         reg_dang_b = sum(1 for s in data["structures"] if s.get("danger_alert"))

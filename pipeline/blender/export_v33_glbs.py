@@ -177,8 +177,8 @@ def _build_combined_bvh(group_objs):
     return BVHTree.FromPolygons(verts, polys, epsilon=1e-5) if polys else None
 
 
-def _vectorized_curvature(me: bpy.types.Mesh, k: float = 2.8) -> np.ndarray:
-    """Returns per-vertex curvature in [0..1]: <0.5 concave/sulcus, 0.5 flat, >0.5 convex/ridge."""
+def _vectorized_curvature(me: bpy.types.Mesh, k: float = 1.8, smooth_iters: int = 3) -> np.ndarray:
+    """Returns per-vertex smoothed curvature in [0..1]: <0.5 concave/sulcus, 0.5 flat, >0.5 convex/ridge."""
     n_verts = len(me.vertices)
     if n_verts == 0 or len(me.edges) == 0:
         return np.full(n_verts, 0.5, dtype=np.float32)
@@ -213,6 +213,15 @@ def _vectorized_curvature(me: bpy.types.Mesh, k: float = 2.8) -> np.ndarray:
     np.add.at(acc, b, dot_b)
     np.add.at(cnt, b, 1.0)
     mean_dot = acc / np.maximum(cnt, 1.0)
+
+    # Vectorized Laplacian smoothing across edge neighbors (kills diagonal triangle striping!)
+    for _ in range(smooth_iters):
+        n_acc = np.zeros(n_verts, dtype=np.float32)
+        np.add.at(n_acc, a, mean_dot[b])
+        np.add.at(n_acc, b, mean_dot[a])
+        nbr_avg = n_acc / np.maximum(cnt, 1.0)
+        mean_dot = 0.5 * mean_dot + 0.5 * nbr_avg
+
     # Map negative dot (ridge/convex) -> >0.5; positive dot (sulcus/concave) -> <0.5
     curv = 0.5 - 0.5 * np.tanh(k * mean_dot)
     return np.clip(curv, 0.0, 1.0).astype(np.float32)
@@ -328,8 +337,8 @@ def compute_physical_vertex_maps(objs, ao_rays=24, thick_rays=12):
             else:
                 vert_thin[vi] = 0.0
 
-        # Curvature vectorized
-        vert_curv = _vectorized_curvature(me, k=2.8)
+        # Curvature vectorized + 3-pass Laplacian smoothing
+        vert_curv = _vectorized_curvature(me, k=1.8, smooth_iters=3)
 
         # Write LINEAR FLOAT_COLOR (NO sRGB gamma distortion!)
         old_ca = me.color_attributes.get("Color")
@@ -521,7 +530,7 @@ def export_region(region_key: str) -> None:
             continue
         with open(cp, "r", encoding="utf-8") as f:
             cat = json.load(f)
-        cat["version"] = "3.3.0"
+        cat["version"] = "3.4.0"
         cat["total_meshopt_mb"] = total_mb
         for lm in cat.get("layer_manifest", []):
             lid = lm.get("id")

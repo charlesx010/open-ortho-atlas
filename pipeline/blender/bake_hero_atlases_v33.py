@@ -115,21 +115,44 @@ REGION_CONFIGS = {
             "artery.abdominal_aorta.M",
             "artery.common_iliac_artery.L",
             "artery.common_iliac_artery.R",
-            "vein.inferior_vena_cava.M",
+            "vein.inferior_vena_cava_abdominal_part.M",
+            "vein.inferior_vena_cava_thoracic_part.M",
             "vein.superior_vena_cava.M",
         ],
     },
 }
 
 
-def _save_webp(png_path: str, webp_path: str, quality: int = 86) -> float:
+def _save_webp(png_path: str, webp_path: str, quality: int = 86, kind: str = "albedo") -> float:
     os.makedirs(os.path.dirname(webp_path), exist_ok=True)
-    code = (
-        "import sys; from PIL import Image; "
-        "im=Image.open(sys.argv[1]); "
-        "im=im.convert('RGB') if im.mode not in ('RGB','L') else im; "
-        "im.save(sys.argv[2], 'WEBP', quality=int(sys.argv[3]), method=4)"
-    )
+    code = """
+import sys, numpy as np
+from PIL import Image
+
+png_p, webp_p, q, kind = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+arr = np.asarray(Image.open(png_p).convert("RGB"), dtype=np.uint8).copy()
+valid = arr.sum(axis=-1) > 3
+passes = 12 if kind == "normal" else 24
+for _ in range(passes):
+    inv = ~valid
+    if not inv.any():
+        break
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        sv = np.roll(np.roll(valid, dy, axis=0), dx, axis=1)
+        sa = np.roll(np.roll(arr, dy, axis=0), dx, axis=1)
+        fill = inv & sv
+        if fill.any():
+            arr[fill] = sa[fill]
+            valid[fill] = True
+            inv = ~valid
+if (~valid).any():
+    if kind == "normal":
+        arr[~valid] = (128, 128, 255)
+    else:
+        fg = arr[arr.sum(axis=-1) > 3]
+        arr[~valid] = fg.mean(axis=0).astype(np.uint8) if len(fg) else (128, 128, 128)
+Image.fromarray(arr, mode="RGB").save(webp_p, "WEBP", quality=q, method=4)
+"""
     import shutil
     candidates = [
         "/opt/pyenv/shims/python3",
@@ -137,7 +160,7 @@ def _save_webp(png_path: str, webp_path: str, quality: int = 86) -> float:
         "/usr/bin/python3",
     ]
     py = next((c for c in candidates if c and os.path.exists(c)), "python3")
-    res = subprocess.run([py, "-c", code, png_path, webp_path, str(quality)], capture_output=True, text=True)
+    res = subprocess.run([py, "-c", code, png_path, webp_path, str(quality), kind], capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(f"WebP convert failed ({py}): {res.stderr}")
     os.remove(png_path)
@@ -160,7 +183,7 @@ def _setup_cycles_bake(scene: bpy.types.Scene) -> None:
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0.0
     scene.view_settings.gamma = 1.0
-    scene.render.bake.margin = 16
+    scene.render.bake.margin = 32
     scene.render.bake.margin_type = "EXTEND"
     scene.render.bake.use_clear = True
     scene.render.bake.use_selected_to_active = False
@@ -198,15 +221,15 @@ def _prepare_hero_uvs(hero_objs: list[bpy.types.Object]) -> None:
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(
-        angle_limit=math.radians(66.0),
-        island_margin=0.004,
+        angle_limit=math.radians(89.0),
+        island_margin=0.008,
         area_weight=0.0,
         correct_aspect=True,
         scale_to_bounds=False,
     )
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.008)
     bpy.ops.object.mode_set(mode="OBJECT")
 
     for mod, prev in arm_states:
@@ -293,7 +316,7 @@ def bake_region(region_key: str) -> None:
     bpy.ops.object.bake(
         type="DIFFUSE",
         pass_filter={"COLOR"},
-        margin=16,
+        margin=32,
         use_clear=True,
     )
     png_alb = os.path.join(TMP_DIR, f"{region_key}_albedo.png")
@@ -302,7 +325,7 @@ def bake_region(region_key: str) -> None:
     img_alb.save()
     _remove_bake_targets(nodes)
     bpy.data.images.remove(img_alb)
-    mb_alb = _save_webp(png_alb, os.path.join(out_dir, "hero_albedo.webp"), quality=86)
+    mb_alb = _save_webp(png_alb, os.path.join(out_dir, "hero_albedo.webp"), quality=86, kind="albedo")
     total_mb += mb_alb
     print(f"  hero_albedo.webp: {mb_alb:.2f} MB ({time.time()-t_b:.1f}s)")
 
@@ -317,7 +340,7 @@ def bake_region(region_key: str) -> None:
         normal_r="POS_X",
         normal_g="POS_Y",
         normal_b="POS_Z",
-        margin=16,
+        margin=32,
         use_clear=True,
     )
     png_nrm = os.path.join(TMP_DIR, f"{region_key}_normal.png")
@@ -326,7 +349,7 @@ def bake_region(region_key: str) -> None:
     img_nrm.save()
     _remove_bake_targets(nodes)
     bpy.data.images.remove(img_nrm)
-    mb_nrm = _save_webp(png_nrm, os.path.join(out_dir, "hero_normal.webp"), quality=86)
+    mb_nrm = _save_webp(png_nrm, os.path.join(out_dir, "hero_normal.webp"), quality=86, kind="normal")
     total_mb += mb_nrm
     print(f"  hero_normal.webp: {mb_nrm:.2f} MB ({time.time()-t_b:.1f}s)")
 
@@ -337,7 +360,7 @@ def bake_region(region_key: str) -> None:
     t_b = time.time()
     bpy.ops.object.bake(
         type="ROUGHNESS",
-        margin=16,
+        margin=32,
         use_clear=True,
     )
     png_rgh = os.path.join(TMP_DIR, f"{region_key}_roughness.png")
@@ -346,7 +369,7 @@ def bake_region(region_key: str) -> None:
     img_rgh.save()
     _remove_bake_targets(nodes)
     bpy.data.images.remove(img_rgh)
-    mb_rgh = _save_webp(png_rgh, os.path.join(out_dir, "hero_roughness.webp"), quality=84)
+    mb_rgh = _save_webp(png_rgh, os.path.join(out_dir, "hero_roughness.webp"), quality=84, kind="roughness")
     total_mb += mb_rgh
     print(f"  hero_roughness.webp: {mb_rgh:.2f} MB ({time.time()-t_b:.1f}s)")
 

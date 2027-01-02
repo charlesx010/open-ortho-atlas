@@ -1,0 +1,48 @@
+{
+  "recipe_id": "08_joelho_lca_meniscos",
+  "title_pt": "Joelho — LCA, LCP, Meniscos & Risco Poplíteo",
+  "region_id": "02_membro_inferior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_lca_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L3"],
+      "pose_preset": "tka_flexion_90",
+      "highlights": [
+        {"ids": "ligament.anterior_cruciate.R", "color": "danger", "strength": 0.65},
+        {"ids": "meniscus.medial.R", "color": "tendon", "strength": 0.30},
+        {"ids": "meniscus.lateral.R", "color": "tendon", "strength": 0.30}
+      ],
+      "view": "knee_anterior",
+      "target": ["bone.patella.R", "ligament.anterior_cruciate.R", "ligament.posterior_cruciate.R", "meniscus.medial.R", "meniscus.lateral.R"],
+      "margin": 1.38,
+      "callout_ids": ["ligament.anterior_cruciate.R", "ligament.posterior_cruciate.R", "meniscus.medial.R", "meniscus.lateral.R"]
+    },
+    {
+      "id": "02_parapatelar_poplitea_9x16",
+      "format": "9:16",
+      "approach_id": "medial_parapatellar",
+      "step": 4,
+      "pose_preset": "tka_flexion_90",
+      "view": "posterolateral",
+      "target": ["ligament.anterior_cruciate.R", "ligament.posterior_cruciate.R", "artery.popliteal.R", "meniscus.lateral.R"],
+      "margin": 1.38,
+      "callout_ids": ["artery.popliteal.R", "ligament.posterior_cruciate.R", "meniscus.lateral.R"]
+    },
+    {
+      "id": "03_aula_joelho_16x9",
+      "format": "16:9",
+      "layers": ["L1", "L2", "L3", "L5", "L6"],
+      "highlights": [
+        {"ids": "artery.popliteal.R", "color": "danger", "strength": 0.65},
+        {"ids": "ligament.anterior_cruciate.R", "color": "nerve", "strength": 0.45}
+      ],
+      "view": "oblique_3_4_post",
+      "target": ["ligament.anterior_cruciate.R", "ligament.posterior_cruciate.R", "artery.popliteal.R", "vein.popliteal.R"],
+      "margin": 1.40,
+      "callout_ids": ["artery.popliteal.R", "vein.popliteal.R", "ligament.posterior_cruciate.R", "meniscus.medial.R"]
+    }
+  ]
+}

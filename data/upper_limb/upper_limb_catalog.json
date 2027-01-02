@@ -1,10 +1,10 @@
 {
   "region_id": "01_membro_superior",
   "title_pt": "Membro Superior Direito Completo",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "attribution": "Z-Anatomy (CC BY-SA 4.0) · Live Anatomy Atlas (CC BY-SA 4.0) · BodyParts3D (DBCLS, CC BY 4.0) · Anatomy Studio (MIT) · Rig Biomechanics inspired by human-muscle-rig (CC BY 4.0)",
   "total_meshes": 341,
-  "total_meshopt_mb": 4.89,
+  "total_meshopt_mb": 4.79,
   "joint_pivots_mm": {
     "shoulder_gh": [
       0.0,
@@ -32,7 +32,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 32,
-      "meshopt_kb": 404.9,
+      "meshopt_kb": 384.7,
       "description_pt": "Todos os 32 ossos do membro superior selados para cortes de fratura."
     },
     {
@@ -44,7 +44,7 @@
       "default_visible": true,
       "default_opacity": 1.0,
       "mesh_count": 6,
-      "meshopt_kb": 274.8,
+      "meshopt_kb": 262.8,
       "description_pt": "Cartilagem hialina glenoumeral, lábio glenoidal, discos AC/EC e CFCT."
     },
     {
@@ -56,7 +56,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 102,
-      "meshopt_kb": 718.1,
+      "meshopt_kb": 712.3,
       "description_pt": "Inclui as 12 polias flexoras reais (A1–A5, C1–C3, polegar) e membrana interóssea."
     },
     {
@@ -68,7 +68,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 28,
-      "meshopt_kb": 651.3,
+      "meshopt_kb": 632.6,
       "description_pt": "Deltoide, peitoral maior, bíceps, braquiorradial, FCR, palmar longo, FDS e extensores."
     },
     {
@@ -80,7 +80,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 36,
-      "meshopt_kb": 582.1,
+      "meshopt_kb": 573.1,
       "description_pt": "Manguito rotador, braquial, tríceps, FDP, FPL, pronador quadrado e intrínsecos."
     },
     {
@@ -92,7 +92,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 34,
-      "meshopt_kb": 569.8,
+      "meshopt_kb": 559.3,
       "description_pt": "Subclávia, axilar, braquial, radial, ulnar, interósseas e arcos palmares."
     },
     {
@@ -104,7 +104,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 22,
-      "meshopt_kb": 459.3,
+      "meshopt_kb": 452.4,
       "description_pt": "Cefálica, basílica, braquiais, radiais, ulnares e rede venosa dorsal/palmar."
     },
     {
@@ -116,7 +116,7 @@
       "default_visible": false,
       "default_opacity": 1.0,
       "mesh_count": 54,
-      "meshopt_kb": 589.0,
+      "meshopt_kb": 582.0,
       "description_pt": "Plexo completo, axilar, musculocutâneo, radial/NIP, mediano/NIA e ulnar."
     },
     {
@@ -128,7 +128,7 @@
       "default_visible": false,
       "default_opacity": 0.72,
       "mesh_count": 13,
-      "meshopt_kb": 237.1,
+      "meshopt_kb": 233.8,
       "description_pt": "Peitoral, clavipeitoral, braquial, antebraquial, aponeurose palmar e retináculos."
     },
     {
@@ -140,7 +140,7 @@
       "default_visible": false,
       "default_opacity": 0.65,
       "mesh_count": 2,
-      "meshopt_kb": 182.3,
+      "meshopt_kb": 180.8,
       "description_pt": "Envelope cutâneo contínuo soldado de 32 regiões anatômicas."
     },
     {
@@ -152,7 +152,7 @@
       "default_visible": false,
       "default_opacity": 0.45,
       "mesh_count": 12,
-      "meshopt_kb": 339.4,
+      "meshopt_kb": 331.2,
       "description_pt": "Esterno e costelas 1–5 para orientação anatômica."
     }
   ],
@@ -10099,7 +10099,7 @@
     "albedo": "./textures/upper_limb/hero_albedo.webp",
     "normal": "./textures/upper_limb/hero_normal.webp",
     "roughness": "./textures/upper_limb/hero_roughness.webp",
-    "size_mb": 1.09,
+    "size_mb": 0.5,
     "hero_ids": [
       "bone.humerus.R",
       "bone.scapula.R",

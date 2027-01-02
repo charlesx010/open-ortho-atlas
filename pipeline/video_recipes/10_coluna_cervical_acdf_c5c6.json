@@ -1,0 +1,46 @@
+{
+  "recipe_id": "10_coluna_cervical_acdf_c5c6",
+  "title_pt": "Coluna Cervical C5–C6 — Via Smith-Robinson (ACDF)",
+  "region_id": "03_coluna_vertebral",
+  "side": "M",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_acdf_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L5", "L7"],
+      "highlights": [
+        {"ids": "disc.annulus_c5_c6.M", "color": "danger", "strength": 0.65},
+        {"ids": "artery.vertebral_artery.R", "color": "danger", "strength": 0.45}
+      ],
+      "view": "cervical_ant",
+      "target": ["bone.vertebra_c5.M", "bone.vertebra_c6.M", "disc.annulus_c5_c6.M", "artery.common_carotid_artery.R"],
+      "margin": 1.45,
+      "callout_ids": ["bone.vertebra_c5.M", "bone.vertebra_c6.M", "disc.annulus_c5_c6.M", "artery.common_carotid_artery.R"]
+    },
+    {
+      "id": "02_smith_robinson_9x16",
+      "format": "9:16",
+      "approach_id": "smith_robinson_cervical",
+      "step": 4,
+      "pose_preset": "cervical_acdf_ext",
+      "view": "cervical_ant",
+      "target": ["bone.vertebra_c5.M", "bone.vertebra_c6.M", "disc.annulus_c5_c6.M", "artery.vertebral_artery.R", "vein.internal_jugular_vein.R"],
+      "margin": 1.48,
+      "callout_ids": ["disc.annulus_c5_c6.M", "artery.vertebral_artery.R", "vein.internal_jugular_vein.R"]
+    },
+    {
+      "id": "03_aula_cervical_16x9",
+      "format": "16:9",
+      "layers": ["L1", "L2", "L5", "L6", "L7"],
+      "highlights": [
+        {"ids": "nerve.spinal_dura.M", "color": "nerve", "strength": 0.45},
+        {"ids": "artery.vertebral_artery.R", "color": "danger", "strength": 0.55}
+      ],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.vertebra_c5.M", "bone.vertebra_c6.M", "disc.annulus_c5_c6.M", "nerve.spinal_dura.M"],
+      "margin": 1.50,
+      "callout_ids": ["bone.vertebra_c5.M", "disc.annulus_c5_c6.M", "artery.vertebral_artery.R", "nerve.spinal_dura.M"]
+    }
+  ]
+}

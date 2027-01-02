@@ -521,7 +521,7 @@ def update_catalogs(paths, rig_spec, rec_poses, layer_stats):
             continue
         with open(p, "r", encoding="utf-8") as f:
             cat = json.load(f)
-        cat["version"] = "3.3.0"
+        cat["version"] = "3.4.0"
         cat["total_meshopt_mb"] = total_mb
         cat["rig_spec"] = rig_spec
         cat["attribution"] = (
@@ -802,7 +802,7 @@ def rig_lower_limb():
     )
     thigh_hugging_kw = (
         "lateral_circumflex_femoral",
-        "deep_femoral", "perforating", "superior_lateral_genicular",
+        "deep_femoral", "perforating_femoral", "perforating_veins", "superior_lateral_genicular",
         "superior_medial_genicular", "descending_genicular",
     )
     shin_hugging_kw = (

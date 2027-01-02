@@ -1,0 +1,52 @@
+{
+  "recipe_id": "09_tornozelo_weber_b",
+  "title_pt": "Fratura do Tornozelo Weber B — Via Lateral da Fíbula & Nervo Fibular Superficial",
+  "region_id": "02_membro_inferior",
+  "side": "R",
+  "style": "surgical_dark",
+  "shots": [
+    {
+      "id": "01_hook_weber_b_9x16",
+      "format": "9:16",
+      "layers": ["L1", "L2", "L7"],
+      "fracture": {
+        "bone_id": "bone.fibula.R",
+        "plane_co": [-0.028, 0.044, -0.768],
+        "plane_no": [0.0, 0.45, 0.89],
+        "displacement_mm": [-4, 5, 2],
+        "rotation_deg": [0, 0, -10]
+      },
+      "highlights": [
+        {"ids": "bone.fibula.R.distal", "color": "danger", "strength": 0.40},
+        {"ids": "nerve.superficial_fibular.R", "color": "nerve", "strength": 0.55}
+      ],
+      "view": "ankle_lateral",
+      "target": ["bone.fibula.R.distal", "bone.fibula.R.proximal", "bone.tibia.R", "bone.talus.R"],
+      "margin": 1.35,
+      "callout_ids": ["bone.fibula.R.distal", "bone.talus.R", "nerve.superficial_fibular.R"]
+    },
+    {
+      "id": "02_acesso_lateral_fibula_9x16",
+      "format": "9:16",
+      "approach_id": "lateral_ankle_fibula",
+      "step": 4,
+      "pose_preset": "anterior_drawer_ankle",
+      "view": "ankle_lateral",
+      "target": ["bone.fibula.R", "bone.talus.R", "nerve.superficial_fibular.R"],
+      "margin": 1.32,
+      "callout_ids": ["bone.fibula.R", "nerve.superficial_fibular.R", "bone.talus.R"]
+    },
+    {
+      "id": "03_aula_tornozelo_16x9",
+      "format": "16:9",
+      "layers": ["L1", "L2", "L3", "L7"],
+      "highlights": [
+        {"ids": "nerve.superficial_fibular.R", "color": "danger", "strength": 0.65}
+      ],
+      "view": "oblique_3_4_ant",
+      "target": ["bone.fibula.R", "bone.tibia.R", "bone.talus.R", "nerve.superficial_fibular.R"],
+      "margin": 1.38,
+      "callout_ids": ["bone.fibula.R", "bone.tibia.R", "bone.talus.R", "nerve.superficial_fibular.R"]
+    }
+  ]
+}

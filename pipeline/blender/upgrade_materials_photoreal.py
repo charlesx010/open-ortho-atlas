@@ -37,28 +37,28 @@ def _hex_to_rgba(h, alpha=1.0):
     return (_srgb_to_lin(r), _srgb_to_lin(g), _srgb_to_lin(b), alpha)
 
 
-# v3.3 Realista Cirurgico palette (anti-PVC wet living tissues from bone to skin)
+# v3.4 Realista Cirurgico palette (smooth organic anti-scale, anti-PVC wet living tissues)
 # Fields: base_hex, crevice_hex, ridge_hex, rough, sss, sss_radius, coat, coat_rough,
-#         bump, fiber_scale, stretch, alpha, wave_mix, vein_mix, fresnel_hex, fresnel_strength
+#         bump, fiber_scale, stretch, alpha, wave_mix, vein_mix(micro_mix), fresnel_hex, fresnel_strength
 MAT_SPECS = {
-    "Netter_Bone_Cortical":         ("#E4D7BA", "#6B4E2E", "#F4ECD8", 0.46, 0.14, (0.88, 0.68, 0.42), 0.10, 0.34, 0.14, 48.0, (1.0, 1.0, 2.4), 1.00, 0.24, 0.24, "#F4ECD8", 0.14),
-    "Netter_Bone_Cancellous":       ("#9C4430", "#42160D", "#C86F54", 0.84, 0.08, (0.90, 0.32, 0.18), 0.02, 0.52, 0.36, 175.0, (1.0, 1.0, 1.0), 1.00, 0.08, 0.48, "#C86F54", 0.06),
-    "Netter_Context_Bone":          ("#D9CEB6", "#9A8E76", "#EAE2D0", 0.60, 0.05, (0.82, 0.66, 0.42), 0.03, 0.46, 0.05, 30.0, (1.0, 1.0, 1.0), 0.34, 0.10, 0.12, "#EAE2D0", 0.06),
-    "Netter_Cartilage_Hyaline":     ("#C5DBE2", "#688B9C", "#E2F1F5", 0.16, 0.48, (0.58, 0.82, 0.94), 0.72, 0.09, 0.025, 36.0, (1.0, 1.0, 1.0), 0.96, 0.10, 0.14, "#E2F1F5", 0.24),
-    "Netter_Labrum_Fibrocartilage": ("#D7CEBA", "#7B725E", "#EAE3D3", 0.34, 0.22, (0.76, 0.70, 0.56), 0.22, 0.22, 0.08, 56.0, (1.0, 1.0, 3.2), 1.00, 0.38, 0.18, "#EFE8D8", 0.16),
-    "Netter_Ligament":              ("#EDE6D6", "#968A73", "#FAF6EB", 0.34, 0.18, (0.88, 0.78, 0.62), 0.24, 0.22, 0.18, 88.0, (1.0, 1.0, 10.5), 1.00, 0.72, 0.16, "#FAF6EB", 0.22),
-    "Netter_Tendon":                ("#F2ECDD", "#A3967E", "#FDFBF3", 0.30, 0.20, (0.90, 0.80, 0.65), 0.28, 0.19, 0.20, 102.0, (1.0, 1.0, 12.5), 1.00, 0.80, 0.14, "#FDFBF3", 0.26),
-    "Netter_Capsule":               ("#DDD5C1", "#8C826C", "#EFE9DA", 0.44, 0.18, (0.85, 0.72, 0.54), 0.16, 0.28, 0.14, 64.0, (1.0, 1.0, 4.2), 0.72, 0.50, 0.20, "#EFE9DA", 0.16),
-    "Netter_Bursa":                 ("#A6C7D6", "#50788E", "#D6E9F2", 0.20, 0.32, (0.48, 0.74, 0.90), 0.52, 0.14, 0.03, 30.0, (1.0, 1.0, 1.5), 0.42, 0.14, 0.12, "#D6E9F2", 0.24),
-    "Netter_Muscle_Belly":          ("#7D1E1B", "#310807", "#B85C54", 0.38, 0.34, (1.00, 0.28, 0.14), 0.38, 0.18, 0.26, 126.0, (1.0, 1.0, 14.5), 1.00, 0.78, 0.28, "#C2837A", 0.22),
-    "Netter_Artery":                ("#8F1D22", "#3A090C", "#C25E5B", 0.30, 0.36, (1.00, 0.26, 0.18), 0.40, 0.22, 0.075, 58.0, (1.0, 1.0, 3.6), 1.00, 0.32, 0.42, "#B86B64", 0.34),
-    "Netter_Vein":                  ("#2B3A5E", "#12182D", "#5E7199", 0.32, 0.34, (0.45, 0.42, 0.76), 0.38, 0.24, 0.070, 56.0, (1.0, 1.0, 3.6), 1.00, 0.26, 0.40, "#5C6D91", 0.32),
-    "Netter_Nerve":                 ("#DFBD6A", "#866622", "#F5E0A0", 0.29, 0.24, (0.95, 0.78, 0.32), 0.38, 0.18, 0.12, 82.0, (1.0, 1.0, 8.5), 1.00, 0.68, 0.20, "#F5E0A0", 0.22),
-    "Netter_Fascia":                ("#EAE3D4", "#9E937C", "#F7F3EA", 0.35, 0.20, (0.90, 0.82, 0.68), 0.28, 0.22, 0.10, 74.0, (1.0, 1.0, 7.2), 0.58, 0.56, 0.22, "#F7F3EA", 0.22),
-    "Netter_Skin":                  ("#C99679", "#854F3B", "#E2BFA9", 0.50, 0.48, (1.00, 0.38, 0.24), 0.08, 0.40, 0.060, 96.0, (1.0, 1.0, 1.0), 1.00, 0.08, 0.34, "#D9A490", 0.16),
-    "Netter_Nail":                  ("#E6BFB3", "#AD8478", "#F7DFD6", 0.21, 0.24, (1.00, 0.60, 0.50), 0.48, 0.13, 0.020, 38.0, (1.0, 1.0, 2.6), 1.00, 0.22, 0.10, "#F7DFD6", 0.20),
-    "Netter_Origin_Marker":         ("#C42A2A", "#680F0F", "#E06464", 0.46, 0.08, (1.00, 0.28, 0.18), 0.08, 0.30, 0.025, 22.0, (1.0, 1.0, 1.0), 0.90, 0.05, 0.08, "#E06464", 0.08),
-    "Netter_Insertion_Marker":      ("#2256A8", "#0E2854", "#5C8AD6", 0.46, 0.08, (0.40, 0.58, 1.00), 0.08, 0.30, 0.025, 22.0, (1.0, 1.0, 1.0), 0.90, 0.05, 0.08, "#5C8AD6", 0.08),
+    "Netter_Bone_Cortical":         ("#E4D7BA", "#6B4E2E", "#F4ECD8", 0.46, 0.14, (0.88, 0.68, 0.42), 0.10, 0.34, 0.080, 48.0, (1.0, 1.0, 2.4), 1.00, 0.22, 0.12, "#F4ECD8", 0.14),
+    "Netter_Bone_Cancellous":       ("#9C4430", "#42160D", "#C86F54", 0.84, 0.08, (0.90, 0.32, 0.18), 0.02, 0.52, 0.260, 145.0, (1.0, 1.0, 1.0), 1.00, 0.08, 0.30, "#C86F54", 0.06),
+    "Netter_Context_Bone":          ("#D9CEB6", "#9A8E76", "#EAE2D0", 0.60, 0.05, (0.82, 0.66, 0.42), 0.03, 0.46, 0.040, 30.0, (1.0, 1.0, 1.0), 0.34, 0.08, 0.06, "#EAE2D0", 0.06),
+    "Netter_Cartilage_Hyaline":     ("#C5DBE2", "#688B9C", "#E2F1F5", 0.16, 0.48, (0.58, 0.82, 0.94), 0.72, 0.09, 0.015, 34.0, (1.0, 1.0, 1.0), 0.96, 0.06, 0.06, "#E2F1F5", 0.24),
+    "Netter_Labrum_Fibrocartilage": ("#D7CEBA", "#7B725E", "#EAE3D3", 0.34, 0.22, (0.76, 0.70, 0.56), 0.22, 0.22, 0.055, 52.0, (1.0, 1.0, 3.2), 1.00, 0.34, 0.08, "#EFE8D8", 0.16),
+    "Netter_Ligament":              ("#EDE6D6", "#968A73", "#FAF6EB", 0.34, 0.18, (0.88, 0.78, 0.62), 0.24, 0.22, 0.120, 82.0, (1.0, 1.0, 9.5), 1.00, 0.64, 0.08, "#FAF6EB", 0.22),
+    "Netter_Tendon":                ("#F2ECDD", "#A3967E", "#FDFBF3", 0.30, 0.20, (0.90, 0.80, 0.65), 0.28, 0.19, 0.120, 94.0, (1.0, 1.0, 11.5), 1.00, 0.70, 0.08, "#FDFBF3", 0.26),
+    "Netter_Capsule":               ("#DDD5C1", "#8C826C", "#EFE9DA", 0.44, 0.18, (0.85, 0.72, 0.54), 0.16, 0.28, 0.090, 60.0, (1.0, 1.0, 4.0), 0.72, 0.44, 0.08, "#EFE9DA", 0.16),
+    "Netter_Bursa":                 ("#A6C7D6", "#50788E", "#D6E9F2", 0.20, 0.32, (0.48, 0.74, 0.90), 0.52, 0.14, 0.020, 28.0, (1.0, 1.0, 1.5), 0.42, 0.10, 0.06, "#D6E9F2", 0.24),
+    "Netter_Muscle_Belly":          ("#7D1E1B", "#310807", "#B85C54", 0.38, 0.34, (1.00, 0.28, 0.14), 0.38, 0.18, 0.160, 118.0, (1.0, 1.0, 13.5), 1.00, 0.72, 0.12, "#C2837A", 0.22),
+    "Netter_Artery":                ("#8F1D22", "#3A090C", "#C25E5B", 0.30, 0.36, (1.00, 0.26, 0.18), 0.40, 0.22, 0.045, 48.0, (1.0, 1.0, 3.0), 1.00, 0.16, 0.08, "#B86B64", 0.34),
+    "Netter_Vein":                  ("#2B3A5E", "#12182D", "#5E7199", 0.32, 0.34, (0.45, 0.42, 0.76), 0.38, 0.24, 0.045, 46.0, (1.0, 1.0, 3.0), 1.00, 0.14, 0.08, "#5C6D91", 0.32),
+    "Netter_Nerve":                 ("#DFBD6A", "#866622", "#F5E0A0", 0.29, 0.24, (0.95, 0.78, 0.32), 0.38, 0.18, 0.070, 76.0, (1.0, 1.0, 7.5), 1.00, 0.56, 0.08, "#F5E0A0", 0.22),
+    "Netter_Fascia":                ("#EAE3D4", "#9E937C", "#F7F3EA", 0.35, 0.20, (0.90, 0.82, 0.68), 0.28, 0.22, 0.065, 68.0, (1.0, 1.0, 6.5), 0.58, 0.48, 0.08, "#F7F3EA", 0.22),
+    "Netter_Skin":                  ("#C99679", "#854F3B", "#E2BFA9", 0.50, 0.48, (1.00, 0.38, 0.24), 0.08, 0.40, 0.032, 82.0, (1.0, 1.0, 1.0), 1.00, 0.04, 0.10, "#D9A490", 0.16),
+    "Netter_Nail":                  ("#E6BFB3", "#AD8478", "#F7DFD6", 0.21, 0.24, (1.00, 0.60, 0.50), 0.48, 0.13, 0.015, 36.0, (1.0, 1.0, 2.4), 1.00, 0.16, 0.06, "#F7DFD6", 0.20),
+    "Netter_Origin_Marker":         ("#C42A2A", "#680F0F", "#E06464", 0.46, 0.08, (1.00, 0.28, 0.18), 0.08, 0.30, 0.020, 22.0, (1.0, 1.0, 1.0), 0.90, 0.05, 0.06, "#E06464", 0.08),
+    "Netter_Insertion_Marker":      ("#2256A8", "#0E2854", "#5C8AD6", 0.46, 0.08, (0.40, 0.58, 1.00), 0.08, 0.30, 0.020, 22.0, (1.0, 1.0, 1.0), 0.90, 0.05, 0.06, "#5C8AD6", 0.08),
 }
 
 
@@ -70,7 +70,7 @@ def _find_mix_rgba_sockets(mix_node):
 
 
 def rebuild_shader_group(ng):
-    """Rebuild Netter_Shader_Control with 3-octave Noise+Wave+Voronoi, Pointiness, and LayerWeight adventitia."""
+    """Rebuild Netter_Shader_Control with smooth organic Noise+Wave (NO scaly Voronoi), Pointiness, and LayerWeight adventitia."""
     ng.nodes.clear()
     ng.interface.clear()
 
@@ -84,18 +84,18 @@ def rebuild_shader_group(ng):
     add_in("Roughness", "NodeSocketFloat", 0.44)
     add_in("Subsurface", "NodeSocketFloat", 0.14)
     add_in("Coat", "NodeSocketFloat", 0.18)
-    add_in("BumpStrength", "NodeSocketFloat", 0.10)
-    add_in("FiberScale", "NodeSocketFloat", 60.0)
+    add_in("BumpStrength", "NodeSocketFloat", 0.08)
+    add_in("FiberScale", "NodeSocketFloat", 56.0)
     add_in("Stretch", "NodeSocketVector", (1.0, 1.0, 4.0))
     add_in("BaseAlpha", "NodeSocketFloat", 1.0)
     add_in("Ghost", "NodeSocketFloat", 0.0)
     add_in("Alert", "NodeSocketFloat", 0.0)
     add_in("AlertColor", "NodeSocketColor", (0.0, 0.784, 0.578, 1.0))
     add_in("CoatRoughness", "NodeSocketFloat", 0.20)
-    add_in("WaveMix", "NodeSocketFloat", 0.40)
+    add_in("WaveMix", "NodeSocketFloat", 0.35)
     add_in("SSSRadius", "NodeSocketVector", (1.0, 0.35, 0.18))
     add_in("RidgeColor", "NodeSocketColor", (0.9, 0.85, 0.75, 1.0))
-    add_in("VeinMix", "NodeSocketFloat", 0.25)
+    add_in("VeinMix", "NodeSocketFloat", 0.10)
     add_in("FresnelColor", "NodeSocketColor", (0.85, 0.70, 0.65, 1.0))
     add_in("FresnelStrength", "NodeSocketFloat", 0.20)
     ng.interface.new_socket(name="BSDF", in_out="OUTPUT", socket_type="NodeSocketShader")
@@ -116,65 +116,44 @@ def rebuild_shader_group(ng):
     # Octave 1: Macro organic noise
     noise_macro = ng.nodes.new("ShaderNodeTexNoise")
     noise_macro.location = (-900, -80)
-    noise_macro.inputs["Detail"].default_value = 7.0
-    noise_macro.inputs["Roughness"].default_value = 0.60
-    noise_macro.inputs["Distortion"].default_value = 0.42
+    noise_macro.inputs["Detail"].default_value = 6.0
+    noise_macro.inputs["Roughness"].default_value = 0.55
+    noise_macro.inputs["Distortion"].default_value = 0.32
     ng.links.new(mp.outputs["Vector"], noise_macro.inputs["Vector"])
     ng.links.new(n_in.outputs["FiberScale"], noise_macro.inputs["Scale"])
 
-    # Directional fiber wave striations (myofibrils / collagen / fascicles)
+    # Smooth directional fiber wave striations (myofibrils / collagen / fascicles)
     wave = ng.nodes.new("ShaderNodeTexWave")
     wave.location = (-900, -320)
     wave.wave_type = "BANDS"
     wave.bands_direction = "X"
     wave.wave_profile = "SIN"
-    wave.inputs["Distortion"].default_value = 4.8
-    wave.inputs["Detail"].default_value = 4.0
-    wave.inputs["Detail Scale"].default_value = 2.0
+    wave.inputs["Distortion"].default_value = 4.2
+    wave.inputs["Detail"].default_value = 3.0
+    wave.inputs["Detail Scale"].default_value = 1.8
     ng.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
     wave_scale = ng.nodes.new("ShaderNodeMath")
     wave_scale.operation = "MULTIPLY"
-    wave_scale.inputs[1].default_value = 0.54
+    wave_scale.inputs[1].default_value = 0.48
     wave_scale.location = (-1120, -420)
     ng.links.new(n_in.outputs["FiberScale"], wave_scale.inputs[0])
     ng.links.new(wave_scale.outputs["Value"], wave.inputs["Scale"])
 
-    # Octave 2: High-frequency micro grain (dermal pores / periosteal pitting)
+    # Octave 2: Fine organic micro grain (replaces scaly Voronoi entirely!)
     noise_micro = ng.nodes.new("ShaderNodeTexNoise")
     noise_micro.location = (-900, -580)
-    noise_micro.inputs["Detail"].default_value = 8.0
-    noise_micro.inputs["Roughness"].default_value = 0.66
+    noise_micro.inputs["Detail"].default_value = 6.0
+    noise_micro.inputs["Roughness"].default_value = 0.58
+    noise_micro.inputs["Distortion"].default_value = 0.18
     ng.links.new(tc.outputs["Object"], noise_micro.inputs["Vector"])
     micro_scale = ng.nodes.new("ShaderNodeMath")
     micro_scale.operation = "MULTIPLY"
-    micro_scale.inputs[1].default_value = 3.4
+    micro_scale.inputs[1].default_value = 2.8
     micro_scale.location = (-1120, -600)
     ng.links.new(n_in.outputs["FiberScale"], micro_scale.inputs[0])
     ng.links.new(micro_scale.outputs["Value"], noise_micro.inputs["Scale"])
 
-    # Octave 3: Voronoi reticulate web (vasa vasorum on vessels / trabecular pits / skin pores)
-    vor = ng.nodes.new("ShaderNodeTexVoronoi")
-    vor.location = (-900, -860)
-    vor.feature = "DISTANCE_TO_EDGE"
-    vor.inputs["Randomness"].default_value = 0.88
-    vor_scale = ng.nodes.new("ShaderNodeMath")
-    vor_scale.operation = "MULTIPLY"
-    vor_scale.inputs[1].default_value = 1.65
-    vor_scale.location = (-1120, -860)
-    ng.links.new(n_in.outputs["FiberScale"], vor_scale.inputs[0])
-    ng.links.new(vor_scale.outputs["Value"], vor.inputs["Scale"])
-    ng.links.new(tc.outputs["Object"], vor.inputs["Vector"])
-
-    # Invert thin Voronoi edges so reticulate capillary lines pop subtly (0..1)
-    vor_mr = ng.nodes.new("ShaderNodeMapRange")
-    vor_mr.location = (-660, -860)
-    vor_mr.inputs["From Min"].default_value = 0.0
-    vor_mr.inputs["From Max"].default_value = 0.14
-    vor_mr.inputs["To Min"].default_value = 1.0
-    vor_mr.inputs["To Max"].default_value = 0.0
-    ng.links.new(vor.outputs["Distance"], vor_mr.inputs["Value"])
-
-    # Blend macro noise + directional wave striations
+    # Blend macro noise + smooth directional wave striations
     tex_mix = ng.nodes.new("ShaderNodeMix")
     tex_mix.data_type = "FLOAT"
     tex_mix.location = (-600, -220)
@@ -182,19 +161,13 @@ def rebuild_shader_group(ng):
     ng.links.new(noise_macro.outputs["Fac"], tex_mix.inputs[2])
     ng.links.new(wave.outputs["Fac"], tex_mix.inputs[3])
 
-    # Blend reticulate Voronoi octave into tex_mix via VeinMix * 0.55
-    vein_fac = ng.nodes.new("ShaderNodeMath")
-    vein_fac.operation = "MULTIPLY"
-    vein_fac.inputs[1].default_value = 0.55
-    vein_fac.location = (-600, -480)
-    ng.links.new(n_in.outputs["VeinMix"], vein_fac.inputs[0])
-
+    # Subtle micro organic modulation (NO Voronoi polygonal edges!)
     tex_3oct = ng.nodes.new("ShaderNodeMix")
     tex_3oct.data_type = "FLOAT"
     tex_3oct.location = (-390, -280)
-    ng.links.new(vein_fac.outputs["Value"], tex_3oct.inputs[0])
+    ng.links.new(n_in.outputs["VeinMix"], tex_3oct.inputs[0])
     ng.links.new(tex_mix.outputs[0], tex_3oct.inputs[2])
-    ng.links.new(vor_mr.outputs["Result"], tex_3oct.inputs[3])
+    ng.links.new(noise_micro.outputs["Fac"], tex_3oct.inputs[3])
 
     # Ambient Occlusion crevice shading
     ao = ng.nodes.new("ShaderNodeAmbientOcclusion")
@@ -207,15 +180,15 @@ def rebuild_shader_group(ng):
     ao_pow.inputs["From Max"].default_value = 0.96
     ng.links.new(ao.outputs["AO"], ao_pow.inputs["Value"])
 
-    # Pointiness ridge & micro-cavity sculpting
+    # Pointiness ridge & micro-cavity sculpting (softened to To Max = 0.28)
     geom = ng.nodes.new("ShaderNodeNewGeometry")
     geom.location = (-560, 540)
     pt_ridge = ng.nodes.new("ShaderNodeMapRange")
     pt_ridge.location = (-340, 540)
-    pt_ridge.inputs["From Min"].default_value = 0.505
-    pt_ridge.inputs["From Max"].default_value = 0.575
+    pt_ridge.inputs["From Min"].default_value = 0.508
+    pt_ridge.inputs["From Max"].default_value = 0.585
     pt_ridge.inputs["To Min"].default_value = 0.0
-    pt_ridge.inputs["To Max"].default_value = 0.42
+    pt_ridge.inputs["To Max"].default_value = 0.28
     ng.links.new(geom.outputs["Pointiness"], pt_ridge.inputs["Value"])
 
     # Layer Weight (Facing) for living adventitia / perimysium / peritendinous sheen
@@ -228,12 +201,12 @@ def rebuild_shader_group(ng):
     ng.links.new(lw.outputs["Facing"], lw_mul.inputs[0])
     ng.links.new(n_in.outputs["FresnelStrength"], lw_mul.inputs[1])
 
-    # BaseColor organic mottling
+    # BaseColor organic mottling (gentle: 0.80..1.0 so surfaces stay smooth and natural)
     mottle_mr = ng.nodes.new("ShaderNodeMapRange")
     mottle_mr.location = (-340, 60)
-    mottle_mr.inputs["From Min"].default_value = 0.22
-    mottle_mr.inputs["From Max"].default_value = 0.78
-    mottle_mr.inputs["To Min"].default_value = 0.72
+    mottle_mr.inputs["From Min"].default_value = 0.24
+    mottle_mr.inputs["From Max"].default_value = 0.76
+    mottle_mr.inputs["To Min"].default_value = 0.80
     mottle_mr.inputs["To Max"].default_value = 1.0
     ng.links.new(tex_3oct.outputs[0], mottle_mr.inputs["Value"])
 
@@ -246,7 +219,7 @@ def rebuild_shader_group(ng):
     ng.links.new(n_in.outputs["CreviceColor"], a_ao)
     ng.links.new(n_in.outputs["BaseColor"], b_ao)
 
-    # 2) Organic fiber + Voronoi mottling mix
+    # 2) Organic fiber mottling mix
     mix_mot = ng.nodes.new("ShaderNodeMix")
     mix_mot.data_type = "RGBA"
     mix_mot.location = (90, 300)
@@ -282,13 +255,13 @@ def rebuild_shader_group(ng):
     ng.links.new(r_fr, a_al)
     ng.links.new(n_in.outputs["AlertColor"], b_al)
 
-    # Roughness wet/dry organic breakup (+/- 0.09)
+    # Roughness wet/dry organic breakup (+/- 0.06)
     r_offset = ng.nodes.new("ShaderNodeMapRange")
     r_offset.location = (-140, -140)
     r_offset.inputs["From Min"].default_value = 0.0
     r_offset.inputs["From Max"].default_value = 1.0
-    r_offset.inputs["To Min"].default_value = -0.09
-    r_offset.inputs["To Max"].default_value = 0.09
+    r_offset.inputs["To Min"].default_value = -0.06
+    r_offset.inputs["To Max"].default_value = 0.06
     ng.links.new(tex_3oct.outputs[0], r_offset.inputs["Value"])
 
     r_add = ng.nodes.new("ShaderNodeMath")

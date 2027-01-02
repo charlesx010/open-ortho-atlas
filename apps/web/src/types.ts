@@ -123,6 +123,14 @@ export interface QuickCombo {
   opacities?: Partial<Record<LayerId, number>>;
 }
 
+export interface HeroAtlasInfo {
+  albedo: string;
+  normal: string;
+  roughness: string;
+  size_mb: number;
+  hero_ids: string[];
+}
+
 export interface AtlasCatalog {
   region_id: string;
   title_pt: string;
@@ -132,6 +140,7 @@ export interface AtlasCatalog {
   total_meshopt_mb: number;
   joint_pivots_mm: Record<string, [number, number, number]>;
   rig_spec?: RigSpec;
+  hero_atlas?: HeroAtlasInfo;
   layer_manifest: LayerManifestEntry[];
   quick_combos: QuickCombo[];
   structures: StructureEntry[];
@@ -141,5 +150,7 @@ export interface AtlasCatalog {
 
 export type RegionKey = 'upper_limb' | 'lower_limb' | 'spine';
 export type ThemeMode = 'light' | 'dark';
+export type VisualStyle = 'photoreal' | 'didactic';
+export type TextureQuality = 'standard' | 'ultra_hd';
 export type AspectMode = 'free' | '9:16' | '16:9';
 export type ClipAxis = 'none' | 'axial' | 'coronal' | 'sagittal';

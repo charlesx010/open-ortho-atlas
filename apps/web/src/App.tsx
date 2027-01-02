@@ -34,7 +34,9 @@ import type {
   ClipAxis,
   LayerId,
   RegionKey,
+  TextureQuality,
   ThemeMode,
+  VisualStyle,
 } from './types';
 
 type TabId = 'layers' | 'approaches' | 'movement' | 'clip' | 'studio';
@@ -146,6 +148,13 @@ export default function App() {
   const [loadingLayers, setLoadingLayers] = useState<LayerId[]>([]);
 
   const [theme, setTheme] = useState<ThemeMode>('light');
+  const [visualStyle, setVisualStyle] = useState<VisualStyle>('photoreal');
+  const [textureQuality, setTextureQuality] = useState<TextureQuality>('standard');
+  const textureQualityRef = useRef<TextureQuality>('standard');
+  const [loadingUltraHd, setLoadingUltraHd] = useState<boolean>(false);
+  useEffect(() => {
+    textureQualityRef.current = textureQuality;
+  }, [textureQuality]);
   const [aspect, setAspect] = useState<AspectMode>('free');
   const [dockOpen, setDockOpen] = useState<boolean>(() => window.innerWidth > 768);
   const [activeTab, setActiveTab] = useState<TabId>('layers');
@@ -225,6 +234,11 @@ export default function App() {
         const initLayers = cat.layer_manifest.filter((l) => l.default_visible).map((l) => l.id);
         await engineRef.current.applyCombo(initLayers);
         if (token !== reqTokenRef.current || !engineRef.current) return;
+        if (textureQualityRef.current === 'ultra_hd' && cat.hero_atlas) {
+          setLoadingUltraHd(true);
+          await engineRef.current.setTextureQuality('ultra_hd');
+          if (token === reqTokenRef.current) setLoadingUltraHd(false);
+        }
         engineRef.current.setClip('none', 0.52, false);
         engineRef.current.setShowLandmarks(showPins);
         engineRef.current.setViewPreset('anterior');
@@ -274,6 +288,22 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     engineRef.current?.setTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    engineRef.current?.setVisualStyle(visualStyle);
+  }, [visualStyle]);
+
+  const handleTextureQualityChange = async (q: TextureQuality) => {
+    if (q === textureQuality && q === 'standard') return;
+    setTextureQuality(q);
+    if (q === 'ultra_hd') {
+      setLoadingUltraHd(true);
+      await engineRef.current?.setTextureQuality('ultra_hd');
+      setLoadingUltraHd(false);
+    } else {
+      await engineRef.current?.setTextureQuality('standard');
+    }
+  };
 
   useEffect(() => {
     engineRef.current?.setClip(clipAxis, clipPos, clipFlip);
@@ -617,6 +647,21 @@ export default function App() {
             </button>
           )}
           <button
+            className={`region-btn ${visualStyle === 'photoreal' ? 'active' : ''}`}
+            style={{
+              border: '1px solid var(--panel-border)',
+              background: visualStyle === 'photoreal' ? 'var(--accent)' : 'var(--panel-bg)',
+              color: visualStyle === 'photoreal' ? '#fff' : 'var(--text)',
+              padding: '7px 10px',
+              borderRadius: 10,
+              boxShadow: 'var(--shadow)',
+            }}
+            onClick={() => setVisualStyle((s) => (s === 'photoreal' ? 'didactic' : 'photoreal'))}
+            title="Alternar acabamento Realista Cirúrgico / Didático"
+          >
+            {visualStyle === 'photoreal' ? 'Realista' : 'Didático'}
+          </button>
+          <button
             className="icon-btn"
             onClick={() => setDockOpen((v) => !v)}
             title={dockOpen ? 'Recolher painel' : 'Abrir painel'}
@@ -953,6 +998,43 @@ export default function App() {
           {/* TAB 4: VIDEO STUDIO */}
           {activeTab === 'studio' && (
             <>
+              <div>
+                <div className="section-label">Acabamento &amp; Texturas</div>
+                <div className="combo-grid" style={{ marginBottom: 7 }}>
+                  <button
+                    className={`pill-btn ${visualStyle === 'photoreal' ? 'active' : ''}`}
+                    onClick={() => setVisualStyle('photoreal')}
+                  >
+                    Realista Cirúrgico
+                  </button>
+                  <button
+                    className={`pill-btn ${visualStyle === 'didactic' ? 'active' : ''}`}
+                    onClick={() => setVisualStyle('didactic')}
+                  >
+                    Didático
+                  </button>
+                </div>
+                <div className="combo-grid">
+                  <button
+                    className={`pill-btn ${textureQuality === 'standard' ? 'active' : ''}`}
+                    onClick={() => void handleTextureQualityChange('standard')}
+                  >
+                    Padrão (Leve)
+                  </button>
+                  <button
+                    className={`pill-btn ${textureQuality === 'ultra_hd' ? 'active' : ''}`}
+                    disabled={!catalog?.hero_atlas || loadingUltraHd}
+                    onClick={() => void handleTextureQualityChange('ultra_hd')}
+                  >
+                    {loadingUltraHd
+                      ? 'Baixando 2K...'
+                      : catalog?.hero_atlas
+                      ? `Ultra HD 2K (${catalog.hero_atlas.size_mb.toFixed(1)} MB)`
+                      : 'Ultra HD (2K)'}
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <div className="section-label">Formato de Enquadramento</div>
                 <div className="combo-grid">

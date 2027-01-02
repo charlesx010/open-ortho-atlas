@@ -521,7 +521,7 @@ def update_catalogs(paths, rig_spec, rec_poses, layer_stats):
             continue
         with open(p, "r", encoding="utf-8") as f:
             cat = json.load(f)
-        cat["version"] = "3.2.0"
+        cat["version"] = "3.3.0"
         cat["total_meshopt_mb"] = total_mb
         cat["rig_spec"] = rig_spec
         cat["attribution"] = (

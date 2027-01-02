@@ -3,8 +3,19 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { TissueMaterialLibrary, ensureBoxUVs } from './TissueMaterials';
-import type { AtlasCatalog, ClipAxis, LayerId, ThemeMode } from '../types';
+import {
+  TissueMaterialLibrary,
+  type BakedHeroMaps,
+  type TissueKind,
+} from './TissueMaterials';
+import type {
+  AtlasCatalog,
+  ClipAxis,
+  LayerId,
+  TextureQuality,
+  ThemeMode,
+  VisualStyle,
+} from '../types';
 
 export function blenderToThree(xyz: [number, number, number]): THREE.Vector3 {
   // Blender Z-up (+Z sup, -Y ant, -X lat R) -> glTF/Three.js Y-up (+Y sup, +Z ant, -X lat R)
@@ -15,6 +26,9 @@ interface MeshRecord {
   mesh: THREE.Mesh;
   atlasId: string;
   layer: LayerId;
+  tissueKind: TissueKind;
+  hasVertexColors: boolean;
+  isHeroBaked: boolean;
   baseMat: THREE.MeshPhysicalMaterial;
   baseOpacity: number;
   baseColor: THREE.Color;
@@ -49,6 +63,10 @@ export class AtlasEngine {
   private envRT: THREE.WebGLRenderTarget;
   private keyLight: THREE.DirectionalLight | null = null;
   private themeMode: ThemeMode = 'light';
+  private visualStyle: VisualStyle = 'photoreal';
+  private textureQuality: TextureQuality = 'standard';
+  private heroAtlasCache = new Map<string, BakedHeroMaps>();
+  private heroIdsSet = new Set<string>();
   private dockInsetPx = 0;
   private catalog: AtlasCatalog | null = null;
   private callbacks: EngineCallbacks;
@@ -315,11 +333,111 @@ export class AtlasEngine {
 
   public setCatalog(catalog: AtlasCatalog) {
     this.catalog = catalog;
+    this.heroIdsSet = new Set(catalog.hero_atlas?.hero_ids || []);
     for (const lm of catalog.layer_manifest) {
       this.layerVisible.set(lm.id, lm.default_visible);
       this.layerOpacity.set(lm.id, lm.default_opacity);
     }
     this.buildLandmarkPins(catalog);
+  }
+
+  public setVisualStyle(style: VisualStyle) {
+    if (this.visualStyle === style) return;
+    this.visualStyle = style;
+    const cachedHero = this.catalog ? this.heroAtlasCache.get(this.catalog.region_id) ?? null : null;
+    for (const r of this.allRecords) {
+      const canBake = this.heroIdsSet.has(r.atlasId) && Boolean(r.mesh.geometry.attributes.uv);
+      if (canBake && this.textureQuality === 'ultra_hd' && cachedHero) {
+        const useBaked = style === 'photoreal';
+        r.isHeroBaked = useBaked;
+        r.baseColor = this.tissueLib.setBakedMapsOnMaterial(
+          r.baseMat,
+          r.tissueKind,
+          style,
+          r.hasVertexColors,
+          useBaked ? cachedHero : null,
+        );
+      } else {
+        r.baseColor = this.tissueLib.applyStyleToMaterial(
+          r.baseMat,
+          r.tissueKind,
+          style,
+          r.isHeroBaked,
+        );
+      }
+    }
+    this.applyAllVisualStates();
+    this.requestRender();
+  }
+
+  private loadTextureAsync(url: string, colorSpace: THREE.ColorSpace): Promise<THREE.Texture> {
+    return new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(
+        url,
+        (tex) => {
+          tex.flipY = false; // glTF UV origin is top-left!
+          tex.colorSpace = colorSpace;
+          tex.anisotropy = 4;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.needsUpdate = true;
+          resolve(tex);
+        },
+        undefined,
+        reject,
+      );
+    });
+  }
+
+  private async ensureHeroAtlasLoaded(): Promise<BakedHeroMaps | null> {
+    const info = this.catalog?.hero_atlas;
+    if (!info || !this.catalog) return null;
+    const key = this.catalog.region_id;
+    const cached = this.heroAtlasCache.get(key);
+    if (cached) return cached;
+    try {
+      const [albedo, normal, roughness] = await Promise.all([
+        this.loadTextureAsync(info.albedo, THREE.SRGBColorSpace),
+        this.loadTextureAsync(info.normal, THREE.NoColorSpace),
+        this.loadTextureAsync(info.roughness, THREE.NoColorSpace),
+      ]);
+      const bundle: BakedHeroMaps = { albedo, normal, roughness };
+      this.heroAtlasCache.set(key, bundle);
+      return bundle;
+    } catch (err) {
+      console.error('Failed to load Ultra HD 2K hero atlas:', err);
+      this.callbacks.onLoadError('Falha ao carregar texturas Ultra HD (2K).');
+      return null;
+    }
+  }
+
+  public async setTextureQuality(quality: TextureQuality): Promise<void> {
+    this.textureQuality = quality;
+    const gen = this.loadGeneration;
+    let maps: BakedHeroMaps | null = null;
+    if (quality === 'ultra_hd') {
+      maps = await this.ensureHeroAtlasLoaded();
+      if (gen !== this.loadGeneration || this.disposed) return;
+      if (!maps) {
+        this.textureQuality = 'standard';
+        return;
+      }
+    }
+    for (const r of this.allRecords) {
+      const canBake = this.heroIdsSet.has(r.atlasId) && Boolean(r.mesh.geometry.attributes.uv);
+      if (!canBake) continue;
+      const targetMaps = quality === 'ultra_hd' && this.visualStyle === 'photoreal' ? maps : null;
+      r.isHeroBaked = targetMaps !== null;
+      r.baseColor = this.tissueLib.setBakedMapsOnMaterial(
+        r.baseMat,
+        r.tissueKind,
+        this.visualStyle,
+        r.hasVertexColors,
+        targetMaps,
+      );
+    }
+    this.applyAllVisualStates();
+    this.markShadowsDirty();
   }
 
   private buildLandmarkPins(catalog: AtlasCatalog) {
@@ -414,8 +532,32 @@ export class AtlasEngine {
 
               const origMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
               const hasVCol = Boolean(obj.geometry.attributes.color);
-              ensureBoxUVs(obj.geometry, this.tissueLib.getUvScale(layerId, cleanAid));
-              const phys = this.tissueLib.upgradeToPhotorealMaterial(origMat, layerId, cleanAid, hasVCol);
+              const { material: phys, kind: tissueKind } = this.tissueLib.upgradeToPhotorealMaterial(
+                origMat,
+                layerId,
+                cleanAid,
+                hasVCol,
+                this.visualStyle,
+              );
+              let isHeroBaked = false;
+              let baseColor = phys.color.clone();
+              const cachedHero = this.catalog ? this.heroAtlasCache.get(this.catalog.region_id) : undefined;
+              if (
+                this.textureQuality === 'ultra_hd' &&
+                this.visualStyle === 'photoreal' &&
+                cachedHero &&
+                this.heroIdsSet.has(cleanAid) &&
+                Boolean(obj.geometry.attributes.uv)
+              ) {
+                baseColor = this.tissueLib.setBakedMapsOnMaterial(
+                  phys,
+                  tissueKind,
+                  this.visualStyle,
+                  hasVCol,
+                  cachedHero,
+                );
+                isHeroBaked = true;
+              }
               phys.clippingPlanes = this.clipAxis === 'none' ? [] : [this.clipPlane];
               phys.clipShadows = false;
               phys.needsUpdate = true;
@@ -432,9 +574,12 @@ export class AtlasEngine {
                 mesh: obj,
                 atlasId: cleanAid,
                 layer: layerId,
+                tissueKind,
+                hasVertexColors: hasVCol,
+                isHeroBaked,
                 baseMat: phys,
                 baseOpacity: phys.opacity,
-                baseColor: phys.color.clone(),
+                baseColor,
                 baseDepthWrite: phys.opacity >= 0.94,
                 userHidden: false,
                 userGhost: null,
@@ -828,6 +973,7 @@ export class AtlasEngine {
     for (const r of this.allRecords) {
       if (!r.mesh.visible) continue;
       if (r.mesh instanceof THREE.SkinnedMesh) {
+        r.mesh.skeleton?.update();
         r.mesh.computeBoundingBox();
         if (r.mesh.boundingBox) {
           const b = r.mesh.boundingBox.clone().applyMatrix4(r.mesh.matrixWorld);
@@ -1162,6 +1308,12 @@ export class AtlasEngine {
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     this.renderer.domElement.removeEventListener('pointerup', this.handlePointerUp);
     this.tissueLib.dispose();
+    for (const bundle of this.heroAtlasCache.values()) {
+      bundle.albedo.dispose();
+      bundle.normal.dispose();
+      bundle.roughness.dispose();
+    }
+    this.heroAtlasCache.clear();
     this.envRT.dispose();
     this.pmremGenerator.dispose();
     this.controls.dispose();
